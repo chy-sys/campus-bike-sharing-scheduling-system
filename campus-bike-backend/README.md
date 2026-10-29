@@ -295,6 +295,29 @@ UPDATE sys_user SET role = 2 WHERE phone = '你的手机号';
 
 后台包含：数据看板、账号管理（审核角色）、车辆管理、站点管理、订单管理、调度任务（可一键采纳调度建议）、运维工单处理。
 
+页面采用**单页入口 + 模块化脚本**结构，全部为原生 HTML/CSS/JS，不依赖任何 CDN，可离线使用：
+
+```
+static/admin/
+├── index.html        主框架（菜单 + 内容区，登录后进入）
+├── login.html        登录页（独立，登录后跳转 index.html）
+├── css/admin.css     全局样式
+└── js/
+    ├── api.js        接口封装：JWT 注入、错误提示、登录过期跳转
+    ├── common.js     公共函数：菜单渲染、模块切换、表格与转义
+    ├── dashboard.js  数据看板
+    ├── user.js       账号管理
+    ├── vehicle.js    车辆管理
+    ├── station.js    站点管理
+    ├── order.js      订单管理
+    ├── dispatch.js   调度任务
+    └── repair.js     运维工单
+```
+
+各业务模块通过在 `window.views` 上注册渲染函数接入，`common.js` 按当前菜单键调用对应模块；登录态存于 `localStorage`，401 时自动回登录页。
+
+> 修改静态资源后需执行 `mvn compile`（运行时读取的是 `target/classes/static` 下的副本），调试时按 `Ctrl+F5` 避免浏览器缓存旧脚本。
+
 ## 设计要点
 
 - **统一响应**：所有接口返回 `{ code, msg, data }`，异常由 `GlobalExceptionHandler` 统一转成同结构

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>管理后台登录</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div class="login-wrap">
+    <div class="login-box">
+        <h2>管理后台登录</h2>
+        <div class="form-item">
+            <label>管理员手机号</label>
+            <input id="loginPhone" placeholder="请输入手机号">
+        </div>
+        <div class="form-item">
+            <label>密码</label>
+            <input id="loginPassword" type="password" placeholder="请输入密码">
+        </div>
+        <button class="full" onclick="doLogin()">登录</button>
+        <p class="login-tip">
+            仅管理员账号可进入。请先在数据库中把账号的 role 设为 2：<br>
+            UPDATE sys_user SET role=2 WHERE phone='你的手机号';
+        </p>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+    function doLogin() {
+        var phone = document.getElementById('loginPhone').value.trim();
+        var password = document.getElementById('loginPassword').value.trim();
+        if (!phone || !password) { alert('请输入手机号与密码'); return; }
+
+        // 登录接口本身不需要 token，这里直接 fetch，不走 api() 避免 401 跳转
+        fetch('/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: phone, password: password })
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res.code !== 200) { alert(res.msg || '登录失败'); return; }
+            if (res.data.role !== 2) {
+                alert('该账号不是管理员（role=' + res.data.role + '），无法进入后台');
+                return;
+            }
+            setToken(res.data.token);
+            setUserName(res.data.userName);
+            location.href = 'index.html';
+        });
+    }
+
+    // 回车提交
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') doLogin();
+    });
+</script>
+
+</body>
+</html>
