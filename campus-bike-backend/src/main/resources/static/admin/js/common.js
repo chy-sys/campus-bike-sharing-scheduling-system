@@ -2,7 +2,12 @@
  * 公共函数：菜单渲染、模块切换、表格与转义、登录校验与登出
  * 各业务模块在 window.views 上注册自己的渲染函数
  */
-var state = { tab: 'dashboard' };
+var state = {
+    tab: 'dashboard',
+    /** 当前正在编辑的记录 ID，null 表示未处于编辑态 */
+    editBikeId: null,
+    editStationId: null
+};
 
 var TABS = [
     { key: 'dashboard', name: '数据看板' },
@@ -39,6 +44,9 @@ function renderNav() {
 
 function switchTab(key) {
     state.tab = key;
+    // 切换菜单时退出编辑态，避免表单残留
+    state.editBikeId = null;
+    state.editStationId = null;
     renderNav();
     render();
 }

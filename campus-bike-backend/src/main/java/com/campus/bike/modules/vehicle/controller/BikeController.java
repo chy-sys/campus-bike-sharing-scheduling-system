@@ -5,6 +5,7 @@ import com.campus.bike.common.R;
 import com.campus.bike.modules.vehicle.entity.Bike;
 import com.campus.bike.modules.vehicle.service.BikeService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,23 +37,38 @@ public class BikeController {
         return R.ok(bikeService.getById(id));
     }
 
+    /**
+     * 新增车辆：仅管理员
+     */
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public R<Long> create(@RequestBody Bike bike) {
         return R.ok("新增成功", bikeService.create(bike));
     }
 
+    /**
+     * 修改车辆：仅管理员
+     */
     @PutMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public R<Void> update(@RequestBody Bike bike) {
         bikeService.update(bike);
         return R.ok("修改成功", null);
     }
 
+    /**
+     * 删除车辆：仅管理员
+     */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public R<Void> remove(@PathVariable Long id) {
         bikeService.remove(id);
         return R.ok("删除成功", null);
     }
 
+    /**
+     * 变更车辆状态：管理员与运维人员可用（运维小程序、Android 端现场作业）
+     */
     @PutMapping("/{id}/status")
     public R<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         bikeService.updateStatus(id, status);

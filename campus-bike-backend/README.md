@@ -186,23 +186,25 @@ mvn spring-boot:run
 
 ### 2. 车辆模块 `/api/bikes`
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/api/bikes` | 分页查询，支持 `pageNum` `pageSize` `stationId` `status` `keyword` |
-| GET | `/api/bikes/{id}` | 详情 |
-| POST | `/api/bikes` | 新增 |
-| PUT | `/api/bikes` | 修改 |
-| DELETE | `/api/bikes/{id}` | 删除 |
-| PUT | `/api/bikes/{id}/status?status=1` | 改状态（0故障 1可用 2使用中 3维修中） |
+| 方法 | 路径 | 说明 | 权限 |
+| --- | --- | --- | --- |
+| GET | `/api/bikes` | 分页查询，支持 `pageNum` `pageSize` `stationId` `status` `keyword` | 登录用户 |
+| GET | `/api/bikes/{id}` | 详情 | 登录用户 |
+| POST | `/api/bikes` | 新增 | 管理员 |
+| PUT | `/api/bikes` | 修改 | 管理员 |
+| DELETE | `/api/bikes/{id}` | 删除 | 管理员 |
+| PUT | `/api/bikes/{id}/status?status=1` | 改状态（0故障 1可用 2使用中 3维修中） | 登录用户（运维现场作业） |
 
 ### 3. 站点模块 `/api/stations`
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/api/stations` | 分页查询 |
-| GET | `/api/stations/all` | 全部站点 |
-| GET | `/api/stations/{id}` | 详情 |
-| POST / PUT / DELETE | `/api/stations` | 增改删 |
+| 方法 | 路径 | 说明 | 权限 |
+| --- | --- | --- | --- |
+| GET | `/api/stations` | 分页查询 | 登录用户 |
+| GET | `/api/stations/all` | 全部站点 | 登录用户 |
+| GET | `/api/stations/{id}` | 详情 | 登录用户 |
+| POST | `/api/stations` | 新增 | 管理员 |
+| PUT | `/api/stations` | 修改 | 管理员 |
+| DELETE | `/api/stations/{id}` | 删除 | 管理员 |
 
 ### 4. 订单模块 `/api/orders`
 
@@ -293,7 +295,9 @@ file:
 UPDATE sys_user SET role = 2 WHERE phone = '你的手机号';
 ```
 
-后台包含：数据看板、账号管理（审核角色）、车辆管理、站点管理、订单管理、调度任务（可一键采纳调度建议）、运维工单处理。
+后台包含：数据看板（14 项指标 + 车辆状态环形图 + 站点负荷条形图）、账号管理（审核角色）、车辆管理（增改删 + 状态变更）、站点管理（增改删）、订单管理、调度任务（可一键采纳调度建议）、运维工单处理。
+
+图表由 `js/chart.js` 用纯 SVG/CSS 绘制，不依赖任何第三方库，与页面一样可离线使用。
 
 页面采用**单页入口 + 模块化脚本**结构，全部为原生 HTML/CSS/JS，不依赖任何 CDN，可离线使用：
 

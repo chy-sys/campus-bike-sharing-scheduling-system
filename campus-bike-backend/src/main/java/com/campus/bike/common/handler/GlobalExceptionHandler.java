@@ -4,6 +4,7 @@ import com.campus.bike.common.R;
 import com.campus.bike.common.ResultCode;
 import com.campus.bike.common.exception.BizException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -26,6 +27,16 @@ public class GlobalExceptionHandler {
     public R<Void> handleBizException(BizException e) {
         log.warn("业务异常：{}", e.getMessage());
         return R.fail(e.getCode(), e.getMessage());
+    }
+
+    /**
+     * 无权限访问（@PreAuthorize 角色鉴权失败）
+     * 需在此声明，否则会被下面的 Exception 兜底拦截，返回成 500
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public R<Void> handleAccessDenied(AccessDeniedException e) {
+        log.warn("无权限访问：{}", e.getMessage());
+        return R.fail(ResultCode.FORBIDDEN);
     }
 
     /**

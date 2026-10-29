@@ -56,3 +56,21 @@ tr:hover td { background: #f5f7fa; }
 .tag.warn { background: #fdf6ec; color: #e6a23c; }
 .tag.ok { background: #f0f9eb; color: #67c23a; }
 .tag.gray { background: #f4f4f5; color: #909399; }
+
+/* 图表 */
+.chart-wrap { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+.donut { width: 160px; height: 160px; flex-shrink: 0; }
+.donut-center { font-size: 22px; font-weight: bold; fill: #303133; }
+.legend { display: flex; flex-direction: column; gap: 10px; }
+.legend-item { font-size: 13px; color: #606266; }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+
+.bar-chart { display: flex; flex-direction: column; gap: 12px; }
+.bar-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.bar-label { width: 140px; flex-shrink: 0; color: #606266; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { flex: 1; height: 18px; background: #f0f2f5; border-radius: 9px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 9px; transition: width .3s; }
+.bar-value { width: 90px; flex-shrink: 0; text-align: right; color: #303133; }
+
+/* 编辑态高亮 */
+tr.editing td { background: #fdf6ec; }

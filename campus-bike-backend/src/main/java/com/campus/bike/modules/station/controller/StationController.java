@@ -5,6 +5,7 @@ import com.campus.bike.common.R;
 import com.campus.bike.modules.station.entity.Station;
 import com.campus.bike.modules.station.service.StationService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,18 +42,30 @@ public class StationController {
         return R.ok(stationService.getById(id));
     }
 
+    /**
+     * 新增站点：仅管理员
+     */
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public R<Long> create(@RequestBody Station station) {
         return R.ok("新增成功", stationService.create(station));
     }
 
+    /**
+     * 修改站点：仅管理员
+     */
     @PutMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public R<Void> update(@RequestBody Station station) {
         stationService.update(station);
         return R.ok("修改成功", null);
     }
 
+    /**
+     * 删除站点：仅管理员
+     */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public R<Void> remove(@PathVariable Long id) {
         stationService.remove(id);
         return R.ok("删除成功", null);
