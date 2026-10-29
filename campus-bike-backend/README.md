@@ -173,7 +173,7 @@ mvn spring-boot:run
 
 ## 接口总览
 
-除 `/auth/**`、`/health`、`/test/**`、`/uploads/**`、`/admin/**` 外，其余接口需携带 `Authorization: Bearer {token}`。
+除 `/auth/**`、`/health`、`/uploads/**`、`/admin/**` 外，其余接口需携带 `Authorization: Bearer {token}`。
 
 **角色**：`0` 普通用户（师生）、`1` 运维人员、`2` 管理员。登录接口返回的 `role` 字段即为角色，部分接口按角色鉴权。
 
@@ -282,8 +282,6 @@ file:
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/health` | 健康检查 |
-| GET | `/test/users` | 全部用户 |
-| GET | `/test/stations` | 全部站点 |
 
 ## Web 管理后台
 

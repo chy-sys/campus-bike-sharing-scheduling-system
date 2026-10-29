@@ -1,4 +1,4 @@
-package com.campus.bike.system.dto;
+package com.campus.bike.modules.stat.dto;
 
 import lombok.Data;
 

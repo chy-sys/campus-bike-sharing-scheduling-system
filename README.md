@@ -121,7 +121,7 @@ private static final String BASE_URL = "http://172.27.104.169:8001";
 
 ## 接口约定
 
-- 除 `/auth/**`、`/health`、`/test/**`、`/uploads/**`、`/admin/**` 外均需携带 `Authorization: Bearer {token}`
+- 除 `/auth/**`、`/health`、`/uploads/**`、`/admin/**` 外均需携带 `Authorization: Bearer {token}`
 - 小程序登录：`POST /auth/wechat/login` 传 `code`，已绑定返回 token，未绑定返回 `{needBind: true, openid}`；再调 `POST /auth/wechat/bind` 绑定手机号
 - 统一响应结构：`{ code, msg, data }`，`code = 200` 表示成功
 - 角色：`0` 普通用户、`1` 运维人员、`2` 管理员，登录接口返回 `role`

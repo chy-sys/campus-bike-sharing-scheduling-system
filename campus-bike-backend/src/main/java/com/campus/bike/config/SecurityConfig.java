@@ -30,7 +30,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         // 无需登录即可访问（含上传的图片等静态资源）
-                        .antMatchers("/health", "/test/**", "/auth/**", "/uploads/**", "/admin/**")
+                        .antMatchers("/health", "/auth/**", "/uploads/**", "/admin/**")
                         .permitAll()
                         .anyRequest().authenticated()
                 )
