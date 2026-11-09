@@ -1,0 +1,16 @@
+.picker-box {
+  background: #fff;
+  border: 2rpx solid #dcdfe6;
+  border-radius: 8rpx;
+  padding: 18rpx 20rpx;
+  font-size: 28rpx;
+  margin-top: 20rpx;
+}
+
+.placeholder {
+  color: #c0c4cc;
+}
+
+.scan-tip {
+  margin-bottom: 8rpx;
+}

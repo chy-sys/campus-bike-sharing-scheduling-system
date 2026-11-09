@@ -1,6 +1,6 @@
 <view class="container">
   <view class="card">
-    <view class="card-title">运维登录</view>
+    <view class="card-title">校园单车 · 登录</view>
 
     <!-- 方式一：微信授权登录 -->
     <block wx:if="{{!needBind}}">
@@ -24,6 +24,6 @@
       <button class="btn btn-plain" bindtap="cancelBind">返回</button>
     </block>
 
-    <view class="tip muted">运维账号需由管理员在后台审核授权后登录</view>
+    <view class="tip muted">普通用户登录后进入用车模式；运维/管理员进入运维工作台</view>
   </view>
 </view>

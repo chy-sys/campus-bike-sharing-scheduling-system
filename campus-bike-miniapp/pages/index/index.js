@@ -15,6 +15,11 @@ Page({
       return;
     }
     const userInfo = app.globalData.userInfo || {};
+    // 普通用户误入工作台时自动转回用户模式（统计接口也无权限）
+    if (userInfo.role === 0) {
+      wx.redirectTo({ url: '/pages/ride/ride' });
+      return;
+    }
     this.setData({
       userInfo: userInfo,
       roleName: this.roleName(userInfo.role)

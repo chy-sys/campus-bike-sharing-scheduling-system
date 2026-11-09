@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "校园单车",
+  "usingComponents": {
+    "user-tabbar": "/components/user-tabbar/user-tabbar"
+  }
+}

@@ -1,0 +1,29 @@
+.user-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: #fff;
+  border-top: 2rpx solid #f0f0f0;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 999;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  font-size: 28rpx;
+  color: #909399;
+}
+
+.tab-item.active {
+  color: #409eff;
+  font-weight: bold;
+}
+
+/* 给页面留出底部导航高度 */
+.page-with-tabbar {
+  padding-bottom: 140rpx;
+}

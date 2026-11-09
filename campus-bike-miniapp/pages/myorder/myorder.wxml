@@ -1,0 +1,25 @@
+<view class="container page-with-tabbar">
+
+  <view class="card">
+    <view class="card-title">骑行订单（共 {{orders.length}} 条）</view>
+
+    <block wx:if="{{orders.length > 0}}">
+      <view class="order-item" wx:for="{{orders}}" wx:key="id">
+        <view class="order-head">
+          <text class="order-no">{{item.orderNo}}</text>
+          <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+        </view>
+        <view class="muted">{{item.startName}} → {{item.endName}}</view>
+        <view class="muted">{{item.startTimeText}} ~ {{item.endTimeText}}</view>
+        <view class="order-amount">
+          <text class="amount">{{item.amountText}}</text>
+          <text class="muted">时长 {{item.durationText}}</text>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty">暂无订单，去「用车」开锁骑一圈吧</view>
+  </view>
+
+</view>
+
+<user-tabbar current="order" />

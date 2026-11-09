@@ -10,8 +10,17 @@ Page({
   },
 
   onLoad() {
-    // 已登录直接进工作台
+    // 已登录按角色分流：普通用户进用车页，运维/管理员进工作台
     if (app.isLogin()) {
+      this.goByRole((app.globalData.userInfo || {}).role);
+    }
+  },
+
+  /** 按角色跳转：0 普通用户 → 用户模式；1/2 → 运维工作台 */
+  goByRole(role) {
+    if (role === 0) {
+      wx.redirectTo({ url: '/pages/ride/ride' });
+    } else {
       wx.switchTab({ url: '/pages/index/index' });
     }
   },
@@ -92,7 +101,7 @@ Page({
       role: data.role
     });
     wx.showToast({ title: '登录成功' });
-    wx.switchTab({ url: '/pages/index/index' });
+    this.goByRole(data.role);
   },
 
   cancelBind() {

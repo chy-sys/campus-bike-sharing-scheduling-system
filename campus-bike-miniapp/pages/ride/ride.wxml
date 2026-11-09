@@ -1,0 +1,38 @@
+<view class="container page-with-tabbar">
+
+  <!-- 骑行中：还车结算 -->
+  <view class="card" wx:if="{{riding}}">
+    <view class="card-title">骑行中</view>
+    <view class="row"><text class="muted">订单号</text><text>{{riding.orderNo}}</text></view>
+    <view class="row"><text class="muted">开始时间</text><text>{{riding.startTimeText}}</text></view>
+    <view class="row"><text class="muted">取车站点</text><text>{{riding.startStationName}}</text></view>
+
+    <picker mode="selector" range="{{stations}}" range-key="name" bindchange="onEndStation">
+      <view class="picker-box">
+        还车站点：<text class="{{endStationLabel ? '' : 'placeholder'}}">{{endStationLabel || '请选择'}}</text>
+      </view>
+    </picker>
+    <button class="btn btn-success" bindtap="endRide">还车结算</button>
+  </view>
+
+  <!-- 未骑行：扫码 / 手动选车 -->
+  <view class="card" wx:else>
+    <view class="card-title">扫码开锁</view>
+    <view class="muted scan-tip">对准车身二维码，二维码内容为车辆编号</view>
+    <button class="btn btn-primary" bindtap="scanRide">扫一扫，骑车</button>
+  </view>
+
+  <view class="card" wx:if="{{!riding}}">
+    <view class="card-title">手动选车</view>
+    <picker mode="selector" range="{{bikes}}" range-key="label" bindchange="onPickBike">
+      <view class="picker-box">
+        <text class="{{pickedBikeLabel ? '' : 'placeholder'}}">{{pickedBikeLabel || '选择可用车辆（共 ' + bikes.length + ' 辆）'}}</text>
+      </view>
+    </picker>
+    <button class="btn" bindtap="manualRide">开锁用车</button>
+    <view wx:if="{{bikes.length === 0}}" class="empty">暂无可用车辆</view>
+  </view>
+
+</view>
+
+<user-tabbar current="ride" />

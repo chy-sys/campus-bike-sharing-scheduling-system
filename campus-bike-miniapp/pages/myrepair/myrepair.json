@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "故障报修",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "user-tabbar": "/components/user-tabbar/user-tabbar"
+  }
+}

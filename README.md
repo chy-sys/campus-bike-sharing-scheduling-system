@@ -93,6 +93,11 @@ private static final String BASE_URL = "http://172.27.104.169:8001";
 | `pages/station` | 站点实时监控、在站车辆与负荷率 | `/api/stations/all` |
 | `pages/bike` | 车辆列表、点击变更状态（可用 / 故障 / 送修） | `/api/bikes`、`/api/bikes/{id}/status` |
 | `pages/repair` | 工单受理、办结（已修复 / 无法修复）、查看现场照片 | `/api/repairs` |
+| `pages/ride` | **用户模式**：扫码开锁（二维码=车辆编号）、手动选车、骑行中还车结算 | `/api/bikes`、`/api/orders` |
+| `pages/myorder` | **用户模式**：我的骑行订单与账单 | `/api/orders` |
+| `pages/myrepair` | **用户模式**：提交报修（可拍照上传）、我的报修记录 | `/api/repairs?mine=true`、`/api/files/upload` |
+
+> 登录后按角色分流：`role=0` 普通用户进入用户模式（用车/订单/报修），`role=1/2` 运维/管理员进入运维工作台。
 
 配置步骤：
 

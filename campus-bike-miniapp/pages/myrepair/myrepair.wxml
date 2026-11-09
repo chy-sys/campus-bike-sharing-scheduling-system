@@ -1,0 +1,64 @@
+<view class="container page-with-tabbar">
+
+  <!-- 提交报修 -->
+  <view class="card">
+    <view class="card-title">提交报修</view>
+
+    <picker mode="selector" range="{{bikes}}" range-key="label" bindchange="onPickBike">
+      <view class="picker-box">
+        故障车辆：<text class="{{bikeLabel ? '' : 'placeholder'}}">{{bikeLabel || '请选择'}}</text>
+      </view>
+    </picker>
+
+    <picker mode="selector" range="{{faultTypes}}" range-key="name" bindchange="onPickFault">
+      <view class="picker-box">
+        故障类型：<text class="{{faultLabel ? '' : 'placeholder'}}">{{faultLabel || '请选择'}}</text>
+      </view>
+    </picker>
+
+    <textarea
+      class="textarea"
+      placeholder="描述一下故障情况（必填）"
+      value="{{description}}"
+      bindinput="onDescription"
+      maxlength="200"
+    />
+
+    <view class="muted">现场照片（可选，最多 3 张）</view>
+    <view class="image-list">
+      <view class="image-box" wx:for="{{images}}" wx:key="*this">
+        <image src="{{item}}" mode="aspectFill" class="thumb" data-url="{{item}}" bindtap="previewImage" />
+        <view class="remove" data-index="{{index}}" catchtap="removeImage">×</view>
+      </view>
+      <view wx:if="{{images.length < 3}}" class="image-add" bindtap="chooseImage">＋</view>
+    </view>
+
+    <button class="btn btn-primary {{submitting ? 'disabled' : ''}}" bindtap="submit">提交报修</button>
+  </view>
+
+  <!-- 我的报修记录 -->
+  <view class="card">
+    <view class="card-title">我的报修（{{repairs.length}} 条）</view>
+
+    <block wx:if="{{repairs.length > 0}}">
+      <view class="row" wx:for="{{repairs}}" wx:key="id">
+        <view class="repair-info">
+          <view>#{{item.id}} 车辆{{item.bikeId}} · {{item.faultName}}</view>
+          <view class="muted">{{item.description || '无描述'}}</view>
+          <view wx:if="{{item.images}}">
+            <text class="tag tag-gray" data-url="{{item.images}}" bindtap="previewImage">查看照片</text>
+          </view>
+        </view>
+        <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+      </view>
+    </block>
+    <view wx:else class="empty">暂无报修记录</view>
+  </view>
+
+  <view class="card">
+    <button class="btn btn-plain" bindtap="logout">退出登录</button>
+  </view>
+
+</view>
+
+<user-tabbar current="repair" />

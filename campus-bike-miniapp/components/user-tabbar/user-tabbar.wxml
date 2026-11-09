@@ -1,0 +1,9 @@
+<view class="user-tabbar">
+  <view
+    wx:for="{{items}}"
+    wx:key="key"
+    class="tab-item {{current === item.key ? 'active' : ''}}"
+    data-key="{{item.key}}"
+    bindtap="onTap"
+  >{{item.text}}</view>
+</view>

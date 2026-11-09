@@ -5,7 +5,10 @@
     "pages/station/station",
     "pages/bike/bike",
     "pages/repair/repair",
-    "pages/login/login"
+    "pages/login/login",
+    "pages/ride/ride",
+    "pages/myorder/myorder",
+    "pages/myrepair/myrepair"
   ],
   "window": {
     "backgroundTextStyle": "light",
