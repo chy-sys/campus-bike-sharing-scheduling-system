@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.bike.modules.dispatch.dto.DispatchSuggestion;
 import com.campus.bike.modules.dispatch.entity.DispatchTask;
 import com.campus.bike.modules.station.entity.Station;
+import com.campus.bike.modules.vehicle.entity.Bike;
+import com.campus.bike.modules.vehicle.mapper.BikeMapper;
 import com.campus.bike.common.exception.BizException;
 import com.campus.bike.modules.dispatch.mapper.DispatchTaskMapper;
 import com.campus.bike.modules.station.mapper.StationMapper;
@@ -40,6 +42,9 @@ public class DispatchServiceImpl implements DispatchService {
 
     @Autowired
     private StationMapper stationMapper;
+
+    @Autowired
+    private BikeMapper bikeMapper;
 
     @Override
     public List<DispatchSuggestion> suggest() {
@@ -191,6 +196,9 @@ public class DispatchServiceImpl implements DispatchService {
         to.setUpdateTime(new Date());
         stationMapper.updateById(to);
 
+        // 转移车辆归属：把调出站点的车辆划入调入站点，并同步经纬度为调入站点坐标
+        transferBikes(task.getFromStationId(), task.getBikeCount(), to);
+
         DispatchTask update = new DispatchTask();
         update.setId(id);
         update.setStatus(DispatchTask.STATUS_FINISHED);
@@ -215,6 +223,25 @@ public class DispatchServiceImpl implements DispatchService {
 
     private boolean isStatus(DispatchTask task, int status) {
         return task.getStatus() != null && task.getStatus() == status;
+    }
+
+    /**
+     * 车辆转移：将调出站点的车辆划入调入站点，并同步经纬度为调入站点坐标
+     * 调出站点车辆不足时按实际数量转移（车辆数已与站点统计同步，正常场景不会触发）
+     */
+    private void transferBikes(Long fromStationId, Integer bikeCount, Station to) {
+        List<Bike> bikes = bikeMapper.selectList(new LambdaQueryWrapper<Bike>()
+                .eq(Bike::getStationId, fromStationId)
+                .last("LIMIT " + bikeCount));
+        for (Bike bike : bikes) {
+            Bike update = new Bike();
+            update.setId(bike.getId());
+            update.setStationId(to.getId());
+            update.setLongitude(to.getLongitude());
+            update.setLatitude(to.getLatitude());
+            update.setUpdateTime(new Date());
+            bikeMapper.updateById(update);
+        }
     }
 
     private BigDecimal toDecimal(Integer value) {

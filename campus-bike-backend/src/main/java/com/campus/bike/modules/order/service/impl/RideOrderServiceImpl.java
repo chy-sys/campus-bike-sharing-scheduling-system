@@ -125,10 +125,12 @@ public class RideOrderServiceImpl implements RideOrderService {
         station.setUpdateTime(now);
         stationMapper.updateById(station);
 
-        // 车辆归还到目的站点并置为可用
+        // 车辆归还到目的站点并置为可用（同步经纬度为还车站点坐标，保证地图打点正确）
         Bike bikeUpdate = new Bike();
         bikeUpdate.setId(order.getBikeId());
         bikeUpdate.setStationId(endStationId);
+        bikeUpdate.setLongitude(station.getLongitude());
+        bikeUpdate.setLatitude(station.getLatitude());
         bikeUpdate.setStatus(Constants.BIKE_STATUS_AVAILABLE);
         bikeUpdate.setUpdateTime(now);
         bikeMapper.updateById(bikeUpdate);
