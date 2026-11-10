@@ -84,7 +84,8 @@ public class MapActivity extends AppCompatActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 String key = getString(R.string.amap_js_key);
-                view.evaluateJavascript("initMap('" + key + "',"
+                String secret = getString(R.string.amap_js_secret);
+                view.evaluateJavascript("initMap('" + key + "','" + secret + "',"
                         + myLongitude + "," + myLatitude + ")", null);
                 view.evaluateJavascript("setStations(" + stationsJson + ")", null);
             }

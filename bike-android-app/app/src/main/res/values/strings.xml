@@ -2,4 +2,6 @@
     <string name="app_name">BikeUserApp</string>
     <!-- 高德地图 Web 端 Key（JS API），到 https://console.amap.com 申请后填入，用于地图页展示 -->
     <string name="amap_js_key">REPLACE_WITH_YOUR_AMAP_WEB_KEY</string>
+    <!-- 高德安全密钥：与上面 Key 配套（2021-12-02 之后申请的 Key 必填），在控制台应用详情里查看 -->
+    <string name="amap_js_secret"></string>
 </resources>

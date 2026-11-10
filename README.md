@@ -116,13 +116,18 @@ private static final String BASE_URL = "http://172.27.104.169:8001";
 
 ### 高德地图 Key（可选）
 
-地图页需要高德的 **Web 端（JS API）Key**，申请后填入 `app/src/main/res/values/strings.xml`：
+地图页需要高德的 **Web 端（JS API）Key**，申请步骤：
+
+1. 到 [高德开放平台](https://console.amap.com) 注册并完成个人开发者认证（免费）
+2. 控制台 → 应用管理 → 创建应用 → 添加 Key，服务平台选择 **Web 端(JS API)**
+3. 把 Key 填入 `app/src/main/res/values/strings.xml`：
 
 ```xml
 <string name="amap_js_key">你的Web端Key</string>
+<string name="amap_js_secret">配套的安全密钥</string>
 ```
 
-未配置 Key 时地图区域会提示配置，附近站点列表仍可正常使用。
+> 2021-12-02 之后申请的 Key 必须同时填入配套的**安全密钥**（在控制台应用详情里查看），否则地图报 `INVALID_USER_SCODE`。未配置 Key 时地图区域会提示配置，附近站点列表仍可正常使用。地图脚本与瓦片均从高德 CDN 加载，**无需自备服务器**。
 
 ## 接口约定
 

@@ -19,12 +19,17 @@
 
     /**
      * 初始化地图：key 为空时给出提示，不加载地图脚本
+     * @param secret 高德安全密钥（2021-12-02 之后申请的 Key 必须配套，否则报 INVALID_USER_SCODE）
      */
-    function initMap(key, lng, lat) {
+    function initMap(key, secret, lng, lat) {
         var tip = document.getElementById('tip');
         if (!key || key.indexOf('REPLACE') === 0) {
-            tip.innerHTML = '未配置高德地图 Key。<br>请在 app/src/main/res/values/strings.xml 的 amap_js_key 中填入你的 Web 端 Key 后重新编译。<br><br>下方列表仍可按距离查看附近站点。';
+            tip.innerHTML = '未配置高德地图 Key。<br>请在 app/src/main/res/values/strings.xml 的 amap_js_key 中填入你的 Web 端 Key（并在 amap_js_secret 填配套的安全密钥）后重新编译。<br><br>下方列表仍可按距离查看附近站点。';
             return;
+        }
+        // 安全密钥必须在加载地图脚本之前设置
+        if (secret) {
+            window._AMapSecurityConfig = { securityJsCode: secret };
         }
         var script = document.createElement('script');
         script.src = 'https://webapi.amap.com/maps?v=2.0&key=' + key;
