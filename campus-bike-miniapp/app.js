@@ -5,7 +5,7 @@
 App({
   globalData: {
     // 后端地址：真机调试填电脑局域网 IP，与手机在同一 WiFi 下
-    baseUrl: 'http://172.27.104.169:8001',
+    baseUrl: 'http://10.99.79.228:8001',
     token: '',
     userInfo: null
   },

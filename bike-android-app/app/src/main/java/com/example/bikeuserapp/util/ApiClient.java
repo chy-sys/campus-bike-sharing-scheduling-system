@@ -10,7 +10,7 @@ public class ApiClient {
 
     /** 改成你电脑的局域网IP，不能用 localhost */
     // 后端地址：真机调试填电脑的局域网 IP（cmd 里 ipconfig 查看），模拟器用 10.0.2.2
-    private static final String BASE_URL = "http://172.27.104.169:8001";
+    private static final String BASE_URL = "http://10.99.79.228:8001";
 
     private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
             .addInterceptor(chain -> {
