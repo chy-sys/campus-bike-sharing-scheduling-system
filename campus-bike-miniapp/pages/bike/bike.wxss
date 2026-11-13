@@ -1,6 +1,6 @@
 /* 车辆运维：运维端柿子橙主色 */
 page {
-  --primary: #d97d3e;
-  --primary-dark: #bf6a2f;
-  --primary-light: #fbf1e8;
+  --primary: #fa8c16;
+  --primary-dark: #e8890c;
+  --primary-light: #fff7e6;
 }

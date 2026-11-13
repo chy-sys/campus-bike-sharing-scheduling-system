@@ -1,6 +1,6 @@
 page {
   /* 主色体系：默认中性灰蓝（登录页）；各页面 wxss 按角色覆盖
-     用户模式：--primary: #5b9eaa（雾湖青）  运维端：--primary: #d97d3e（柿子橙） */
+     用户模式：--primary: #5b9eaa（雾湖青）  运维端：--primary: #fa8c16（透亮暖橙） */
   --primary: #64748b;
   --primary-dark: #475569;
   --primary-light: #eef2f6;
