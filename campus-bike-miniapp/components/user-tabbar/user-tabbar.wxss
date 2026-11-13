@@ -19,7 +19,7 @@
 }
 
 .tab-item.active {
-  color: #409eff;
+  color: var(--primary);
   font-weight: bold;
 }
 

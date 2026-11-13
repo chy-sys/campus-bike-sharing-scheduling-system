@@ -1,0 +1,6 @@
+/* 调度任务：运维端柿子橙主色 */
+page {
+  --primary: #d97d3e;
+  --primary-dark: #bf6a2f;
+  --primary-light: #fbf1e8;
+}

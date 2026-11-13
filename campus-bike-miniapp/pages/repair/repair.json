@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "运维工单",
+  "navigationBarBackgroundColor": "#bf6a2f",
+  "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
   "usingComponents": {}
 }

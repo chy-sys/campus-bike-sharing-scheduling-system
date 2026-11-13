@@ -1,5 +1,8 @@
 /**index.wxss**/
 page {
+  --primary: #d97d3e;
+  --primary-dark: #bf6a2f;
+  --primary-light: #fbf1e8;
   height: 100vh;
   display: flex;
   flex-direction: column;

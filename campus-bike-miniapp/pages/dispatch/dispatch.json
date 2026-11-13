@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "调度任务",
+  "navigationBarBackgroundColor": "#bf6a2f",
+  "navigationBarTextStyle": "white",
   "usingComponents": {}
 }

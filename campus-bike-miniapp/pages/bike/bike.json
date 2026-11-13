@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "车辆运维",
+  "navigationBarBackgroundColor": "#bf6a2f",
+  "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
   "usingComponents": {}
 }

@@ -1,4 +1,9 @@
 page {
+  /* 主色体系：默认中性灰蓝（登录页）；各页面 wxss 按角色覆盖
+     用户模式：--primary: #5b9eaa（雾湖青）  运维端：--primary: #d97d3e（柿子橙） */
+  --primary: #64748b;
+  --primary-dark: #475569;
+  --primary-light: #eef2f6;
   background: #f5f7fa;
   font-size: 28rpx;
   color: #303133;
@@ -58,12 +63,12 @@ page {
 .stat-value {
   font-size: 40rpx;
   font-weight: bold;
-  color: #409eff;
+  color: var(--primary);
   margin-top: 8rpx;
 }
 
 .btn {
-  background: #409eff;
+  background: var(--primary);
   color: #fff;
   font-size: 28rpx;
   border-radius: 8rpx;
@@ -73,7 +78,7 @@ page {
 }
 
 .btn-primary {
-  background: #409eff;
+  background: var(--primary);
 }
 
 .btn-success {
@@ -90,8 +95,8 @@ page {
 
 .btn-plain {
   background: #fff;
-  color: #409eff;
-  border: 2rpx solid #409eff;
+  color: var(--primary);
+  border: 2rpx solid var(--primary);
 }
 
 .btn-small {
@@ -107,8 +112,8 @@ page {
   padding: 4rpx 16rpx;
   border-radius: 20rpx;
   font-size: 24rpx;
-  background: #ecf5ff;
-  color: #409eff;
+  background: var(--primary-light);
+  color: var(--primary);
 }
 
 .tag-warn {

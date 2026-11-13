@@ -1,3 +1,10 @@
+/* 用户模式：雾湖青主色 */
+page {
+  --primary: #5b9eaa;
+  --primary-dark: #4c8894;
+  --primary-light: #edf6f7;
+}
+
 .order-item {
   padding: 20rpx 0;
   border-bottom: 2rpx solid #f0f0f0;

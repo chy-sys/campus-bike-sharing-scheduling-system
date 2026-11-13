@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "故障报修",
+  "navigationBarBackgroundColor": "#4c8894",
+  "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
   "usingComponents": {
     "user-tabbar": "/components/user-tabbar/user-tabbar"
