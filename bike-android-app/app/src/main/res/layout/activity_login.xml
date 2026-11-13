@@ -43,6 +43,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="没有账号？去注册"
-        android:textColor="#2196F3"/>
+        android:textColor="@color/teal_dark"/>
 
 </LinearLayout>

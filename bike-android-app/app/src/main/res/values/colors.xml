@@ -2,4 +2,9 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- 用户端主色：雾湖青（与小程序用户模式一致） -->
+    <color name="teal_primary">#5B9EAA</color>
+    <color name="teal_dark">#4C8894</color>
+    <color name="teal_light">#EDF6F7</color>
 </resources>

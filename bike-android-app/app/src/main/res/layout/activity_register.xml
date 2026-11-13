@@ -63,6 +63,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="已有账号？返回登录"
-        android:textColor="#2196F3"/>
+        android:textColor="@color/teal_dark"/>
 
 </LinearLayout>
