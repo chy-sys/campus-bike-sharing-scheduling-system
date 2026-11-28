@@ -33,6 +33,10 @@ public class DispatchTask {
     /** 调度员（用户ID） */
     private Long operatorId;
     private String remark;
+    /** 任务来源：MANUAL/GREEDY/TIDAL/DYNAMIC */
+    private String source;
+    /** 运维路线（站点ID逗号分隔） */
+    private String route;
     private Date createTime;
     private Date updateTime;
     private Date finishTime;

@@ -10,9 +10,10 @@ import com.campus.bike.modules.order.mapper.RideOrderMapper;
 import com.campus.bike.modules.order.service.RideOrderService;
 import com.campus.bike.modules.station.entity.Station;
 import com.campus.bike.modules.station.mapper.StationMapper;
-import com.campus.bike.modules.user.entity.User;
-import com.campus.bike.modules.user.mapper.UserMapper;
+import com.campus.bike.modules.parking.dto.ParkingCheckResult;
+import com.campus.bike.modules.parking.service.ParkingService;
 import com.campus.bike.modules.vehicle.entity.Bike;
+import com.campus.bike.modules.wallet.service.WalletService;
 import com.campus.bike.modules.vehicle.mapper.BikeMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,7 +38,9 @@ public class RideOrderServiceImpl implements RideOrderService {
     @Autowired
     private StationMapper stationMapper;
     @Autowired
-    private UserMapper userMapper;
+    private ParkingService parkingService;
+    @Autowired
+    private WalletService walletService;
 
     @Value("${bike.billing.base-price:1.50}")
     private BigDecimal basePrice;
@@ -90,6 +93,8 @@ public class RideOrderServiceImpl implements RideOrderService {
         order.setUserId(userId);
         order.setBikeId(bikeId);
         order.setStartStationId(startStationId);
+        order.setStartLongitude(station.getLongitude());
+        order.setStartLatitude(station.getLatitude());
         order.setStartTime(now);
         order.setStatus(RideOrder.STATUS_RIDING);
         order.setAmount(BigDecimal.ZERO);
@@ -101,7 +106,8 @@ public class RideOrderServiceImpl implements RideOrderService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public RideOrder endRide(Long orderId, Long userId, Long endStationId) {
+    public RideOrder endRide(Long orderId, Long userId, Long endStationId,
+                             BigDecimal longitude, BigDecimal latitude) {
         RideOrder order = getById(orderId);
         if (!Integer.valueOf(RideOrder.STATUS_RIDING).equals(order.getStatus())) {
             throw new BizException("订单已结束，无法重复还车");
@@ -113,6 +119,12 @@ public class RideOrderServiceImpl implements RideOrderService {
         Station station = stationMapper.selectById(endStationId);
         if (station == null) {
             throw new BizException("还车站点不存在");
+        }
+
+        // 电子围栏校验：超出停车点半径禁止还车；落在禁停区则允许还车但扣违停费
+        ParkingCheckResult parking = parkingService.check(endStationId, longitude, latitude);
+        if (!parking.isAllowed()) {
+            throw new BizException(parking.getReason());
         }
 
         Date now = new Date();
@@ -138,6 +150,8 @@ public class RideOrderServiceImpl implements RideOrderService {
         RideOrder update = new RideOrder();
         update.setId(orderId);
         update.setEndStationId(endStationId);
+        update.setEndLongitude(longitude == null ? station.getLongitude() : longitude);
+        update.setEndLatitude(latitude == null ? station.getLatitude() : latitude);
         update.setEndTime(now);
         update.setDuration((int) minutes);
         update.setAmount(calcFee(minutes));
@@ -145,8 +159,12 @@ public class RideOrderServiceImpl implements RideOrderService {
         update.setUpdateTime(now);
         rideOrderMapper.updateById(update);
 
-        // 虚拟账户扣费（本地模拟支付，不对接第三方）
-        deductBalance(order.getUserId(), update.getAmount());
+        // 虚拟钱包支付：以订单号作为幂等键，重复调用不会重复扣款
+        walletService.pay(order.getUserId(), update.getAmount(), orderId, "骑行费用");
+        // 禁停区违停调度费
+        if (parking.getFineAmount() != null && parking.getFineAmount().compareTo(BigDecimal.ZERO) > 0) {
+            walletService.fine(order.getUserId(), parking.getFineAmount(), orderId, parking.getReason());
+        }
 
         return rideOrderMapper.selectById(orderId);
     }
@@ -202,29 +220,6 @@ public class RideOrderServiceImpl implements RideOrderService {
         update.setEndTime(new Date());
         update.setUpdateTime(new Date());
         rideOrderMapper.updateById(update);
-    }
-
-    /**
-     * 从虚拟账户扣除骑行费用，余额不足时扣至 0（演示场景不阻断还车）
-     */
-    private void deductBalance(Long userId, BigDecimal amount) {
-        if (userId == null || amount == null) {
-            return;
-        }
-        User user = userMapper.selectById(userId);
-        if (user == null) {
-            return;
-        }
-        BigDecimal balance = user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
-        BigDecimal remain = balance.subtract(amount);
-        if (remain.compareTo(BigDecimal.ZERO) < 0) {
-            remain = BigDecimal.ZERO;
-        }
-        User update = new User();
-        update.setId(userId);
-        update.setBalance(remain);
-        update.setUpdateTime(new Date());
-        userMapper.updateById(update);
     }
 
     @Override

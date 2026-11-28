@@ -8,7 +8,9 @@
     "pages/login/login",
     "pages/ride/ride",
     "pages/myorder/myorder",
-    "pages/myrepair/myrepair"
+    "pages/myrepair/myrepair",
+    "pages/wallet/wallet",
+    "pages/appeal/appeal"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -44,6 +46,11 @@
         "text": "工单"
       }
     ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于还车时校验是否在停车点电子围栏范围内"
+    }
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",

@@ -40,6 +40,16 @@ public class RepairOrder {
     private Long handlerId;
     /** 处理结果 */
     private String handleResult;
+    /** 优先级：1一般 2紧急 */
+    private Integer priorityLevel;
+    /** 处理截止时间 */
+    private Date deadlineAt;
+    /** 是否系统自动派单：0否 1是 */
+    private Integer autoAssigned;
+    /** 用户评分 1-5 */
+    private Integer ratingScore;
+    /** 用户评价 */
+    private String ratingComment;
     private Date createTime;
     private Date updateTime;
     private Date finishTime;

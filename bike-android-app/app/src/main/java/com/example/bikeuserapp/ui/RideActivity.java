@@ -1,12 +1,14 @@
 package com.example.bikeuserapp.ui;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -72,6 +74,7 @@ public class RideActivity extends AppCompatActivity {
     private final List<Option> bikeList = new ArrayList<>();
     private final List<Option> stationList = new ArrayList<>();
     private final List<String> orderItems = new ArrayList<>();
+    private final List<JSONObject> orderRecords = new ArrayList<>();
     private ArrayAdapter<String> orderAdapter;
 
     /** 当前进行中的订单，为空表示未在骑行 */
@@ -98,6 +101,13 @@ public class RideActivity extends AppCompatActivity {
 
         orderAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, orderItems);
         lvOrders.setAdapter(orderAdapter);
+        lvOrders.setOnItemLongClickListener((parent, view, position, id) -> {
+            if (position < orderRecords.size()) {
+                showAppealDialog(orderRecords.get(position));
+                return true;
+            }
+            return false;
+        });
 
         btnScan.setOnClickListener(v -> scanBike());
         btnStart.setOnClickListener(v -> startRide());
@@ -214,6 +224,7 @@ public class RideActivity extends AppCompatActivity {
                         }
                         JSONArray records = res.getJSONObject("data").getJSONArray("records");
                         orderItems.clear();
+                        orderRecords.clear();
                         ridingOrderId = null;
                         ridingOrderNo = "";
 
@@ -241,6 +252,7 @@ public class RideActivity extends AppCompatActivity {
                             orderItems.add(orderNo + "  " + statusText
                                     + "\n金额 " + order.optString("amount", "0") + " 元"
                                     + " · 时长 " + order.optInt("duration", 0) + " 分钟");
+                            orderRecords.add(order);
                         }
                         orderAdapter.notifyDataSetChanged();
                         updateCurrentOrder();
@@ -466,6 +478,48 @@ public class RideActivity extends AppCompatActivity {
                 android.R.layout.simple_spinner_item, options);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
+    }
+
+    /** 长按订单：提交申诉 */
+    private void showAppealDialog(JSONObject order) {
+        EditText input = new EditText(this);
+        input.setHint("请填写申诉原因");
+        new AlertDialog.Builder(this)
+                .setTitle("订单申诉 " + order.optString("orderNo", ""))
+                .setView(input)
+                .setPositiveButton("提交", (dialog, which) -> {
+                    String reason = input.getText().toString().trim();
+                    if (reason.isEmpty()) {
+                        toast("请填写申诉原因");
+                        return;
+                    }
+                    try {
+                        JSONObject body = new JSONObject();
+                        body.put("reason", reason);
+                        RequestBody requestBody = RequestBody.create(JSON, body.toString());
+                        Request request = new Request.Builder()
+                                .url(ApiClient.url("/api/appeals/order/" + order.getLong("id")))
+                                .post(requestBody).build();
+                        ApiClient.client().newCall(request).enqueue(new Callback() {
+                            @Override
+                            public void onFailure(Call call, IOException e) {
+                                handler.post(() -> toast("申诉提交失败"));
+                            }
+
+                            @Override
+                            public void onResponse(Call call, Response response) throws IOException {
+                                handler.post(() -> {
+                                    toast("申诉已提交");
+                                    loadOrders();
+                                });
+                            }
+                        });
+                    } catch (Exception e) {
+                        toast("申诉信息无效");
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private void toast(String msg) {

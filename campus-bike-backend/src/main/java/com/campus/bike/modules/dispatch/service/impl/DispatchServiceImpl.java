@@ -134,6 +134,9 @@ public class DispatchServiceImpl implements DispatchService {
 
         task.setId(null);
         task.setStatus(DispatchTask.STATUS_PENDING);
+        if (task.getSource() == null || task.getSource().isEmpty()) {
+            task.setSource("MANUAL");
+        }
         task.setCreateTime(new Date());
         task.setUpdateTime(new Date());
         dispatchTaskMapper.insert(task);

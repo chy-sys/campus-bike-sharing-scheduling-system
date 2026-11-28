@@ -6,10 +6,12 @@ window.views = window.views || {};
 window.views.dashboard = function () {
     return Promise.all([
         api('/api/stats/overview'),
-        api('/api/stations/all')
+        api('/api/stations/all'),
+        api('/api/config/amap')
     ]).then(function (result) {
         var d = result[0];
         var stations = result[1] || [];
+        var amap = result[2] || {};
 
         function stat(label, value) {
             return '<div class="stat"><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
@@ -53,6 +55,8 @@ window.views.dashboard = function () {
         });
 
         return cards
+            + caseReferenceHtml()
+            + stationMapHtml(stations, amap)
             + '<div class="card"><h3>车辆状态分布</h3>' + donut + '</div>'
             + '<div class="card"><h3>站点负荷率</h3>' + barChart(bars) + '</div>';
     });

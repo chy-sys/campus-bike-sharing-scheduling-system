@@ -1,0 +1,28 @@
+<view class="container">
+
+  <view class="card balance-card">
+    <view class="muted">账户余额</view>
+    <view class="balance">¥ {{balance}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">虚拟充值</view>
+    <input class="input" type="digit" placeholder="输入充值金额" value="{{amount}}" bindinput="onAmount" />
+    <button class="btn btn-primary" bindtap="recharge">确认充值</button>
+  </view>
+
+  <view class="card">
+    <view class="card-title">收支流水</view>
+    <block wx:if="{{transactions.length > 0}}">
+      <view class="row" wx:for="{{transactions}}" wx:key="id">
+        <view>
+          <view>{{item.typeText}}</view>
+          <view class="muted">{{item.timeText}}</view>
+        </view>
+        <text class="{{item.amountClass}}">{{item.amountText}}</text>
+      </view>
+    </block>
+    <view wx:else class="empty">暂无流水</view>
+  </view>
+
+</view>

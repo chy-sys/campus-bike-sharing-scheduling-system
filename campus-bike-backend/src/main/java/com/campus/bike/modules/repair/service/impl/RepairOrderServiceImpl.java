@@ -8,6 +8,8 @@ import com.campus.bike.common.exception.BizException;
 import com.campus.bike.modules.repair.entity.RepairOrder;
 import com.campus.bike.modules.repair.mapper.RepairOrderMapper;
 import com.campus.bike.modules.repair.service.RepairOrderService;
+import com.campus.bike.modules.user.entity.User;
+import com.campus.bike.modules.user.mapper.UserMapper;
 import com.campus.bike.modules.vehicle.entity.Bike;
 import com.campus.bike.modules.vehicle.mapper.BikeMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
- * 报修工单业务：报修 → 受理 → 处理完成闭环
+ * 报修工单业务：报修 → 自动派单 → 受理 → 处理完成 → 用户评价
  */
 @Service
 public class RepairOrderServiceImpl implements RepairOrderService {
@@ -27,6 +30,8 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     private RepairOrderMapper repairOrderMapper;
     @Autowired
     private BikeMapper bikeMapper;
+    @Autowired
+    private UserMapper userMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -37,7 +42,6 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             throw new BizException("车辆不存在");
         }
 
-        // 车辆置为故障，避免被再次租借
         Bike bikeUpdate = new Bike();
         bikeUpdate.setId(bikeId);
         bikeUpdate.setStatus(Constants.BIKE_STATUS_FAULT);
@@ -45,6 +49,10 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         bikeMapper.updateById(bikeUpdate);
 
         Date now = new Date();
+        int priority = (Integer.valueOf(1).equals(faultType) || Integer.valueOf(2).equals(faultType)) ? 2 : 1;
+        int deadlineHours = priority == 2 ? 4 : 24;
+        Long autoHandler = pickLeastBusyStaff();
+
         RepairOrder order = new RepairOrder();
         order.setBikeId(bikeId);
         order.setReporterId(reporterId);
@@ -54,10 +62,38 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         order.setLongitude(longitude);
         order.setLatitude(latitude);
         order.setStatus(RepairOrder.STATUS_PENDING);
+        order.setPriorityLevel(priority);
+        order.setDeadlineAt(new Date(now.getTime() + deadlineHours * 3600L * 1000L));
+        if (autoHandler != null) {
+            order.setHandlerId(autoHandler);
+            order.setAutoAssigned(1);
+        } else {
+            order.setAutoAssigned(0);
+        }
         order.setCreateTime(now);
         order.setUpdateTime(now);
         repairOrderMapper.insert(order);
         return order.getId();
+    }
+
+    /** 按当前在办工单数量选择最空闲的运维人员；系统未积累位置数据时用工作量近似 */
+    private Long pickLeastBusyStaff() {
+        List<User> staff = userMapper.selectList(new LambdaQueryWrapper<User>()
+                .eq(User::getRole, Constants.ROLE_STAFF)
+                .eq(User::getStatus, 1));
+        Long best = null;
+        long min = Long.MAX_VALUE;
+        for (User user : staff) {
+            Long count = repairOrderMapper.selectCount(new LambdaQueryWrapper<RepairOrder>()
+                    .eq(RepairOrder::getHandlerId, user.getId())
+                    .in(RepairOrder::getStatus, RepairOrder.STATUS_PENDING, RepairOrder.STATUS_HANDLING));
+            long c = count == null ? 0L : count;
+            if (c < min) {
+                min = c;
+                best = user.getId();
+            }
+        }
+        return best;
     }
 
     @Override
@@ -84,7 +120,6 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         }
 
         Date now = new Date();
-        // 已修复则车辆恢复可用
         if (fixed) {
             Bike bikeUpdate = new Bike();
             bikeUpdate.setId(order.getBikeId());
@@ -101,6 +136,33 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         update.setFinishTime(now);
         update.setUpdateTime(now);
         repairOrderMapper.updateById(update);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void rate(Long id, Long userId, Integer score, String comment) {
+        RepairOrder order = getById(id);
+        if (userId != null && !userId.equals(order.getReporterId())) {
+            throw new BizException("只能评价本人提交的工单");
+        }
+        if (!Integer.valueOf(RepairOrder.STATUS_FIXED).equals(order.getStatus())
+                && !Integer.valueOf(RepairOrder.STATUS_UNFIXABLE).equals(order.getStatus())) {
+            throw new BizException("工单办结后才能评价");
+        }
+        RepairOrder update = new RepairOrder();
+        update.setId(id);
+        update.setRatingScore(score);
+        update.setRatingComment(comment);
+        update.setUpdateTime(new Date());
+        repairOrderMapper.updateById(update);
+    }
+
+    @Override
+    public List<RepairOrder> overdue() {
+        return repairOrderMapper.selectList(new LambdaQueryWrapper<RepairOrder>()
+                .lt(RepairOrder::getDeadlineAt, new Date())
+                .in(RepairOrder::getStatus, RepairOrder.STATUS_PENDING, RepairOrder.STATUS_HANDLING)
+                .orderByAsc(RepairOrder::getDeadlineAt));
     }
 
     @Override

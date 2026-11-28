@@ -3,6 +3,8 @@ package com.campus.bike.modules.order.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.campus.bike.modules.order.entity.RideOrder;
 
+import java.math.BigDecimal;
+
 public interface RideOrderService {
 
     /**
@@ -13,7 +15,8 @@ public interface RideOrderService {
     /**
      * 结束骑行：计算时长与费用，更新车辆归属站点，增加目的站点车辆数
      */
-    RideOrder endRide(Long orderId, Long userId, Long endStationId);
+    RideOrder endRide(Long orderId, Long userId, Long endStationId,
+                      BigDecimal longitude, BigDecimal latitude);
 
     /**
      * 分页查询我的订单

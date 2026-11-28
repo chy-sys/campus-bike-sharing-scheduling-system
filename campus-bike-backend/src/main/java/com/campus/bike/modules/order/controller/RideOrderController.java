@@ -37,7 +37,8 @@ public class RideOrderController {
     public R<RideOrder> end(@PathVariable Long id,
                             @Valid @RequestBody EndRideRequest request,
                             HttpServletRequest httpRequest) {
-        RideOrder order = rideOrderService.endRide(id, currentUserId(httpRequest), request.getEndStationId());
+        RideOrder order = rideOrderService.endRide(id, currentUserId(httpRequest), request.getEndStationId(),
+                request.getLongitude(), request.getLatitude());
         return R.ok("还车成功，本次费用 " + order.getAmount() + " 元", order);
     }
 

@@ -18,7 +18,10 @@ import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServic
         "com.campus.bike.modules.station.mapper",
         "com.campus.bike.modules.order.mapper",
         "com.campus.bike.modules.repair.mapper",
-        "com.campus.bike.modules.dispatch.mapper"
+        "com.campus.bike.modules.dispatch.mapper",
+        "com.campus.bike.modules.wallet.mapper",
+        "com.campus.bike.modules.appeal.mapper",
+        "com.campus.bike.modules.parking.mapper"
 })
 public class CampusBikeApplication {
 

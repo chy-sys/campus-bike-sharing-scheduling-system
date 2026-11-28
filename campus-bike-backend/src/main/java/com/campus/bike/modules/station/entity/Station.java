@@ -22,6 +22,9 @@ public class Station {
     /** 对应数据库列 current_count */
     @TableField("current_count")
     private Integer currentCount;
+    /** 还车电子围栏半径（米） */
+    @TableField("fence_radius")
+    private Integer fenceRadius;
     private Integer status;
     private Date createTime;
     private Date updateTime;

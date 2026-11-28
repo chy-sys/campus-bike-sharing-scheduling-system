@@ -23,7 +23,7 @@ spring:
 # MyBatis-Plus配置
 mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
-  type-aliases-package: com.campus.bike.modules.user.entity,com.campus.bike.modules.vehicle.entity,com.campus.bike.modules.station.entity,com.campus.bike.modules.order.entity,com.campus.bike.modules.repair.entity,com.campus.bike.modules.dispatch.entity
+  type-aliases-package: com.campus.bike.modules.user.entity,com.campus.bike.modules.vehicle.entity,com.campus.bike.modules.station.entity,com.campus.bike.modules.order.entity,com.campus.bike.modules.repair.entity,com.campus.bike.modules.dispatch.entity,com.campus.bike.modules.wallet.entity,com.campus.bike.modules.appeal.entity,com.campus.bike.modules.parking.entity
   configuration:
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl   # 开启 SQL 日志打印，方便调试
@@ -52,6 +52,7 @@ file:
 # 高德地图（站点电子围栏与路径规划，未配置 key 时相关能力不可用）
 amap:
   key: ${AMAP_KEY:}
+  security-code: ${AMAP_SECURITY_CODE:}
   web-service-key: ${AMAP_WEB_KEY:}
 
 # 微信小程序（运维小程序登录用；未配置 appid/secret 时微信登录不可用，可用手机号密码登录）

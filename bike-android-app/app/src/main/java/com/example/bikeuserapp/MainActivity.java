@@ -17,6 +17,7 @@ import com.example.bikeuserapp.ui.RepairActivity;
 import com.example.bikeuserapp.ui.RideActivity;
 import com.example.bikeuserapp.ui.StationActivity;
 import com.example.bikeuserapp.ui.VehicleActivity;
+import com.example.bikeuserapp.ui.WalletActivity;
 import com.example.bikeuserapp.util.SpUtil;
 
 public class MainActivity extends AppCompatActivity {
@@ -30,6 +31,7 @@ public class MainActivity extends AppCompatActivity {
     private Button btnDispatch;
     private Button btnDispatchTask;
     private Button btnProfile;
+    private Button btnWallet;
     private Button btnLogout;
 
     @Override
@@ -50,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
         btnDispatch = findViewById(R.id.btn_dispatch);
         btnDispatchTask = findViewById(R.id.btn_dispatch_task);
         btnProfile = findViewById(R.id.btn_profile);
+        btnWallet = findViewById(R.id.btn_wallet);
         btnLogout = findViewById(R.id.btn_logout);
 
         // 读取本地存储的用户信息，验证登录态
@@ -88,6 +91,10 @@ public class MainActivity extends AppCompatActivity {
         // 个人中心
         btnProfile.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
+
+        // 虚拟钱包
+        btnWallet.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, WalletActivity.class)));
 
         // 退出登录
         btnLogout.setOnClickListener(v -> {

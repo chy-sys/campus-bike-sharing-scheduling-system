@@ -139,12 +139,28 @@ Page({
       wx.showToast({ title: '请选择还车站点', icon: 'none' });
       return;
     }
-    app.request('/api/orders/' + riding.id + '/end', 'PUT', { endStationId: this.data.stations[idx].id })
-      .then((order) => {
-        wx.showToast({ title: '还车成功，费用 ' + order.amount + ' 元', icon: 'none', duration: 3000 });
-        this.setData({ endStationIndex: -1, endStationLabel: '' });
-        this.init();
-      })
-      .catch(() => { });
+    const stationId = this.data.stations[idx].id;
+    const finish = (longitude, latitude) => {
+      const body = { endStationId: stationId };
+      if (longitude != null && latitude != null) {
+        body.longitude = longitude;
+        body.latitude = latitude;
+      }
+      app.request('/api/orders/' + riding.id + '/end', 'PUT', body)
+        .then((order) => {
+          wx.showToast({ title: '还车成功，费用 ' + order.amount + ' 元', icon: 'none', duration: 3000 });
+          this.setData({ endStationIndex: -1, endStationLabel: '' });
+          this.init();
+        })
+        .catch((err) => {
+          wx.showToast({ title: (err && err.msg) || '还车失败', icon: 'none' });
+        });
+    };
+
+    wx.getLocation({
+      type: 'gcj02',
+      success: (res) => finish(res.longitude, res.latitude),
+      fail: () => finish()
+    });
   }
 });

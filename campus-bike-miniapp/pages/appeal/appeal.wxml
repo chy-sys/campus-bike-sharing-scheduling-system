@@ -1,0 +1,14 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">申诉订单</view>
+    <view class="muted">订单编号：{{orderNo || orderId}}</view>
+    <textarea
+      class="textarea"
+      placeholder="请说明申诉原因，例如计费异常、还车失败等"
+      value="{{reason}}"
+      bindinput="onReason"
+      maxlength="300"
+    />
+    <button class="btn btn-primary" bindtap="submit">提交申诉</button>
+  </view>
+</view>

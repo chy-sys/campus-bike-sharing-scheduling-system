@@ -3,6 +3,7 @@ package com.campus.bike.modules.repair.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.campus.bike.common.R;
 import com.campus.bike.common.constant.Constants;
+import com.campus.bike.modules.repair.dto.RateRequest;
 import com.campus.bike.modules.repair.dto.RepairHandleRequest;
 import com.campus.bike.modules.repair.dto.RepairRequest;
 import com.campus.bike.modules.repair.entity.RepairOrder;
@@ -65,6 +66,19 @@ public class RepairOrderController {
         boolean fixed = request.getFixed() == null || request.getFixed();
         repairOrderService.finish(id, currentUserId(httpRequest), request.getHandleResult(), fixed);
         return R.ok("工单已处理", null);
+    }
+
+    @PostMapping("/{id}/rate")
+    public R<Void> rate(@PathVariable Long id,
+                        @Valid @RequestBody RateRequest request,
+                        HttpServletRequest httpRequest) {
+        repairOrderService.rate(id, currentUserId(httpRequest), request.getScore(), request.getComment());
+        return R.ok("评价成功", null);
+    }
+
+    @GetMapping("/overdue")
+    public R<java.util.List<RepairOrder>> overdue() {
+        return R.ok(repairOrderService.overdue());
     }
 
     private Long currentUserId(HttpServletRequest request) {

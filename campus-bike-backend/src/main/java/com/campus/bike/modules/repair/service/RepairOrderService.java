@@ -31,4 +31,10 @@ public interface RepairOrderService {
     IPage<RepairOrder> page(long pageNum, long pageSize, Integer status, Long reporterId);
 
     RepairOrder getById(Long id);
+
+    /** 用户对已办结工单评分 */
+    void rate(Long id, Long userId, Integer score, String comment);
+
+    /** 查询超时未办结工单（deadline_at < now 且状态为待处理/处理中） */
+    java.util.List<RepairOrder> overdue();
 }

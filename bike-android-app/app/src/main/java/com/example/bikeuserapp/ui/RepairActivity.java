@@ -1,5 +1,6 @@
 package com.example.bikeuserapp.ui;
 
+import android.app.AlertDialog;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -69,6 +70,7 @@ public class RepairActivity extends AppCompatActivity {
     private final List<RideActivity.Option> bikeList = new ArrayList<>();
     private final List<RideActivity.Option> faultTypes = new ArrayList<>();
     private final List<String> repairItems = new ArrayList<>();
+    private final List<JSONObject> repairRecords = new ArrayList<>();
     private ArrayAdapter<String> repairAdapter;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -90,6 +92,17 @@ public class RepairActivity extends AppCompatActivity {
 
         repairAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, repairItems);
         lvRepairs.setAdapter(repairAdapter);
+        lvRepairs.setOnItemClickListener((parent, view, position, id) -> {
+            if (position < repairRecords.size()) {
+                JSONObject record = repairRecords.get(position);
+                int status = record.optInt("status", 0);
+                if (status == 2 || status == 3) {
+                    showRateDialog(record.optLong("id"));
+                } else {
+                    toast("工单办结后才能评价");
+                }
+            }
+        });
 
         // 故障类型与后端 RepairOrder 注释一致：1刹车失灵 2轮胎损坏 3链条故障 4电量不足 5其他
         faultTypes.add(new RideActivity.Option(1, "刹车失灵"));
@@ -171,6 +184,7 @@ public class RepairActivity extends AppCompatActivity {
                         }
                         JSONArray records = res.getJSONObject("data").getJSONArray("records");
                         repairItems.clear();
+                        repairRecords.clear();
                         for (int i = 0; i < records.length(); i++) {
                             JSONObject order = records.getJSONObject(i);
                             int status = order.optInt("status", 0);
@@ -189,6 +203,7 @@ public class RepairActivity extends AppCompatActivity {
                                     + "\n车辆ID " + order.optLong("bikeId", 0)
                                     + " · " + faultTypeName(faultType)
                                     + "\n" + order.optString("description", ""));
+                            repairRecords.add(order);
                         }
                         repairAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
@@ -328,6 +343,37 @@ public class RepairActivity extends AppCompatActivity {
             e.printStackTrace();
             toast("照片处理失败");
         }
+    }
+
+    /** 工单办结后用户评分 */
+    private void showRateDialog(long repairId) {
+        final String[] labels = {"5 分 非常满意", "4 分 满意", "3 分 一般", "2 分 不满意", "1 分 很差"};
+        new AlertDialog.Builder(this)
+                .setTitle("评价工单 #" + repairId)
+                .setItems(labels, (dialog, which) -> {
+                    int score = 5 - which;
+                    String json = "{\"score\":" + score + ",\"comment\":\"Android端评价\"}";
+                    RequestBody body = RequestBody.create(JSON, json);
+                    Request request = new Request.Builder()
+                            .url(ApiClient.url("/api/repairs/" + repairId + "/rate"))
+                            .post(body).build();
+                    ApiClient.client().newCall(request).enqueue(new Callback() {
+                        @Override
+                        public void onFailure(Call call, IOException e) {
+                            handler.post(() -> toast("评价提交失败"));
+                        }
+
+                        @Override
+                        public void onResponse(Call call, Response response) throws IOException {
+                            handler.post(() -> {
+                                toast("评价成功");
+                                loadRepairs();
+                            });
+                        }
+                    });
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private String faultTypeName(int type) {

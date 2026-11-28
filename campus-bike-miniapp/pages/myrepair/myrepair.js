@@ -184,5 +184,21 @@ Page({
   onPullDownRefresh() {
     this.load();
     wx.stopPullDownRefresh();
+  },
+
+  rateRepair(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.showActionSheet({
+      itemList: ['5 分 - 非常满意', '4 分 - 满意', '3 分 - 一般', '2 分 - 不满意', '1 分 - 很差'],
+      success: (res) => {
+        const score = 5 - res.tapIndex;
+        app.request('/api/repairs/' + id + '/rate', 'POST', { score, comment: '用户评价' + score + '分' })
+          .then(() => {
+            wx.showToast({ title: '评价成功' });
+            this.load();
+          })
+          .catch(() => { });
+      }
+    });
   }
 });

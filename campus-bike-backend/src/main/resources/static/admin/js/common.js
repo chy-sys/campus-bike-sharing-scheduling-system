@@ -15,7 +15,11 @@ var TABS = [
     { key: 'bikes', name: '车辆管理' },
     { key: 'stations', name: '站点管理' },
     { key: 'orders', name: '订单管理' },
+    { key: 'appeals', name: '订单申诉' },
+    { key: 'wallet', name: '钱包流水' },
     { key: 'dispatch', name: '调度任务' },
+    { key: 'smart', name: '智能调度' },
+    { key: 'parking', name: '电子围栏' },
     { key: 'repairs', name: '运维工单' }
 ];
 
@@ -60,9 +64,16 @@ function render() {
         return;
     }
     content.innerHTML = '<div class="card"><div class="empty">加载中...</div></div>';
+    window.pendingAfterRender = null;
     view().then(function (html) {
         content.innerHTML = html;
+        var after = window.pendingAfterRender;
+        window.pendingAfterRender = null;
+        if (typeof after === 'function') {
+            try { after(); } catch (e) { console.error(e); }
+        }
     }).catch(function () {
+        window.pendingAfterRender = null;
         content.innerHTML = '<div class="card"><div class="empty">加载失败</div></div>';
     });
 }

@@ -58,5 +58,14 @@ Page({
   onPullDownRefresh() {
     this.load();
     wx.stopPullDownRefresh();
+  },
+
+  goWallet() {
+    wx.navigateTo({ url: '/pages/wallet/wallet' });
+  },
+
+  goAppeal(e) {
+    const { id, no } = e.currentTarget.dataset;
+    wx.navigateTo({ url: '/pages/appeal/appeal?orderId=' + id + '&orderNo=' + encodeURIComponent(no || '') });
   }
 });
