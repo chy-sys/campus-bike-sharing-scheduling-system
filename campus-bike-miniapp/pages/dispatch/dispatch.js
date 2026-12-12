@@ -16,6 +16,11 @@ Page({
       wx.navigateTo({ url: '/pages/login/login' });
       return;
     }
+    const userInfo = app.globalData.userInfo || {};
+    if (Number(userInfo.role) === 0) {
+      wx.redirectTo({ url: '/pages/ride/ride' });
+      return;
+    }
     this.load();
   },
 
