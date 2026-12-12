@@ -1,6 +1,6 @@
-/* 运维工单：运维端柿子橙主色 */
+/* 运维工单：青绿色系 */
 page {
-  --primary: #fa8c16;
-  --primary-dark: #e8890c;
-  --primary-light: #fff7e6;
+  --primary: #0f766e;
+  --primary-dark: #0b5f58;
+  --primary-light: #e6f4f1;
 }

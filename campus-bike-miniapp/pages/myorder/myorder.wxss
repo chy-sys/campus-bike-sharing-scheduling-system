@@ -1,13 +1,13 @@
-/* 用户模式：雾湖青主色 */
+/* 用户模式：青绿色系 */
 page {
-  --primary: #5b9eaa;
-  --primary-dark: #4c8894;
-  --primary-light: #edf6f7;
+  --primary: #0f766e;
+  --primary-dark: #0b5f58;
+  --primary-light: #e6f4f1;
 }
 
 .order-item {
   padding: 20rpx 0;
-  border-bottom: 2rpx solid #f0f0f0;
+  border-bottom: 2rpx solid #e5e7eb;
 }
 
 .order-item:last-child {
@@ -34,7 +34,7 @@ page {
 }
 
 .amount {
-  color: #f56c6c;
+  color: #ef4444;
   font-size: 32rpx;
   font-weight: bold;
 }
