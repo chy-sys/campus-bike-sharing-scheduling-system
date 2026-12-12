@@ -53,6 +53,13 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
+    public BigDecimal balance(Long userId) {
+        if (userId == null) return BigDecimal.ZERO;
+        User user = userMapper.selectById(userId);
+        return user == null || user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
+    }
+
+    @Override
     public IPage<WalletTransaction> page(long pageNum, long pageSize, Long userId, String type) {
         LambdaQueryWrapper<WalletTransaction> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(userId != null, WalletTransaction::getUserId, userId)
@@ -85,8 +92,8 @@ public class WalletServiceImpl implements WalletService {
         User user = userMapper.selectById(userId);
         if (user == null) throw new BizException("用户不存在");
         BigDecimal before = user.getBalance() == null ? BigDecimal.ZERO : user.getBalance();
+        // 允许欠费（负余额），下一次开锁前由 startRide 拦截；所有资金变化仍完整记账
         BigDecimal after = before.add(delta);
-        if (after.compareTo(BigDecimal.ZERO) < 0) after = BigDecimal.ZERO;
 
         User update = new User();
         update.setId(userId);

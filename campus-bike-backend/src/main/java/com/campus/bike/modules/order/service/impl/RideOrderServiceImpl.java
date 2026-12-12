@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -58,9 +59,6 @@ public class RideOrderServiceImpl implements RideOrderService {
         if (bike == null) {
             throw new BizException("车辆不存在");
         }
-        if (!Integer.valueOf(Constants.BIKE_STATUS_AVAILABLE).equals(bike.getStatus())) {
-            throw new BizException("该车辆当前不可使用");
-        }
 
         // 同一用户不能存在未结束的订单
         Long riding = rideOrderMapper.selectCount(new LambdaQueryWrapper<RideOrder>()
@@ -70,22 +68,28 @@ public class RideOrderServiceImpl implements RideOrderService {
             throw new BizException("您有未结束的骑行订单，请先还车");
         }
 
-        // 起始站点车辆数减一
+        // 开锁前校验余额至少覆盖起步价，欠费用户需先充值
+        BigDecimal balance = walletService.balance(userId);
+        if (balance == null || balance.compareTo(basePrice) < 0) {
+            throw new BizException("余额不足，请先充值（起步价 " + basePrice + " 元）");
+        }
+
         Station station = stationMapper.selectById(startStationId);
         if (station == null) {
             throw new BizException("起始站点不存在");
         }
+
+        // 并发控制：条件更新只有一台设备能抢占成功，防止两个人同时扫同一辆车双开
+        int locked = bikeMapper.tryLock(bikeId);
+        if (locked != 1) {
+            throw new BizException("车辆已被他人抢先借用，请重新扫码");
+        }
+
+        // 起始站点车辆数减一
         int current = station.getCurrentCount() == null ? 0 : station.getCurrentCount();
         station.setCurrentCount(Math.max(0, current - 1));
         station.setUpdateTime(new Date());
         stationMapper.updateById(station);
-
-        // 车辆置为使用中
-        Bike bikeUpdate = new Bike();
-        bikeUpdate.setId(bikeId);
-        bikeUpdate.setStatus(Constants.BIKE_STATUS_IN_USE);
-        bikeUpdate.setUpdateTime(new Date());
-        bikeMapper.updateById(bikeUpdate);
 
         Date now = new Date();
         RideOrder order = new RideOrder();
@@ -220,6 +224,25 @@ public class RideOrderServiceImpl implements RideOrderService {
         update.setEndTime(new Date());
         update.setUpdateTime(new Date());
         rideOrderMapper.updateById(update);
+    }
+
+    @Override
+    public int forceCloseOverdueRides() {
+        Date threshold = new Date(System.currentTimeMillis() - 4L * 60 * 60 * 1000);
+        List<RideOrder> overdue = rideOrderMapper.selectList(new LambdaQueryWrapper<RideOrder>()
+                .eq(RideOrder::getStatus, RideOrder.STATUS_RIDING)
+                .lt(RideOrder::getStartTime, threshold));
+        int closed = 0;
+        for (RideOrder order : overdue) {
+            try {
+                // 忘还车兜底：按起点站自动结算，经纬度为空时电子围栏按合规处理
+                endRide(order.getId(), null, order.getStartStationId(), null, null);
+                closed++;
+            } catch (BizException ignored) {
+                // 单条数据异常不影响其他订单
+            }
+        }
+        return closed;
     }
 
     @Override

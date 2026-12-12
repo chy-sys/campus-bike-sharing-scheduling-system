@@ -4,6 +4,7 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 校园共享单车调度管理系统 —— 后端单体服务唯一启动入口
@@ -12,6 +13,7 @@ import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServic
  * 不需要 Spring Security 自动生成默认用户。
  */
 @SpringBootApplication(exclude = {UserDetailsServiceAutoConfiguration.class})
+@EnableScheduling
 @MapperScan({
         "com.campus.bike.modules.user.mapper",
         "com.campus.bike.modules.vehicle.mapper",

@@ -25,6 +25,7 @@ public class ParkingController {
     }
 
     @GetMapping("/zones")
+    @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
     public R<com.baomidou.mybatisplus.core.metadata.IPage<NoParkingZone>> zones(
             @RequestParam(defaultValue = "1") long pageNum,
             @RequestParam(defaultValue = "20") long pageSize) {

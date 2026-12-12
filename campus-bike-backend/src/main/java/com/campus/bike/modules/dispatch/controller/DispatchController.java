@@ -6,6 +6,7 @@ import com.campus.bike.modules.dispatch.dto.DispatchSuggestion;
 import com.campus.bike.modules.dispatch.entity.DispatchTask;
 import com.campus.bike.modules.dispatch.service.DispatchService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/dispatch")
+@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
 public class DispatchController {
 
     @Autowired

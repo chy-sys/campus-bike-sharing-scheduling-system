@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.bike.modules.vehicle.entity.Bike;
+import com.campus.bike.modules.station.service.StationService;
 import com.campus.bike.common.exception.BizException;
 import com.campus.bike.modules.vehicle.mapper.BikeMapper;
 import com.campus.bike.modules.vehicle.service.BikeService;
@@ -18,6 +19,8 @@ public class BikeServiceImpl implements BikeService {
 
     @Autowired
     private BikeMapper bikeMapper;
+    @Autowired
+    private StationService stationService;
 
     @Override
     public IPage<Bike> page(long pageNum, long pageSize, Long stationId, Integer status, String keyword) {
@@ -47,6 +50,7 @@ public class BikeServiceImpl implements BikeService {
             bike.setStatus(1);
         }
         bikeMapper.insert(bike);
+        stationService.reconcileCounts();
         return bike.getId();
     }
 
@@ -57,6 +61,7 @@ public class BikeServiceImpl implements BikeService {
         }
         bike.setUpdateTime(new Date());
         bikeMapper.updateById(bike);
+        stationService.reconcileCounts();
     }
 
     @Override
@@ -65,6 +70,7 @@ public class BikeServiceImpl implements BikeService {
             throw new BizException("车辆不存在");
         }
         bikeMapper.deleteById(id);
+        stationService.reconcileCounts();
     }
 
     @Override
@@ -76,5 +82,6 @@ public class BikeServiceImpl implements BikeService {
         if (bikeMapper.updateById(bike) == 0) {
             throw new BizException("车辆不存在");
         }
+        stationService.reconcileCounts();
     }
 }

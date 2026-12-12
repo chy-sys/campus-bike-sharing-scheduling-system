@@ -233,6 +233,22 @@ public class SmartDispatchServiceImpl implements SmartDispatchService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int autoExecuteTidalPlans() {
+        int executed = 0;
+        for (TidalPlan plan : tidalPlans()) {
+            if (!Integer.valueOf(TidalPlan.STATUS_PENDING).equals(plan.getStatus())) continue;
+            try {
+                executeTidalPlan(plan.getId());
+                executed++;
+            } catch (BizException ignored) {
+                // 车辆不足或站点状态变化时跳过，等待下一个调度周期
+            }
+        }
+        return executed;
+    }
+
+    @Override
     public List<RouteStep> route() {
         List<DispatchTask> tasks = dispatchTaskMapper.selectList(new LambdaQueryWrapper<DispatchTask>()
                 .in(DispatchTask::getStatus, DispatchTask.STATUS_PENDING, DispatchTask.STATUS_RUNNING));

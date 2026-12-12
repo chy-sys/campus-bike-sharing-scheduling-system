@@ -166,6 +166,24 @@ public class RepairOrderServiceImpl implements RepairOrderService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int escalateOverdue() {
+        List<RepairOrder> list = overdue();
+        int changed = 0;
+        for (RepairOrder order : list) {
+            if (!Integer.valueOf(2).equals(order.getPriorityLevel())) {
+                RepairOrder update = new RepairOrder();
+                update.setId(order.getId());
+                update.setPriorityLevel(2);
+                update.setUpdateTime(new Date());
+                repairOrderMapper.updateById(update);
+                changed++;
+            }
+        }
+        return changed;
+    }
+
+    @Override
     public IPage<RepairOrder> page(long pageNum, long pageSize, Integer status, Long reporterId) {
         LambdaQueryWrapper<RepairOrder> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(status != null, RepairOrder::getStatus, status)

@@ -22,4 +22,7 @@ public interface SmartDispatchService {
     SmartEvaluation evaluation();
 
     List<RouteStep> route();
+
+    /** 定时任务：自动执行到点的潮汐预案 */
+    int autoExecuteTidalPlans();
 }

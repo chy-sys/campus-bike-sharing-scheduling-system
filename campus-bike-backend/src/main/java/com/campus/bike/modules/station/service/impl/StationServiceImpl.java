@@ -4,11 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.bike.modules.station.entity.Station;
+import com.campus.bike.modules.vehicle.entity.Bike;
+import com.campus.bike.modules.vehicle.mapper.BikeMapper;
 import com.campus.bike.common.exception.BizException;
 import com.campus.bike.modules.station.mapper.StationMapper;
 import com.campus.bike.modules.station.service.StationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.Date;
@@ -19,6 +22,8 @@ public class StationServiceImpl implements StationService {
 
     @Autowired
     private StationMapper stationMapper;
+    @Autowired
+    private BikeMapper bikeMapper;
 
     @Override
     public IPage<Station> page(long pageNum, long pageSize, String keyword) {
@@ -71,5 +76,26 @@ public class StationServiceImpl implements StationService {
             throw new BizException("站点不存在");
         }
         stationMapper.deleteById(id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int reconcileCounts() {
+        int changed = 0;
+        List<Station> stations = stationMapper.selectList(null);
+        for (Station station : stations) {
+            Long count = bikeMapper.selectCount(new LambdaQueryWrapper<Bike>()
+                    .eq(Bike::getStationId, station.getId()));
+            int actual = count == null ? 0 : count.intValue();
+            if (!Integer.valueOf(actual).equals(station.getCurrentCount())) {
+                Station update = new Station();
+                update.setId(station.getId());
+                update.setCurrentCount(actual);
+                update.setUpdateTime(new Date());
+                stationMapper.updateById(update);
+                changed++;
+            }
+        }
+        return changed;
     }
 }

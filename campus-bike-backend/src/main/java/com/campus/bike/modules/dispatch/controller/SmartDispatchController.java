@@ -17,6 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/dispatch/smart")
+@PreAuthorize("hasAnyRole('STAFF','ADMIN')")
 public class SmartDispatchController {
 
     @Autowired

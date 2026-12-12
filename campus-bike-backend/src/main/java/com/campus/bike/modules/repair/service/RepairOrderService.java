@@ -37,4 +37,7 @@ public interface RepairOrderService {
 
     /** 查询超时未办结工单（deadline_at < now 且状态为待处理/处理中） */
     java.util.List<RepairOrder> overdue();
+
+    /** 定时任务：超时工单自动升级为紧急 */
+    int escalateOverdue();
 }

@@ -36,5 +36,8 @@ public interface RideOrderService {
     /**
      * 计算骑行费用（分钟 → 金额）
      */
-    java.math.BigDecimal calcFee(long minutes);
+    java.math.    BigDecimal calcFee(long minutes);
+
+/** 定时任务：强制结算超过 4 小时仍未归还的骑行订单 */
+int forceCloseOverdueRides();
 }

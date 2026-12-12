@@ -36,4 +36,7 @@ public interface StationService {
      * 删除站点
      */
     void remove(Long id);
+
+    /** 按 bike.station_id 重算所有站点在站车辆数，修复冗余字段漂移 */
+    int reconcileCounts();
 }

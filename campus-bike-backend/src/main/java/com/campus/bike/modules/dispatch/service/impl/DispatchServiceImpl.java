@@ -3,9 +3,11 @@ package com.campus.bike.modules.dispatch.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.campus.bike.common.constant.Constants;
 import com.campus.bike.modules.dispatch.dto.DispatchSuggestion;
 import com.campus.bike.modules.dispatch.entity.DispatchTask;
 import com.campus.bike.modules.station.entity.Station;
+import com.campus.bike.modules.station.service.StationService;
 import com.campus.bike.modules.vehicle.entity.Bike;
 import com.campus.bike.modules.vehicle.mapper.BikeMapper;
 import com.campus.bike.common.exception.BizException;
@@ -45,6 +47,9 @@ public class DispatchServiceImpl implements DispatchService {
 
     @Autowired
     private BikeMapper bikeMapper;
+
+    @Autowired
+    private StationService stationService;
 
     @Override
     public List<DispatchSuggestion> suggest() {
@@ -201,6 +206,8 @@ public class DispatchServiceImpl implements DispatchService {
 
         // 转移车辆归属：把调出站点的车辆划入调入站点，并同步经纬度为调入站点坐标
         transferBikes(task.getFromStationId(), task.getBikeCount(), to);
+        // 调度后立即按车辆实际归属对账，避免冗余站点数字漂移
+        stationService.reconcileCounts();
 
         DispatchTask update = new DispatchTask();
         update.setId(id);
@@ -235,7 +242,11 @@ public class DispatchServiceImpl implements DispatchService {
     private void transferBikes(Long fromStationId, Integer bikeCount, Station to) {
         List<Bike> bikes = bikeMapper.selectList(new LambdaQueryWrapper<Bike>()
                 .eq(Bike::getStationId, fromStationId)
+                .eq(Bike::getStatus, Constants.BIKE_STATUS_AVAILABLE)
                 .last("LIMIT " + bikeCount));
+        if (bikes.size() < bikeCount) {
+            throw new BizException("调出站点可用车辆不足，无法完成调度");
+        }
         for (Bike bike : bikes) {
             Bike update = new Bike();
             update.setId(bike.getId());
