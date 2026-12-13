@@ -27,7 +27,7 @@
     <view class="muted">现场照片（可选，最多 3 张）</view>
     <view class="image-list">
       <view class="image-box" wx:for="{{images}}" wx:key="*this">
-        <image src="{{item}}" mode="aspectFill" class="thumb" data-url="{{item}}" bindtap="previewImage" />
+        <image src="{{displayImages[index]}}" mode="aspectFill" class="thumb" data-url="{{item}}" bindtap="previewImage" />
         <view class="remove" data-index="{{index}}" catchtap="removeImage">×</view>
       </view>
       <view wx:if="{{images.length < 3}}" class="image-add" bindtap="chooseImage">＋</view>

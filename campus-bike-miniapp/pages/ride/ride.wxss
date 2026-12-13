@@ -1,10 +1,229 @@
-/* 用户模式：青绿色系 */
+/* 用户模式：薄荷青品牌色 */
 page {
   --primary: #10C9AE;
   --primary-dark: #0BAD97;
   --primary-light: #E6FBF7;
 }
 
+/* ---------- 骑行中 ---------- */
+.riding-wrap {
+  padding-bottom: 180rpx;
+}
+
+/* 状态徽标 */
+.status-badge {
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: var(--primary-dark);
+  margin: 8rpx 0 20rpx;
+}
+
+.status-time {
+  margin-left: 8rpx;
+  font-weight: normal;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #22c55e;
+  margin-right: 12rpx;
+  position: relative;
+}
+
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  left: -6rpx;
+  top: -6rpx;
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  border: 2rpx solid #22c55e;
+  animation: pulse 1.6s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* 大号计时器 */
+.timer-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 32rpx 24rpx 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(16, 201, 174, 0.10);
+}
+
+.timer-value {
+  font-size: 92rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #1D2129;
+  letter-spacing: 2rpx;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.timer-label {
+  font-size: 24rpx;
+  color: #94a3b8;
+  margin-top: 6rpx;
+}
+
+.fee-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid #eeeeee;
+}
+
+.fee-value {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.fee-tip {
+  font-size: 22rpx;
+  color: #94a3b8;
+  margin-top: 12rpx;
+  line-height: 1.5;
+}
+
+/* 地图卡片 */
+.map-card {
+  padding: 24rpx;
+}
+
+.riding-map {
+  width: 100%;
+  height: 320rpx;
+  border-radius: 12rpx;
+  margin-top: 4rpx;
+}
+
+.park-tip {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.park-ok {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.park-warn {
+  background: #fff7e6;
+  color: #b45309;
+}
+
+.park-muted {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.park-icon {
+  font-size: 20rpx;
+  margin-right: 10rpx;
+}
+
+.park-warn-row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.nav-btn {
+  display: inline-block;
+  margin-top: 14rpx;
+  padding: 10rpx 28rpx;
+  font-size: 24rpx;
+  color: #fff;
+  background: #f59e0b;
+  border-radius: 32rpx;
+  line-height: 1.6;
+}
+
+/* 信息卡 */
+.info-card {
+  padding: 8rpx 24rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  border-bottom: 2rpx solid #eeeeee;
+  font-size: 28rpx;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-strong {
+  font-weight: bold;
+  color: #1D2129;
+  font-size: 30rpx;
+}
+
+/* 订单号弱化 */
+.order-no {
+  font-size: 22rpx;
+  color: #cbd5e1;
+  text-align: right;
+  padding: 12rpx 0 4rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 定位失败兜底：不显眼的小链接 */
+.manual-fallback {
+  text-align: right;
+  font-size: 24rpx;
+  color: var(--primary);
+  padding: 16rpx 12rpx 0;
+}
+
+.placeholder {
+  color: #cbd5e1;
+}
+
+/* 底部固定还车按钮 */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+  z-index: 50;
+}
+
+.end-btn {
+  margin-top: 0;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 44rpx;
+}
+
+/* ---------- 未骑行 ---------- */
 .picker-box {
   background: #fff;
   border: 2rpx solid #e2e8f0;
@@ -12,10 +231,6 @@ page {
   padding: 18rpx 20rpx;
   font-size: 28rpx;
   margin-top: 20rpx;
-}
-
-.placeholder {
-  color: #cbd5e1;
 }
 
 .scan-tip {

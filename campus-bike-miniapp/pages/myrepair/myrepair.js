@@ -14,6 +14,12 @@ const FAULT_TYPES = [
   { id: 5, name: '其他' }
 ];
 
+/** /uploads/xxx 是可访问相对路径，展示时补上后端域名；已经是完整 URL 则原样返回 */
+function imageUrl(path) {
+  if (!path) return '';
+  return /^https?:\/\//.test(path) ? path : app.globalData.baseUrl + path;
+}
+
 Page({
   data: {
     bikes: [],
@@ -24,6 +30,7 @@ Page({
     faultLabel: '',
     description: '',
     images: [],
+    displayImages: [],
     repairs: [],
     submitting: false
   },
@@ -82,7 +89,8 @@ Page({
         wx.showLoading({ title: '上传中' });
         Promise.all(files.map((f) => this.uploadImage(f.tempFilePath)))
           .then((urls) => {
-            this.setData({ images: this.data.images.concat(urls) });
+            const images = this.data.images.concat(urls);
+            this.setData({ images: images, displayImages: images.map(imageUrl) });
             wx.showToast({ title: '上传成功' });
           })
           .catch((err) => {
@@ -125,14 +133,14 @@ Page({
     const idx = Number(e.currentTarget.dataset.index);
     const images = this.data.images.slice();
     images.splice(idx, 1);
-    this.setData({ images: images });
+    this.setData({ images: images, displayImages: images.map(imageUrl) });
   },
 
   previewImage(e) {
     const url = e.currentTarget.dataset.url;
     if (!url) return;
     wx.previewImage({
-      urls: url.split(',').map((item) => app.globalData.baseUrl + item)
+      urls: url.split(',').map(imageUrl)
     });
   },
 
@@ -161,7 +169,7 @@ Page({
     })
       .then(() => {
         wx.showToast({ title: '报修提交成功', icon: 'success' });
-        this.setData({ bikeIndex: -1, bikeLabel: '', faultIndex: -1, faultLabel: '', description: '', images: [] });
+        this.setData({ bikeIndex: -1, bikeLabel: '', faultIndex: -1, faultLabel: '', description: '', images: [], displayImages: [] });
         this.load();
       })
       .catch(() => { })

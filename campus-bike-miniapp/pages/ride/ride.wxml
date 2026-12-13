@@ -1,37 +1,109 @@
 <view class="container page-with-tabbar">
 
-  <!-- 骑行中：还车结算 -->
-  <view class="card" wx:if="{{riding}}">
-    <view class="card-title">骑行中</view>
-    <view class="row"><text class="muted">订单号</text><text>{{riding.orderNo}}</text></view>
-    <view class="row"><text class="muted">开始时间</text><text>{{riding.startTimeText}}</text></view>
-    <view class="row"><text class="muted">取车站点</text><text>{{riding.startStationName}}</text></view>
+  <!-- ============ 骑行中 ============ -->
+  <view wx:if="{{riding}}" class="riding-wrap">
 
+    <!-- 状态徽标：绿色脉冲圆点 + 实时时长 -->
+    <view class="status-badge">
+      <view class="pulse-dot"></view>
+      <text>骑行中</text>
+      <text class="status-time">· {{elapsedText}}</text>
+    </view>
+
+    <!-- 大号计时器（等宽数字） -->
+    <view class="timer-card">
+      <view class="timer-value">{{elapsedText}}</view>
+      <view class="timer-label">已骑行时长</view>
+      <view class="fee-row">
+        <text class="muted">当前费用</text>
+        <text class="fee-value">¥{{feeText}}</text>
+      </view>
+      <view class="fee-tip">起步 ¥1.50 / 15 分钟，超出每 15 分钟 +¥1.00，最终以还车结算为准</view>
+    </view>
+
+    <!-- 地图卡片：定位点 + 停车区围栏 -->
+    <view class="card map-card">
+      <view class="card-title">车辆与停车区</view>
+      <map class="riding-map"
+           longitude="{{mapCenter.longitude}}"
+           latitude="{{mapCenter.latitude}}"
+           scale="16"
+           markers="{{mapMarkers}}"
+           circles="{{mapCircles}}"
+           show-location></map>
+      <!-- 禁停区：黄色警示（允许还车但扣调度费） -->
+      <view wx:if="{{parking && parking.fine}}" class="park-tip park-warn">
+        <text class="park-icon">●</text>
+        <text>{{parking.reason}}，还车将另收调度费</text>
+      </view>
+      <!-- 围栏内：绿色提示 -->
+      <view wx:elif="{{parking && parking.allowed}}" class="park-tip park-ok">
+        <text class="park-icon">●</text>
+        <text>已进入 {{nearbyStation.name}} 停车区（可还车）</text>
+      </view>
+      <!-- 围栏外：橙色提示 + 导航 -->
+      <view wx:elif="{{parking && !parking.allowed}}" class="park-tip park-warn">
+        <view class="park-warn-row">
+          <text class="park-icon">●</text>
+          <text>{{parking.reason}}，最近 {{nearbyStation.name}} · {{nearbyStation.distance}}m</text>
+        </view>
+        <button class="nav-btn" bindtap="navigateToStation">导航到停车点</button>
+      </view>
+      <!-- 定位中/失败 -->
+      <view wx:else class="park-tip park-muted">
+        {{locating ? '正在定位停车区…' : '定位不可用，请使用下方手动还车站点'}}
+      </view>
+    </view>
+
+    <!-- 信息卡：车辆编号优先，订单号弱化 -->
+    <view class="card info-card">
+      <view class="info-row">
+        <text class="muted">车辆编号</text>
+        <text class="info-strong">{{riding.bikeNumber || '-'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="muted">取车站点</text>
+        <text>{{riding.startStationName}}</text>
+      </view>
+      <view class="info-row">
+        <text class="muted">开始时间</text>
+        <text>{{riding.startTimeText}}</text>
+      </view>
+      <view class="order-no">订单号 {{riding.orderNo}}</view>
+    </view>
+
+    <!-- 定位失败兜底：手动选择还车站点 -->
     <picker mode="selector" range="{{stations}}" range-key="name" bindchange="onEndStation">
-      <view class="picker-box">
-        还车站点：<text class="{{endStationLabel ? '' : 'placeholder'}}">{{endStationLabel || '请选择'}}</text>
+      <view class="manual-fallback">
+        <text class="{{endStationLabel ? '' : 'placeholder'}}">{{endStationLabel || '定位不准？点此手动选择还车站点'}}</text>
       </view>
     </picker>
-    <button class="btn btn-success" bindtap="endRide">还车结算</button>
+
+    <!-- 底部固定还车按钮 -->
+    <view class="bottom-bar">
+      <button class="btn btn-success end-btn" loading="{{ending}}" bindtap="endRide">还车结算</button>
+    </view>
   </view>
 
-  <!-- 未骑行：扫码 / 手动选车 -->
-  <view class="card" wx:else>
-    <view class="card-title">扫码开锁</view>
-    <view class="muted scan-tip">对准车身二维码，二维码内容为车辆编号</view>
-    <button class="btn btn-primary" bindtap="scanRide">扫一扫，骑车</button>
-  </view>
+  <!-- ============ 未骑行：扫码 / 手动选车 ============ -->
+  <block wx:else>
+    <view class="card">
+      <view class="card-title">扫码开锁</view>
+      <view class="muted scan-tip">对准车身二维码，二维码内容为车辆编号</view>
+      <button class="btn btn-primary" bindtap="scanRide">扫一扫，骑车</button>
+    </view>
 
-  <view class="card" wx:if="{{!riding}}">
-    <view class="card-title">手动选车</view>
-    <picker mode="selector" range="{{bikes}}" range-key="label" bindchange="onPickBike">
-      <view class="picker-box">
-        <text class="{{pickedBikeLabel ? '' : 'placeholder'}}">{{pickedBikeLabel || '选择可用车辆（共 ' + bikes.length + ' 辆）'}}</text>
-      </view>
-    </picker>
-    <button class="btn" bindtap="manualRide">开锁用车</button>
-    <view wx:if="{{bikes.length === 0}}" class="empty">暂无可用车辆</view>
-  </view>
+    <view class="card">
+      <view class="card-title">手动选车</view>
+      <picker mode="selector" range="{{bikes}}" range-key="label" bindchange="onPickBike">
+        <view class="picker-box">
+          <text class="{{pickedBikeLabel ? '' : 'placeholder'}}">{{pickedBikeLabel || '选择可用车辆（共 ' + bikes.length + ' 辆）'}}</text>
+        </view>
+      </picker>
+      <button class="btn" bindtap="manualRide">开锁用车</button>
+      <view wx:if="{{bikes.length === 0}}" class="empty">暂无可用车辆</view>
+    </view>
+  </block>
 
 </view>
 

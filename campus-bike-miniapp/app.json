@@ -49,9 +49,12 @@
   },
   "permission": {
     "scope.userLocation": {
-      "desc": "用于还车时校验是否在停车点电子围栏范围内"
+      "desc": "用于地图展示当前位置及还车时校验是否在停车点电子围栏范围内"
     }
   },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"
