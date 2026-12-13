@@ -154,8 +154,9 @@ public class RideOrderServiceImpl implements RideOrderService {
         RideOrder update = new RideOrder();
         update.setId(orderId);
         update.setEndStationId(endStationId);
-        update.setEndLongitude(longitude == null ? station.getLongitude() : longitude);
-        update.setEndLatitude(latitude == null ? station.getLatitude() : latitude);
+        // 记录围栏判定实际使用的坐标，开启位置注入时与前端上报的定位保持一致
+        update.setEndLongitude(parking.getLongitude() == null ? station.getLongitude() : parking.getLongitude());
+        update.setEndLatitude(parking.getLatitude() == null ? station.getLatitude() : parking.getLatitude());
         update.setEndTime(now);
         update.setDuration((int) minutes);
         update.setAmount(calcFee(minutes));

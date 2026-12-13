@@ -49,6 +49,14 @@ file:
   upload-path: uploads/
   access-prefix: /uploads/
 
+# 测试环境位置注入：开启后后端忽略客户端上报的定位，围栏判定统一使用下列坐标
+# 仅用于开发调试与答辩演示（本机 GPS 常与校园站点不在同一城市），生产环境保持 false
+app:
+  mock-location:
+    enabled: ${MOCK_LOCATION_ENABLED:false}
+    longitude: 108.2913      # 西校园图书馆站附近（GCJ-02）
+    latitude: 22.8437
+
 # 高德地图（站点电子围栏与路径规划，未配置 key 时相关能力不可用）
 amap:
   key: ${AMAP_KEY:}

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.bike.common.exception.BizException;
 import com.campus.bike.common.utils.GeoUtils;
+import com.campus.bike.config.MockLocationProperties;
 import com.campus.bike.modules.parking.dto.ParkingCheckResult;
 import com.campus.bike.modules.parking.entity.NoParkingZone;
 import com.campus.bike.modules.parking.mapper.NoParkingZoneMapper;
@@ -25,6 +26,8 @@ public class ParkingServiceImpl implements ParkingService {
     private StationMapper stationMapper;
     @Autowired
     private NoParkingZoneMapper zoneMapper;
+    @Autowired
+    private MockLocationProperties mockLocation;
 
     @Override
     public ParkingCheckResult check(Long stationId, BigDecimal longitude, BigDecimal latitude) {
@@ -33,8 +36,17 @@ public class ParkingServiceImpl implements ParkingService {
         if (station == null) throw new BizException("还车站点不存在");
 
         // 客户端未上报坐标时按站点坐标处理，保证老客户端兼容
-        double lng = longitude == null ? station.getLongitude().doubleValue() : longitude.doubleValue();
-        double lat = latitude == null ? station.getLatitude().doubleValue() : latitude.doubleValue();
+        BigDecimal usedLongitude = longitude == null ? station.getLongitude() : longitude;
+        BigDecimal usedLatitude = latitude == null ? station.getLatitude() : latitude;
+        // 测试环境位置注入：忽略前端定位，统一按配置坐标判定
+        if (mockLocation.active()) {
+            usedLongitude = mockLocation.getLongitude();
+            usedLatitude = mockLocation.getLatitude();
+        }
+        double lng = usedLongitude.doubleValue();
+        double lat = usedLatitude.doubleValue();
+        result.setLongitude(usedLongitude);
+        result.setLatitude(usedLatitude);
         double distance = GeoUtils.distanceMeter(lng, lat,
                 station.getLongitude().doubleValue(), station.getLatitude().doubleValue());
         result.setDistanceMeter(Math.round(distance));

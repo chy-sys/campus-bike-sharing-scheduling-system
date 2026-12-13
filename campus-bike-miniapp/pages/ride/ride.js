@@ -70,12 +70,15 @@ Page({
     nearbyStation: null,
     parking: null,
     locating: false,
-    ending: false
+    ending: false,
+    // 后端位置注入生效中（演示模式），定位取自后端配置而非本机 GPS
+    locationInjected: false
   },
 
   rideStartMs: 0,
   timer: null,
   location: null,
+  mockPromise: null,
 
   onShow() {
     if (!app.isLogin()) {
@@ -176,85 +179,125 @@ Page({
     });
   },
 
-  /** 定位并判定最近停车区，前端提示与后端围栏判定保持一致 */
+  /** 后端位置注入配置（开发调试/答辩演示用），只请求一次 */
+  mockConfig() {
+    if (!this.mockPromise) {
+      this.mockPromise = app.request('/api/config/location', 'GET', {}, true).catch(() => null);
+    }
+    return this.mockPromise;
+  },
+
+  /** 取本机定位，失败返回 null 由调用方兜底 */
+  currentPosition() {
+    return new Promise((resolve) => {
+      wx.getLocation({
+        type: 'gcj02',
+        success: (res) => resolve({ longitude: res.longitude, latitude: res.latitude }),
+        fail: () => resolve(null)
+      });
+    });
+  },
+
+  /** 解析当前位置：后端位置注入优先，其次本机 GPS；都不可用时返回 null */
+  resolvePosition() {
+    return Promise.all([this.mockConfig(), this.currentPosition()])
+      .then(([mock, gps]) => {
+        const injected = mock && mock.enabled && mock.longitude != null && mock.latitude != null
+          ? { longitude: Number(mock.longitude), latitude: Number(mock.latitude) }
+          : null;
+        return { pos: injected || gps, injected: !!injected };
+      })
+      .catch(() => ({ pos: null, injected: false }));
+  },
+
+  /**
+   * 定位并判定最近停车区
+   * 后端开启位置注入时以注入坐标为准，保证地图、最近站点提示与围栏判定一致
+   */
   locateAndCheck() {
     this.setData({ locating: true });
-    wx.getLocation({
-      type: 'gcj02',
-      success: (res) => {
-        this.location = { longitude: res.longitude, latitude: res.latitude };
-        let nearest = null;
-        let min = Infinity;
-        this.data.stations.forEach((s) => {
-          if (s.longitude == null || s.latitude == null) return;
-          const d = distanceMeter(res.longitude, res.latitude, Number(s.longitude), Number(s.latitude));
-          if (d < min) {
-            min = d;
-            nearest = s;
-          }
-        });
-        if (!nearest) {
-          this.setData({ locating: false });
+    this.resolvePosition()
+      .then(({ pos, injected }) => {
+        if (!pos) {
+          this.setData({ locating: false, parking: null });
           return;
         }
-        const radius = nearest.fenceRadius || 100;
-        this.setData({
-          locating: false,
-          mapCenter: { longitude: res.longitude, latitude: res.latitude },
-          mapMarkers: [{
-            id: nearest.id,
-            longitude: Number(nearest.longitude),
-            latitude: Number(nearest.latitude),
-            callout: {
-              content: nearest.name,
-              display: 'ALWAYS',
-              color: '#1D2129',
-              fontSize: 12,
-              borderRadius: 6,
-              bgColor: '#ffffff',
-              padding: 6
-            }
-          }],
-          mapCircles: [{
-            longitude: Number(nearest.longitude),
-            latitude: Number(nearest.latitude),
-            radius: radius,
-            color: '#10C9AE66',
-            fillColor: '#10C9AE22',
-            strokeWidth: 2
-          }],
-          nearbyStation: {
-            id: nearest.id,
-            name: nearest.name,
-            distance: Math.round(min),
-            radius: radius
-          }
-        });
-        // 复用后端 /api/parking/check，避免前端自行算出的结论与后端不一致
-        const query = '/api/parking/check?stationId=' + nearest.id
-          + '&longitude=' + res.longitude + '&latitude=' + res.latitude;
-        app.request(query, 'POST', {}, true)
-          .then((r) => {
-            if (r) {
-              const fine = r.fineAmount && Number(r.fineAmount) > 0;
-              this.setData({
-                parking: {
-                  allowed: r.allowed,
-                  reason: r.reason,
-                  distanceMeter: r.distanceMeter,
-                  fineAmount: r.fineAmount,
-                  fine: fine
-                }
-              });
-            }
-          })
-          .catch(() => { })
-          .finally(() => this.setData({ locating: false }));
-      },
-      fail: () => {
-        this.setData({ locating: false, parking: null });
+        this.applyPosition(pos, injected);
+      })
+      .catch(() => this.setData({ locating: false, parking: null }));
+  },
+
+  /** 按给定坐标渲染地图与最近站点，并复用后端判定结果 */
+  applyPosition(pos, injected) {
+    this.location = { longitude: pos.longitude, latitude: pos.latitude };
+    let nearest = null;
+    let min = Infinity;
+    this.data.stations.forEach((s) => {
+      if (s.longitude == null || s.latitude == null) return;
+      const d = distanceMeter(pos.longitude, pos.latitude, Number(s.longitude), Number(s.latitude));
+      if (d < min) {
+        min = d;
+        nearest = s;
       }
     });
+    if (!nearest) {
+      this.setData({ locating: false });
+      return;
+    }
+    const radius = nearest.fenceRadius || 100;
+    this.setData({
+      locating: false,
+      locationInjected: injected,
+      mapCenter: { longitude: pos.longitude, latitude: pos.latitude },
+      mapMarkers: [{
+        id: nearest.id,
+        longitude: Number(nearest.longitude),
+        latitude: Number(nearest.latitude),
+        callout: {
+          content: nearest.name,
+          display: 'ALWAYS',
+          color: '#1D2129',
+          fontSize: 12,
+          borderRadius: 6,
+          bgColor: '#ffffff',
+          padding: 6
+        }
+      }],
+      mapCircles: [{
+        longitude: Number(nearest.longitude),
+        latitude: Number(nearest.latitude),
+        radius: radius,
+        color: '#10C9AE66',
+        fillColor: '#10C9AE22',
+        strokeWidth: 2
+      }],
+      nearbyStation: {
+        id: nearest.id,
+        name: nearest.name,
+        distance: Math.round(min),
+        radius: radius
+      }
+    });
+    // 复用后端 /api/parking/check，避免前端自行算出的结论与后端不一致
+    const query = '/api/parking/check?stationId=' + nearest.id
+      + '&longitude=' + pos.longitude + '&latitude=' + pos.latitude;
+    app.request(query, 'POST', {}, true)
+      .then((r) => {
+        if (r) {
+          const fine = r.fineAmount && Number(r.fineAmount) > 0;
+          this.setData({
+            parking: {
+              allowed: r.allowed,
+              reason: r.reason,
+              distanceMeter: r.distanceMeter,
+              fineAmount: r.fineAmount,
+              fine: fine
+            }
+          });
+        }
+      })
+      .catch(() => { })
+      .finally(() => this.setData({ locating: false }));
   },
 
   /** 导航到最近停车点 */
@@ -319,10 +362,13 @@ Page({
     if (this.location) {
       finish(this.location.longitude, this.location.latitude);
     } else {
-      wx.getLocation({
-        type: 'gcj02',
-        success: (res) => finish(res.longitude, res.latitude),
-        fail: () => finish()
+      // 定位尚未完成：同样走位置注入优先的解析，避免注入模式下误用真实 GPS
+      this.resolvePosition().then(({ pos }) => {
+        if (pos) {
+          finish(pos.longitude, pos.latitude);
+        } else {
+          finish();
+        }
       });
     }
   },

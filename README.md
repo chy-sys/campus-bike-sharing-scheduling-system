@@ -114,6 +114,25 @@ private static final String BASE_URL = "http://172.27.104.169:8001";
    未配置时点「微信一键登录」会提示「未配置微信凭证」，此时用账号密码登录即可，其余功能不受影响
 4. 登录账号需为运维人员（`sys_user.role = 1`），普通用户访问统计等接口会被拦截
 
+### 测试环境位置注入（演示用）
+
+本机 GPS 与校园站点常不在同一城市（例如人在梧州、站点数据在南宁），围栏判定算的是两点直线距离，会出现 316 公里这类永远判不进去的结果。后端提供位置注入开关，开启后**忽略客户端上报的定位**，围栏与禁停区判定统一使用配置坐标：
+
+```yaml
+app:
+  mock-location:
+    enabled: ${MOCK_LOCATION_ENABLED:false}   # 答辩/真机演示时置为 true
+    longitude: 108.2913                       # 默认取西校园图书馆站附近（GCJ-02）
+    latitude: 22.8437
+```
+
+```bash
+# 不修改配置文件，启动时临时开启
+MOCK_LOCATION_ENABLED=true mvn spring-boot:run
+```
+
+开启后小程序通过 `GET /api/config/location`（返回 `{enabled, longitude, latitude}`）读取注入坐标，地图中心、最近站点提示与后端判定保持一致；`/api/parking/check` 的响应同时返回本次判定实际使用的坐标，还车订单落库也记录该坐标。默认 `false`，生产环境保持关闭。
+
 ### 高德地图 Key（可选）
 
 地图页需要高德的 **Web 端（JS API）Key**，申请步骤：
