@@ -18,6 +18,12 @@ page {
   padding: 24rpx;
 }
 
+/* 非 tabBar 页面使用自定义 user-tabbar 时，为底部导航留出滚动空间
+   （原先定义在组件 wxss 内，受样式隔离影响未生效，故提升到全局） */
+.page-with-tabbar {
+  padding-bottom: 160rpx;
+}
+
 .card {
   background: #fff;
   border-radius: 12rpx;
