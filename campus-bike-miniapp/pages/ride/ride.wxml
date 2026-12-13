@@ -1,4 +1,4 @@
-<view class="container page-with-tabbar">
+<view class="container {{riding ? '' : 'page-with-tabbar'}}">
 
   <!-- ============ 骑行中 ============ -->
   <view wx:if="{{riding}}" class="riding-wrap">
@@ -107,4 +107,4 @@
 
 </view>
 
-<user-tabbar current="ride" />
+<user-tabbar wx:if="{{!riding}}" current="ride" />
