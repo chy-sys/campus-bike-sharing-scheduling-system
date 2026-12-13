@@ -7,8 +7,8 @@ page {
 
 /* ---------- 骑行中 ---------- */
 .riding-wrap {
-  /* .container 已为 tabbar 留 140rpx，这里再补结算栏高度(~116rpx) */
-  padding-bottom: 140rpx;
+  /* 结算按钮回归文档流，随页面滚动，无需为悬浮栏预留空间 */
+  padding-bottom: 0;
 }
 
 /* 状态徽标 */
@@ -205,15 +205,10 @@ page {
 
 /* 底部固定还车按钮 */
 .bottom-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  /* 抬到 tabbar 上方：tabbar 约 78rpx + safe-area，再留 8rpx 间隙 */
-  bottom: calc(86rpx + env(safe-area-inset-bottom));
-  padding: 14rpx 32rpx;
-  background: #fff;
-  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
-  z-index: 50;
+  /* 相对布局：随页面滚动，滑到顶部时按钮自然移出视口 */
+  margin-top: 24rpx;
+  padding: 0;
+  background: transparent;
 }
 
 .end-btn {
