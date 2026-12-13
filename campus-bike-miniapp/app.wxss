@@ -1,17 +1,17 @@
 page {
   /* 全局配色：青绿色系，学生端与运维端统一视觉 */
-  --primary: #0f766e;
-  --primary-dark: #0b5f58;
-  --primary-light: #e6f4f1;
+  --primary: #0d9488;
+  --primary-dark: #0b7f75;
+  --primary-light: #ccfbf1;
   --accent: #f59e0b;
   --success: #22c55e;
   --danger: #ef4444;
-  --text: #1f2937;
-  --text-muted: #6b7280;
-  --border: #e5e7eb;
-  background: #f6f8fa;
+  --text: #334155;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  background: #f8fafc;
   font-size: 28rpx;
-  color: #1f2937;
+  color: #334155;
 }
 
 .container {
@@ -37,7 +37,7 @@ page {
   align-items: center;
   justify-content: space-between;
   padding: 16rpx 0;
-  border-bottom: 2rpx solid #e5e7eb;
+  border-bottom: 2rpx solid #e2e8f0;
 }
 
 .row:last-child {
@@ -45,7 +45,7 @@ page {
 }
 
 .muted {
-  color: #6b7280;
+  color: #64748b;
   font-size: 26rpx;
 }
 
@@ -62,7 +62,7 @@ page {
 
 .stat-label {
   font-size: 24rpx;
-  color: #6b7280;
+  color: #64748b;
 }
 
 .stat-value {
@@ -122,7 +122,7 @@ page {
 }
 
 .tag-warn {
-  background: #fff7e6;
+  background: #fffbeb;
   color: #f59e0b;
 }
 
@@ -132,13 +132,13 @@ page {
 }
 
 .tag-gray {
-  background: #f4f4f5;
-  color: #6b7280;
+  background: #f1f5f9;
+  color: #64748b;
 }
 
 .input {
   background: #fff;
-  border: 2rpx solid #e5e7eb;
+  border: 2rpx solid #e2e8f0;
   border-radius: 8rpx;
   padding: 18rpx 20rpx;
   font-size: 28rpx;
@@ -148,6 +148,6 @@ page {
 .empty {
   padding: 60rpx 0;
   text-align: center;
-  color: #6b7280;
+  color: #64748b;
   font-size: 26rpx;
 }

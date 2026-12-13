@@ -14,14 +14,14 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#0F766E",
+    "navigationBarBackgroundColor": "#0D9488",
     "navigationBarTitleText": "校园单车运维",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#F6F8FA"
+    "backgroundColor": "#F8FAFC"
   },
   "tabBar": {
-    "color": "#6B7280",
-    "selectedColor": "#0F766E",
+    "color": "#64748B",
+    "selectedColor": "#0D9488",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [

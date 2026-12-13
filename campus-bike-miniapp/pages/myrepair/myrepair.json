@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "故障报修",
-  "navigationBarBackgroundColor": "#0F766E",
+  "navigationBarBackgroundColor": "#0D9488",
   "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
   "usingComponents": {
