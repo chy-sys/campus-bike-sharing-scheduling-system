@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "校园单车",
-  "navigationBarBackgroundColor": "#16A394",
+  "navigationBarBackgroundColor": "#10C9AE",
   "navigationBarTextStyle": "white",
   "usingComponents": {
     "user-tabbar": "/components/user-tabbar/user-tabbar"

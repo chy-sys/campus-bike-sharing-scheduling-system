@@ -1,8 +1,8 @@
 page {
   /* 全局配色：青绿色系，学生端与运维端统一视觉 */
-  --primary: #16A394;
-  --primary-dark: #118A7C;
-  --primary-light: #E8F7F5;
+  --primary: #10C9AE;
+  --primary-dark: #0BAD97;
+  --primary-light: #E6FBF7;
   --accent: #f59e0b;
   --success: #22c55e;
   --danger: #ef4444;
