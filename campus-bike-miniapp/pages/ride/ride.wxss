@@ -7,7 +7,8 @@ page {
 
 /* ---------- 骑行中 ---------- */
 .riding-wrap {
-  padding-bottom: 180rpx;
+  /* .container 已为 tabbar 留 140rpx，这里再补结算栏高度(~116rpx) */
+  padding-bottom: 140rpx;
 }
 
 /* 状态徽标 */
@@ -207,8 +208,9 @@ page {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  /* 抬到 tabbar 上方：tabbar 约 78rpx + safe-area，再留 8rpx 间隙 */
+  bottom: calc(86rpx + env(safe-area-inset-bottom));
+  padding: 14rpx 32rpx;
   background: #fff;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
   z-index: 50;
