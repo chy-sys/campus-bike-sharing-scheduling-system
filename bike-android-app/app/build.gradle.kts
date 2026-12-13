@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+val backendBaseUrl: String = providers.gradleProperty("backendBaseUrl").get()
+
 android {
     namespace = "com.example.bikeuserapp"
     compileSdk {
@@ -16,6 +18,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField("String", "BACKEND_BASE_URL", "\"$backendBaseUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,6 +40,7 @@ android {
     // 开启ViewBinding，不用写findViewById，推荐开启
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
 }

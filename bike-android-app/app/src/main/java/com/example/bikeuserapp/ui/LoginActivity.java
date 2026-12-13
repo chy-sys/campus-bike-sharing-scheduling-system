@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 // R 类在主包下，子包需要显式导入
 import com.example.bikeuserapp.MainActivity;
 import com.example.bikeuserapp.R;
+import com.example.bikeuserapp.util.ApiClient;
 import com.example.bikeuserapp.util.SpUtil;
 
 import org.json.JSONObject;
@@ -37,11 +38,8 @@ public class LoginActivity extends AppCompatActivity {
     private final OkHttpClient client = new OkHttpClient();
     private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
 
-    // 后端接口地址：改成你电脑的局域网IP，不能用localhost
-    // 后端地址：真机调试填电脑的局域网 IP，模拟器用 10.0.2.2
-    private static final String BASE_URL = "http://10.99.79.228:8001";
-
-    private static final String LOGIN_URL = BASE_URL + "/auth/login";
+    // 后端地址统一由 ApiClient 从 gradle.properties 读取
+    private static final String LOGIN_URL = ApiClient.url("/auth/login");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

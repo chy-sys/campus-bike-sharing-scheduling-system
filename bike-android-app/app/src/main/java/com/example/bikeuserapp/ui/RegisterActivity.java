@@ -9,6 +9,7 @@ import android.widget.Toast;
 
 import com.example.bikeuserapp.MainActivity;
 import com.example.bikeuserapp.R;
+import com.example.bikeuserapp.util.ApiClient;
 import com.example.bikeuserapp.util.SpUtil;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -37,10 +38,8 @@ public class RegisterActivity extends AppCompatActivity {
     private final OkHttpClient client = new OkHttpClient();
     private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
 
-    // 后端地址：真机调试填电脑的局域网 IP，模拟器用 10.0.2.2
-    private static final String BASE_URL = "http://10.99.79.228:8001";
-
-    private static final String REGISTER_URL = BASE_URL + "/auth/register";
+    // 后端地址统一由 ApiClient 从 gradle.properties 读取
+    private static final String REGISTER_URL = ApiClient.url("/auth/register");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

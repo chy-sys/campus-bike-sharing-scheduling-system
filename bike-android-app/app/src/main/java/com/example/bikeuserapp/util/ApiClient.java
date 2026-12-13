@@ -1,5 +1,7 @@
 package com.example.bikeuserapp.util;
 
+import com.example.bikeuserapp.BuildConfig;
+
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 
@@ -8,9 +10,8 @@ import okhttp3.Request;
  */
 public class ApiClient {
 
-    /** 改成你电脑的局域网IP，不能用 localhost */
-    // 后端地址：真机调试填电脑的局域网 IP（cmd 里 ipconfig 查看），模拟器用 10.0.2.2
-    private static final String BASE_URL = "http://10.99.79.228:8001";
+    /** 后端地址统一在 bike-android-app/gradle.properties 的 backendBaseUrl 中配置 */
+    public static final String BASE_URL = normalizeBaseUrl(BuildConfig.BACKEND_BASE_URL);
 
     private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
             .addInterceptor(chain -> {
@@ -31,6 +32,14 @@ public class ApiClient {
     }
 
     public static String url(String path) {
-        return BASE_URL + path;
+        return BASE_URL + (path.startsWith("/") ? path : "/" + path);
+    }
+
+    private static String normalizeBaseUrl(String url) {
+        String normalized = url == null ? "" : url.trim();
+        while (normalized.endsWith("/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        return normalized;
     }
 }
