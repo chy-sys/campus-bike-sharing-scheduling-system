@@ -1,17 +1,17 @@
 page {
   /* 全局配色：青绿色系，学生端与运维端统一视觉 */
-  --primary: #0d9488;
-  --primary-dark: #0b7f75;
-  --primary-light: #ccfbf1;
+  --primary: #16A394;
+  --primary-dark: #118A7C;
+  --primary-light: #E8F7F5;
   --accent: #f59e0b;
   --success: #22c55e;
   --danger: #ef4444;
-  --text: #334155;
+  --text: #1D2129;
   --text-muted: #64748b;
   --border: #e2e8f0;
   background: #f8fafc;
   font-size: 28rpx;
-  color: #334155;
+  color: #1D2129;
 }
 
 .container {

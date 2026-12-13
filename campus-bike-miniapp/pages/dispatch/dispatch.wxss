@@ -1,6 +1,6 @@
 /* 调度任务：青绿色系 */
 page {
-  --primary: #0d9488;
-  --primary-dark: #0b7f75;
-  --primary-light: #ccfbf1;
+  --primary: #16A394;
+  --primary-dark: #118A7C;
+  --primary-light: #E8F7F5;
 }

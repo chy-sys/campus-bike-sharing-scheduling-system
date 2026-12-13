@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "站点监控",
-  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarBackgroundColor": "#16A394",
   "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
   "usingComponents": {}
