@@ -1,26 +1,56 @@
 <view class="container page-with-tabbar">
 
-  <view class="card">
-    <view class="card-title">骑行订单（共 {{orders.length}} 条）</view>
+  <!-- 顶部筛选 + 钱包入口 -->
+  <view class="top-bar">
+    <view class="filter-tabs">
+      <view class="filter-tab {{filter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="onFilter">全部</view>
+      <view class="filter-tab {{filter === 'riding' ? 'active' : ''}}" data-filter="riding" bindtap="onFilter">进行中</view>
+      <view class="filter-tab {{filter === 'done' ? 'active' : ''}}" data-filter="done" bindtap="onFilter">已完成</view>
+    </view>
+    <view class="wallet-link" bindtap="goWallet">我的钱包 ›</view>
+  </view>
 
-    <block wx:if="{{orders.length > 0}}">
-      <view class="order-item" wx:for="{{orders}}" wx:key="id">
-        <view class="order-head">
-          <text class="order-no">{{item.orderNo}}</text>
-          <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
-          <text wx:if="{{item.status === 1}}" class="tag" data-id="{{item.id}}" data-no="{{item.orderNo}}" catchtap="goAppeal">申诉</text>
+  <!-- 订单列表 -->
+  <block wx:if="{{orders.length > 0}}">
+    <view class="order-card {{item.status === 0 ? 'is-riding' : ''}}"
+          wx:for="{{orders}}" wx:key="id"
+          data-id="{{item.id}}" bindtap="onOrderTap">
+
+      <!-- 第一行：路线标题 + 状态标签 -->
+      <view class="card-head">
+        <view class="route">
+          <text class="route-start">{{item.startName}}</text>
+          <text class="route-arrow">→</text>
+          <text class="route-end">{{item.endName}}</text>
         </view>
-        <view class="muted">{{item.startName}} → {{item.endName}}</view>
-        <view class="muted">{{item.startTimeText}} ~ {{item.endTimeText}}</view>
-        <view class="order-amount">
-          <text class="amount">{{item.amountText}}</text>
-          <text class="muted">时长 {{item.durationText}}</text>
+        <view class="status-tag {{item.statusClass}}">
+          <text class="st-dot"></text>{{item.statusText}}
         </view>
       </view>
-    </block>
-    <view wx:else class="empty">暂无订单，去「用车」开锁骑一圈吧</view>
-    <button class="btn btn-plain" bindtap="goWallet">我的钱包 / 充值</button>
-  </view>
+
+      <!-- 第二行：时间 · 时长 · 车辆编号 + 申诉 -->
+      <view class="meta-row">
+        <view class="meta">
+          <text>{{item.timeText}}</text>
+          <text class="dot">·</text>
+          <text>{{item.durationText}}</text>
+          <text class="dot">·</text>
+          <text>车辆 {{item.bikeNumber || '-'}}</text>
+        </view>
+        <text wx:if="{{item.status === 1}}" class="appeal-link"
+              data-id="{{item.id}}" data-no="{{item.orderNo}}" catchtap="goAppeal">申诉 ›</text>
+      </view>
+
+      <!-- 第三行：金额 -->
+      <view class="amount-row">
+        <text wx:if="{{item.status === 0}}" class="billing-hint">计费中</text>
+        <text class="amount">¥ {{item.amountText}}</text>
+        <text wx:if="{{item.status === 0}}" class="arrow">›</text>
+      </view>
+    </view>
+  </block>
+
+  <view wx:else class="empty">还没有骑行记录，去「用车」开锁骑一圈吧</view>
 
 </view>
 
