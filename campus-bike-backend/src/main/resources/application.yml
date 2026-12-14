@@ -13,6 +13,9 @@ spring:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
+  # 统一输出东八区时间，避免管理端按字符串截取时差 8 小时
+  jackson:
+    time-zone: GMT+8
   # 数据库连接
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
