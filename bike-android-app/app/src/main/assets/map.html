@@ -6,7 +6,14 @@
     <title>校园单车地图</title>
     <style>
         html, body, #container { width: 100%; height: 100%; margin: 0; padding: 0; }
-        #tip { padding: 16px; font-size: 14px; color: #666; line-height: 1.6; }
+        #tip { position: absolute; left: 0; right: 0; top: 40%; padding: 0 24px; text-align: center;
+               font-size: 13px; color: #4E5969; line-height: 1.7; }
+        .station-marker { color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 10px;
+                          white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.28); }
+        .bike-marker { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff;
+                       box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+        .rider-dot { width: 16px; height: 16px; border-radius: 50%; background: #1677FF;
+                     border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(22,119,255,.18); }
     </style>
 </head>
 <body>
@@ -15,33 +22,41 @@
 
 <script>
     var map = null;
-    var pendingStations = null;
+    var pendingStations = [];
+    var pendingBikes = [];
+    var stationMarkers = [];
+    var bikeMarkers = [];
+    var trackLine = null;
+    var trackMarkers = [];
+    var riderMarker = null;
+    var riderCircle = null;
+    var playTimer = null;
+    var playMarker = null;
+    var showBikes = true;
 
-    /**
-     * 初始化地图：key 为空时给出提示，不加载地图脚本
-     * @param secret 高德安全密钥（2021-12-02 之后申请的 Key 必须配套，否则报 INVALID_USER_SCODE）
-     */
+    /** 初始化地图：key 为空时给出提示，不加载地图脚本 */
     function initMap(key, secret, lng, lat) {
         var tip = document.getElementById('tip');
         if (!key || key.indexOf('REPLACE') === 0) {
-            tip.innerHTML = '未配置高德地图 Key。<br>请在 app/src/main/res/values/strings.xml 的 amap_js_key 中填入你的 Web 端 Key（并在 amap_js_secret 填配套的安全密钥）后重新编译。<br><br>下方列表仍可按距离查看附近站点。';
+            tip.innerHTML = '未配置高德地图 Key。<br>请在 res/values/strings.xml 的 amap_js_key 填入 Web 端 Key 后重新编译。<br><br>下方列表仍可按距离查看站点与车辆。';
             return;
         }
-        // 安全密钥必须在加载地图脚本之前设置
         if (secret) {
             window._AMapSecurityConfig = { securityJsCode: secret };
         }
         var script = document.createElement('script');
         script.src = 'https://webapi.amap.com/maps?v=2.0&key=' + key;
         script.onload = function () {
-            document.getElementById('tip').style.display = 'none';
+            tip.style.display = 'none';
             map = new AMap.Map('container', {
-                zoom: 15,
-                center: [lng, lat],
+                zoom: 16,
+                center: [lng || 108.2913, lat || 22.8437],
                 viewMode: '2D'
             });
-            if (pendingStations) {
-                addMarkers(pendingStations);
+            renderStations();
+            renderBikes();
+            if (pendingTrack && pendingTrack.length) {
+                drawTrack(pendingTrack);
             }
         };
         script.onerror = function () {
@@ -50,63 +65,183 @@
         document.head.appendChild(script);
     }
 
-    /**
-     * 接收 Android 传入的站点数据并打点
-     * stations: [{name, lng, lat, currentCount, capacity}]
-     */
-    function setStations(stations) {
-        pendingStations = stations;
-        if (map) {
-            addMarkers(stations);
+    /** 站点打点：颜色按余量区分，点击进入站点详情 */
+    function setStations(list) {
+        pendingStations = list || [];
+        renderStations();
+    }
+
+    function renderStations() {
+        if (!map) return;
+        stationMarkers.forEach(function (m) { map.remove(m); });
+        stationMarkers = [];
+        pendingStations.forEach(function (s) {
+            if (!s || !s.lng || !s.lat) return;
+            var rate = s.capacity > 0 ? Math.round(s.currentCount * 100 / s.capacity) : 0;
+            var color = rate >= 90 ? '#F53F3F' : (rate >= 70 ? '#FF7A00' : '#00B578');
+            var marker = new AMap.Marker({
+                position: [s.lng, s.lat],
+                content: '<div class="station-marker" style="background:' + color + '">'
+                    + s.name + ' ' + s.currentCount + '/' + s.capacity + '</div>',
+                offset: new AMap.Pixel(-24, -14),
+                zIndex: 110
+            });
+            marker.on('click', function () {
+                if (window.AndroidBridge && window.AndroidBridge.openStation) {
+                    window.AndroidBridge.openStation(String(s.id));
+                }
+            });
+            map.add(marker);
+            stationMarkers.push(marker);
+        });
+    }
+
+    /** 车辆打点：可骑绿色、低电橙色、故障灰色 */
+    function setBikes(list) {
+        pendingBikes = list || [];
+        renderBikes();
+    }
+
+    function renderBikes() {
+        if (!map) return;
+        bikeMarkers.forEach(function (m) { map.remove(m); });
+        bikeMarkers = [];
+        if (!showBikes) return;
+        pendingBikes.forEach(function (b) {
+            if (!b || !b.lng || !b.lat) return;
+            var marker = new AMap.Marker({
+                position: [b.lng, b.lat],
+                content: '<div class="bike-marker" style="background:' + b.color + '"></div>',
+                offset: new AMap.Pixel(-10, -10),
+                zIndex: 120
+            });
+            marker.on('click', function () {
+                if (window.AndroidBridge && window.AndroidBridge.openBike) {
+                    window.AndroidBridge.openBike(b.number, String(b.id), String(b.stationId));
+                }
+            });
+            map.add(marker);
+            bikeMarkers.push(marker);
+        });
+    }
+
+    function setShowBikes(flag) {
+        showBikes = !!flag;
+        renderBikes();
+    }
+
+    /** 当前位置：蓝点 + 精度圈 */
+    function setRider(lng, lat) {
+        if (!map) return;
+        if (!riderMarker) {
+            riderMarker = new AMap.Marker({
+                position: [lng, lat],
+                content: '<div class="rider-dot"></div>',
+                offset: new AMap.Pixel(-8, -8),
+                zIndex: 200
+            });
+            map.add(riderMarker);
+        } else {
+            riderMarker.setPosition([lng, lat]);
+        }
+        if (!riderCircle) {
+            riderCircle = new AMap.Circle({
+                center: [lng, lat],
+                radius: 35,
+                strokeColor: '#1677FF',
+                strokeOpacity: 0.35,
+                strokeWeight: 1,
+                fillColor: '#1677FF',
+                fillOpacity: 0.08
+            });
+            map.add(riderCircle);
+        } else {
+            riderCircle.setCenter([lng, lat]);
         }
     }
 
-    function addMarkers(stations) {
-        map.clearMap();
-        var valid = stations.filter(function (s) {
-            return s && s.lng && s.lat && s.lng >= -180 && s.lng <= 180 && s.lat >= -90 && s.lat <= 90;
-        });
-        if (!valid.length) return;
+    function center(lng, lat, zoom) {
+        if (!map) return;
+        map.setZoomAndCenter(zoom || 16, [lng, lat]);
+    }
 
-        function median(values) {
-            var sorted = values.slice().sort(function (a, b) { return a - b; });
-            var mid = Math.floor(sorted.length / 2);
-            return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    var pendingTrack = null;
+
+    /** 轨迹回放：polyline + 起终点 */
+    function setTrack(points) {
+        pendingTrack = points || [];
+        drawTrack(pendingTrack);
+    }
+
+    function drawTrack(points) {
+        if (!map) return;
+        clearTrack();
+        if (!points || !points.length) return;
+
+        if (points.length > 1) {
+            trackLine = new AMap.Polyline({
+                path: points,
+                strokeColor: '#00B578',
+                strokeWeight: 6,
+                strokeOpacity: 0.9,
+                showDir: true,
+                lineJoin: 'round'
+            });
+            map.add(trackLine);
         }
-        var centerLng = median(valid.map(function (s) { return s.lng; }));
-        var centerLat = median(valid.map(function (s) { return s.lat; }));
 
-        var allMarkers = [];
-        var fitMarkers = [];
-        valid.forEach(function (s) {
-            var rate = s.capacity > 0 ? Math.round(s.currentCount / s.capacity * 100) : 0;
-            var marker = new AMap.Marker({
-                position: [s.lng, s.lat],
-                title: s.name + '（' + s.currentCount + '/' + s.capacity + '）'
-            });
-            map.add(marker);
-            allMarkers.push(marker);
-
-            if (Math.abs(s.lng - centerLng) <= 0.5 && Math.abs(s.lat - centerLat) <= 0.5) {
-                fitMarkers.push(marker);
-            }
-
-            var infoWindow = new AMap.InfoWindow({
-                content: '<div style="padding:6px 10px;font-size:13px">'
-                    + '<b>' + s.name + '</b><br>在站 ' + s.currentCount + ' / 容量 ' + s.capacity
-                    + '<br>负荷率 ' + rate + '%</div>',
-                offset: new AMap.Pixel(0, -30)
-            });
-            marker.on('click', function () {
-                infoWindow.open(map, [s.lng, s.lat]);
-            });
-        });
+        var start = points[0];
+        var end = points[points.length - 1];
+        trackMarkers.push(new AMap.Marker({
+            position: start,
+            content: '<div style="width:14px;height:14px;border-radius:50%;background:#00B578;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></div>',
+            offset: new AMap.Pixel(-7, -7)
+        }));
+        trackMarkers.push(new AMap.Marker({
+            position: end,
+            content: '<div style="width:14px;height:14px;border-radius:50%;background:#FF7A00;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></div>',
+            offset: new AMap.Pixel(-7, -7)
+        }));
+        trackMarkers.forEach(function (m) { map.add(m); });
 
         try {
-            map.setFitView(fitMarkers.length ? fitMarkers : allMarkers, false, [50, 50, 50, 50], 17);
+            map.setFitView(trackMarkers.concat(trackLine ? [trackLine] : []),
+                false, [70, 40, 70, 40], 18);
         } catch (e) {
-            map.setZoom(16);
+            center(end[0], end[1], 17);
         }
+    }
+
+    function playTrack() {
+        if (!map || !pendingTrack || pendingTrack.length < 2) return;
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        if (!playMarker) {
+            playMarker = new AMap.Marker({
+                position: pendingTrack[0],
+                content: '<div style="width:16px;height:16px;border-radius:50%;background:#1677FF;border:3px solid #fff"></div>',
+                offset: new AMap.Pixel(-8, -8),
+                zIndex: 300
+            });
+            map.add(playMarker);
+        }
+        var index = 0;
+        playTimer = setInterval(function () {
+            if (index >= pendingTrack.length) {
+                clearInterval(playTimer);
+                playTimer = null;
+                return;
+            }
+            playMarker.setPosition(pendingTrack[index]);
+            index++;
+        }, 500);
+    }
+
+    function clearTrack() {
+        if (!map) return;
+        if (trackLine) { map.remove(trackLine); trackLine = null; }
+        trackMarkers.forEach(function (m) { map.remove(m); });
+        trackMarkers = [];
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
     }
 </script>
 </body>

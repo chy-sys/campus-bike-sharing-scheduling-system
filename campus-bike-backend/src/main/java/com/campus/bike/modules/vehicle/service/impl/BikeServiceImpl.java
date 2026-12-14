@@ -84,4 +84,18 @@ public class BikeServiceImpl implements BikeService {
         }
         stationService.reconcileCounts();
     }
+
+    @Override
+    public void updateBattery(Long id, Integer battery) {
+        if (battery == null || battery < 0 || battery > 100) {
+            throw new BizException("电量需在 0-100 之间");
+        }
+        Bike bike = new Bike();
+        bike.setId(id);
+        bike.setBattery(battery);
+        bike.setUpdateTime(new Date());
+        if (bikeMapper.updateById(bike) == 0) {
+            throw new BizException("车辆不存在");
+        }
+    }
 }

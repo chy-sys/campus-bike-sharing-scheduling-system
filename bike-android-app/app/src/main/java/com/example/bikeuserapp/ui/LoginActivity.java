@@ -1,148 +1,208 @@
-// 必须是文件第一行，声明这个类属于 ui 包
 package com.example.bikeuserapp.ui;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-// R 类在主包下，子包需要显式导入
+import com.example.bikeuserapp.BuildConfig;
 import com.example.bikeuserapp.MainActivity;
 import com.example.bikeuserapp.R;
+import com.example.bikeuserapp.util.Api;
 import com.example.bikeuserapp.util.ApiClient;
+import com.example.bikeuserapp.util.Session;
 import com.example.bikeuserapp.util.SpUtil;
 
 import org.json.JSONObject;
 
-import java.io.IOException;
-
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-
+/**
+ * 登录页：密码登录与验证码登录双标签，协议勾选，错误提示内联展示。
+ * 开发环境验证码固定为 123456，后端 /auth/login/code 校验。
+ */
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etPhone;
     private EditText etPassword;
-    private Button btnLogin;
+    private EditText etCode;
+    private LinearLayout rowCode;
+    private TextView tabPassword;
+    private TextView tabCode;
+    private TextView tvError;
+    private TextView tvAgreement;
     private TextView tvToRegister;
+    private TextView tvServerHint;
+    private CheckBox cbAgree;
+    private androidx.appcompat.widget.AppCompatButton btnLogin;
+    private androidx.appcompat.widget.AppCompatButton btnSendCode;
 
-    private final OkHttpClient client = new OkHttpClient();
-    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
-
-    // 后端地址统一由 ApiClient 从 gradle.properties 读取
-    private static final String LOGIN_URL = ApiClient.url("/auth/login");
+    private boolean codeMode;
+    private int countdown;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-
         super.onCreate(savedInstanceState);
-
-        SpUtil.init(LoginActivity.this);
-
+        SpUtil.init(this);
         setContentView(R.layout.activity_login);
 
-        // 绑定控件
         etPhone = findViewById(R.id.et_phone);
         etPassword = findViewById(R.id.et_password);
-        btnLogin = findViewById(R.id.btn_login);
+        etCode = findViewById(R.id.et_code);
+        rowCode = findViewById(R.id.row_code);
+        tabPassword = findViewById(R.id.tab_password);
+        tabCode = findViewById(R.id.tab_code);
+        tvError = findViewById(R.id.tv_error);
+        tvAgreement = findViewById(R.id.tv_agreement);
         tvToRegister = findViewById(R.id.tv_to_register);
+        tvServerHint = findViewById(R.id.tv_server_hint);
+        cbAgree = findViewById(R.id.cb_agree);
+        btnLogin = findViewById(R.id.btn_login);
+        btnSendCode = findViewById(R.id.btn_send_code);
 
-        // 登录按钮点击
+        tvServerHint.setText("服务地址：" + ApiClient.BASE_URL);
+
+        tabPassword.setOnClickListener(v -> switchMode(false));
+        tabCode.setOnClickListener(v -> switchMode(true));
         btnLogin.setOnClickListener(v -> login());
-
-        // 跳转到注册页：同包下的类直接用类名即可
+        btnSendCode.setOnClickListener(v -> sendCode());
+        tvAgreement.setOnClickListener(v -> showAgreement());
         tvToRegister.setOnClickListener(v -> {
-            startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+            startActivity(new Intent(this, RegisterActivity.class));
         });
+    }
+
+    private void switchMode(boolean code) {
+        codeMode = code;
+        tvError.setVisibility(View.GONE);
+        tabPassword.setBackgroundResource(code ? 0 : R.drawable.bg_tab_selected);
+        tabCode.setBackgroundResource(code ? R.drawable.bg_tab_selected : 0);
+        tabPassword.setTextColor(getColor(code ? R.color.text_hint : R.color.text_primary));
+        tabCode.setTextColor(getColor(code ? R.color.text_primary : R.color.text_hint));
+        tabPassword.setTypeface(null, code ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+        tabCode.setTypeface(null, code ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        etPassword.setVisibility(code ? View.GONE : View.VISIBLE);
+        rowCode.setVisibility(code ? View.VISIBLE : View.GONE);
+    }
+
+    private void sendCode() {
+        String phone = etPhone.getText().toString().trim();
+        if (phone.length() != 11) {
+            showError("请先输入 11 位手机号");
+            return;
+        }
+        if (countdown > 0) {
+            return;
+        }
+        // 演示环境不接入短信网关，验证码固定 123456
+        Toast.makeText(this, "验证码已发送（开发环境 123456）", Toast.LENGTH_LONG).show();
+        countdown = 60;
+        btnSendCode.setEnabled(false);
+        tickCountdown();
+    }
+
+    private void tickCountdown() {
+        if (countdown <= 0) {
+            btnSendCode.setEnabled(true);
+            btnSendCode.setText("获取验证码");
+            return;
+        }
+        btnSendCode.setText(countdown + "s 后重发");
+        countdown--;
+        handler.postDelayed(this::tickCountdown, 1000);
     }
 
     private void login() {
         String phone = etPhone.getText().toString().trim();
-        String password = etPassword.getText().toString().trim();
-
-        // 非空校验
-        if (phone.isEmpty()) {
-            Toast.makeText(this, "请输入手机号", Toast.LENGTH_SHORT).show();
+        if (phone.length() != 11) {
+            showError("请输入 11 位手机号");
             return;
         }
-        if (password.isEmpty()) {
-            Toast.makeText(this, "请输入密码", Toast.LENGTH_SHORT).show();
+        if (!cbAgree.isChecked()) {
+            showError("请先阅读并勾选用户协议");
             return;
         }
 
-        // 组装JSON请求参数，和后端LoginRequest字段完全对应
-        try {
-            JSONObject json = new JSONObject();
-            json.put("phone", phone);
-            json.put("password", password);
-            RequestBody body = RequestBody.create(json.toString(), JSON);
-
-            // 构建POST请求
-            Request request = new Request.Builder()
-                    .url(LOGIN_URL)
-                    .post(body)
-                    .build();
-
-            // 异步发送请求
-            client.newCall(request).enqueue(new Callback() {
-                @Override
-                public void onFailure(Call call, IOException e) {
-                    // 网络失败，切回主线程弹提示
-                    runOnUiThread(() ->
-                            Toast.makeText(LoginActivity.this, "网络连接失败，请检查IP和后端是否启动", Toast.LENGTH_SHORT).show()
-                    );
-                }
-
-                @Override
-                public void onResponse(Call call, Response response) throws IOException {
-                    String result = response.body().string();
-                    runOnUiThread(() -> {
-                        try {
-                            // 解析后端返回的统一格式
-                            JSONObject res = new JSONObject(result);
-                            int code = res.getInt("code");
-                            String msg = res.getString("msg");
-
-                            if (code == 200) {
-                                // 登录成功：解析data里的用户信息和token
-                                JSONObject data = res.getJSONObject("data");
-                                String token = data.getString("token");
-                                long userId = data.getLong("userId");
-                                String userName = data.getString("userName");
-                                String phone = data.getString("phone");
-
-                                // 存到本地登录信息
-                                SpUtil.putString(SpUtil.KEY_TOKEN, token);
-                                SpUtil.putString(SpUtil.KEY_USER_ID, String.valueOf(userId));
-                                SpUtil.putString(SpUtil.KEY_USER_NAME, userName);
-                                SpUtil.putString(SpUtil.KEY_PHONE, phone);
-                                Toast.makeText(LoginActivity.this, "登录成功", Toast.LENGTH_SHORT).show();
-                                // 跳转到主页面
-                                startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                                finish(); // 关闭登录页，按返回键不会回来
-                            } else {
-                                // 登录失败，显示后端返回的错误信息
-                                Toast.makeText(LoginActivity.this, msg, Toast.LENGTH_SHORT).show();
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                            Toast.makeText(LoginActivity.this, "数据解析错误", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                }
-            });
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        JSONObject body = new JSONObject();
+        String path;
+        if (codeMode) {
+            String code = etCode.getText().toString().trim();
+            if (code.length() != 6) {
+                showError("请输入 6 位验证码");
+                return;
+            }
+            path = "/auth/login/code";
+            try {
+                body.put("phone", phone);
+                body.put("verifyCode", code);
+            } catch (Exception e) {
+                showError("参数无效");
+                return;
+            }
+        } else {
+            String password = etPassword.getText().toString().trim();
+            if (password.length() < 6) {
+                showError("请输入至少 6 位密码");
+                return;
+            }
+            path = "/auth/login";
+            try {
+                body.put("phone", phone);
+                body.put("password", password);
+            } catch (Exception e) {
+                showError("参数无效");
+                return;
+            }
         }
+
+        tvError.setVisibility(View.GONE);
+        btnLogin.setEnabled(false);
+        btnLogin.setText("登录中…");
+
+        Api.post(path, body, new Api.Resp() {
+            @Override
+            public void onOk(JSONObject res, String msg) {
+                btnLogin.setEnabled(true);
+                btnLogin.setText("登录");
+                JSONObject data = res.optJSONObject("data");
+                if (data == null) {
+                    showError("登录响应缺少用户信息");
+                    return;
+                }
+                Session.saveLogin(data);
+                Toast.makeText(LoginActivity.this, "登录成功", Toast.LENGTH_SHORT).show();
+                Session.routeAfterLogin(LoginActivity.this, MainActivity.class, CampusAuthActivity.class);
+            }
+
+            @Override
+            public void onFail(String error, int code) {
+                btnLogin.setEnabled(true);
+                btnLogin.setText("登录");
+                showError(TextUtils.isEmpty(error) ? "登录失败，请稍后重试" : error);
+            }
+        });
+    }
+
+    private void showError(String message) {
+        tvError.setText(message);
+        tvError.setVisibility(View.VISIBLE);
+    }
+
+    private void showAgreement() {
+        new AlertDialog.Builder(this)
+                .setTitle("用户协议与隐私政策")
+                .setMessage("本系统用于校园共享单车调度管理教学演示。登录即表示同意平台按最小必要原则收集手机号、学号、姓名与骑行定位，仅用于身份识别、扫码开锁与电子围栏还车校验。\n\n"
+                        + "骑行轨迹仅保存在本机，用于订单详情回放与骑行统计；虚拟账户为演示数据，不涉及真实支付。")
+                .setPositiveButton("我知道了", null)
+                .show();
     }
 }

@@ -24,6 +24,55 @@ public class SpUtil {
         return sp.getString(key,defValue);
     }
 
+    //保存整数
+    public static void putInt(String key,int value){
+        sp.edit().putInt(key,value).apply();
+    }
+
+    //读取整数
+    public static int getInt(String key,int defValue){
+        return sp.getInt(key,defValue);
+    }
+
+    //保存布尔值
+    public static void putBoolean(String key,boolean value){
+        sp.edit().putBoolean(key,value).apply();
+    }
+
+    //读取布尔值
+    public static boolean getBoolean(String key,boolean defValue){
+        return sp.getBoolean(key,defValue);
+    }
+
+    //删除单个键
+    public static void remove(String key){
+        sp.edit().remove(key).apply();
+    }
+
+    //删除指定前缀的全部键（清理本地轨迹缓存）
+    public static void removeStartingWith(String prefix){
+        SharedPreferences.Editor editor = sp.edit();
+        for(String key : sp.getAll().keySet()){
+            if(key.startsWith(prefix)){
+                editor.remove(key);
+            }
+        }
+        editor.apply();
+    }
+
+    //统计指定前缀的缓存：返回 {条数, 字节数}，用于设置页展示轨迹缓存大小
+    public static int[] sizeOfStartingWith(String prefix){
+        int count = 0;
+        int bytes = 0;
+        for(java.util.Map.Entry<String, ?> entry : sp.getAll().entrySet()){
+            if(entry.getKey().startsWith(prefix) && entry.getValue() instanceof String){
+                count++;
+                bytes += ((String) entry.getValue()).length();
+            }
+        }
+        return new int[]{count, bytes};
+    }
+
     //清除全部（退出登录的时候调用）
     public static void clear(){
         SharedPreferences.Editor editor = sp.edit(); //拿到编辑器
@@ -38,5 +87,12 @@ public class SpUtil {
     public static final String KEY_USER_ID = "userId";
     public static final String KEY_USER_NAME = "userName";
     public static final String KEY_PHONE = "phone";
+    public static final String KEY_ROLE = "role";
+
+    // 校园身份认证（学号、姓名、学院）
+    public static final String KEY_STUDENT_NO = "studentNo";
+    public static final String KEY_REAL_NAME = "realName";
+    public static final String KEY_COLLEGE = "college";
+    public static final String KEY_CAMPUS_VERIFIED = "campusVerified";
 
 }

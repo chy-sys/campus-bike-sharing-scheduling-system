@@ -57,27 +57,39 @@ mvn spring-boot:run
 
 浏览器打开 `http://localhost:8001/admin/index.html`，用管理员账号登录（`sys_user.role = 2`）。
 
-### Android 客户端
+### Android 客户端（学生端）
+
+底部三个标签：**首页地图 / 订单 / 我的**；扫码、开锁、骑行、还车结算、骑行小结为全屏流程页。
 
 | 页面 | 功能 | 对应接口 |
 | --- | --- | --- |
-| `LoginActivity` | 登录（启动页） | `/auth/login` |
+| `SplashActivity` | 启动页：校验登录态，分流到登录页或首页 | — |
+| `LoginActivity` | 密码登录 / 验证码登录（开发环境验证码 `123456`） | `/auth/login`、`/auth/login/code` |
 | `RegisterActivity` | 注册 | `/auth/register` |
-| `MainActivity` | 主页，功能入口 | — |
-| `RideActivity` | **扫码开锁**、手动选车开锁、还车结算、我的订单 | `/api/orders`、`/api/bikes`、`/api/stations` |
-| `RepairActivity` | 提交报修（可**拍照上传**）、我的报修记录 | `/api/repairs?mine=true`、`/api/files/upload` |
-| `MapActivity` | 地图展示站点分布、**附近站点按距离排序** | `/api/stations/all` |
-| `ProfileActivity` | 个人资料、账户余额、骑行记录与账单、改资料/改密码 | `/api/users`、`/api/orders` |
-| `StationActivity` | 站点列表 | `/api/stations/all` |
-| `VehicleActivity` | 车辆查询、状态筛选、状态变更 | `/api/bikes` |
-| `DispatchActivity` | 调度建议（只读展示） | `/api/dispatch/suggest` |
-| `DispatchTaskActivity` | 调度任务：采用建议创建、开始/完成/取消 | `/api/dispatch/tasks` |
+| `CampusAuthActivity` | 校园身份认证（学号、姓名、学院） | 本地认证 |
+| `MainActivity` | 首页：地图同时展示车辆与站点（站点余量按颜色分级）、搜索、车辆卡片、骑行中悬浮条 | `/api/bikes`、`/api/stations/all`、`/api/orders` |
+| `StationDetailActivity` | 站点详情与在站车辆 | `/api/stations/{id}`、`/api/bikes` |
+| `ScanActivity` | 全屏扫码：手电筒、相册识别、手动输入编号 | — |
+| `UnlockActivity` | 确认车辆与计费规则后开锁 | `/api/bikes/{id}`、`/api/orders/start`、`/api/pricing/rules` |
+| `RideActivity` | 骑行中：轨迹、实时费用、长按 2 秒结束骑行 | `/api/orders/{id}`、`/api/orders/{id}/end` |
+| `CheckoutActivity` | 还车结算：站点选择、电子围栏校验、费用明细、支付 | `/api/parking/check`、`/api/orders/{id}/end`、`/api/orders/{id}/pay` |
+| `SummaryActivity` | 骑行小结、评价与余额不足充值引导 | `/api/orders/{id}`、`/api/wallet/**` |
+| `OrdersActivity` | 订单列表：骑行中 / 待支付 / 已完成 | `/api/orders` |
+| `OrderDetailActivity` | 订单详情、轨迹回放、报修入口 | `/api/orders/{id}` |
+| `RepairActivity` / `MyRepairsActivity` / `RepairDetailActivity` | 报修提交（拍照上传）、工单跟踪与评价 | `/api/repairs`、`/api/files/upload` |
+| `ProfileActivity` | 我的：账号信息、余额、各功能入口 | `/api/users/profile` |
+| `EditProfileActivity` / `ChangePasswordActivity` | 修改资料 / 修改密码 | `/api/users/profile`、`/api/users/password` |
+| `WalletActivity` | 虚拟账户充值、收支流水、计费规则 | `/api/wallet/**`、`/api/pricing/rules` |
+| `StatsActivity` | 本月骑行统计（次数、里程、减碳量、消费） | `/api/orders` + 本地轨迹缓存 |
+| `SettingsActivity` | 设置、清除本地轨迹缓存、退出登录 | — |
 
-把 `ApiClient.java`、`LoginActivity.java`、`RegisterActivity.java` 中的后端地址改成你电脑的**局域网 IP**（不能用 `localhost`，手机无法访问）：
+后端地址在 `bike-android-app/gradle.properties` 中配置（模拟器用 `http://10.0.2.2:8001`，真机填电脑局域网 IP），改完重新编译安装即可，无需改 Java 代码：
 
-```java
-private static final String BASE_URL = "http://172.27.104.169:8001";
+```properties
+backendBaseUrl=http://10.0.2.2:8001
 ```
+
+地图为 WebView + 高德 JS API，使用前把 `app/src/main/res/values/strings.xml` 中的 `amap_js_key`（以及 2021-12-02 之后申请 Key 所需的 `amap_js_secret`）替换为自己的 Web 端 Key。运行要求 `minSdk 30`；骑行中由前台服务持续采集轨迹，需授予定位与通知权限。
 
 确保手机与电脑在同一局域网，且防火墙放行 8001 端口。
 

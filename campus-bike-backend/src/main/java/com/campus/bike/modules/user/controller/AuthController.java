@@ -2,6 +2,7 @@ package com.campus.bike.modules.user.controller;
 
 import com.campus.bike.common.R;
 import com.campus.bike.common.constant.Constants;
+import com.campus.bike.modules.user.dto.CodeLoginRequest;
 import com.campus.bike.modules.user.dto.LoginRequest;
 import com.campus.bike.modules.user.dto.LoginResponse;
 import com.campus.bike.modules.user.dto.LoginResponse;
@@ -54,6 +55,21 @@ public class AuthController {
         String token = userService.login(request.getPhone(), request.getPassword());
         if (token == null) {
             return R.fail(401, "手机号或密码错误");
+        }
+        User user = userService.getUserByPhone(request.getPhone());
+        Integer role = user.getRole() == null ? Constants.ROLE_USER : user.getRole();
+        LoginResponse data = new LoginResponse(token, user.getId(), user.getUsername(), user.getPhone(), role);
+        return R.ok("登录成功", data);
+    }
+
+    /**
+     * 验证码登录：Android 学生端使用，开发环境验证码固定 123456
+     */
+    @PostMapping("/login/code")
+    public R<LoginResponse> loginByCode(@Valid @RequestBody CodeLoginRequest request) {
+        String token = userService.loginByCode(request.getPhone(), request.getVerifyCode());
+        if (token == null) {
+            return R.fail(401, "手机号未注册或验证码错误");
         }
         User user = userService.getUserByPhone(request.getPhone());
         Integer role = user.getRole() == null ? Constants.ROLE_USER : user.getRole();

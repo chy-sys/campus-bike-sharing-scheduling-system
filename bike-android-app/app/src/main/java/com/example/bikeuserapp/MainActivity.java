@@ -1,107 +1,661 @@
 package com.example.bikeuserapp;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.widget.Button;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.EditText;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
-import com.example.bikeuserapp.ui.DispatchActivity;
-import com.example.bikeuserapp.ui.DispatchTaskActivity;
+import com.example.bikeuserapp.ui.BottomNav;
 import com.example.bikeuserapp.ui.LoginActivity;
-import com.example.bikeuserapp.ui.MapActivity;
-import com.example.bikeuserapp.ui.ProfileActivity;
-import com.example.bikeuserapp.ui.RepairActivity;
 import com.example.bikeuserapp.ui.RideActivity;
-import com.example.bikeuserapp.ui.StationActivity;
-import com.example.bikeuserapp.ui.VehicleActivity;
-import com.example.bikeuserapp.ui.WalletActivity;
+import com.example.bikeuserapp.ui.ScanActivity;
+import com.example.bikeuserapp.ui.StationDetailActivity;
+import com.example.bikeuserapp.ui.StationAdapter;
+import com.example.bikeuserapp.ui.UnlockActivity;
+import com.example.bikeuserapp.util.Api;
+import com.example.bikeuserapp.util.BikeInfo;
+import com.example.bikeuserapp.util.LocationUtil;
+import com.example.bikeuserapp.util.Session;
 import com.example.bikeuserapp.util.SpUtil;
+import com.example.bikeuserapp.util.StationInfo;
+import com.example.bikeuserapp.util.TimeUtil;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * 首页（地图）：地图打点 + 搜索 + 附近车辆面板 + 站点列表 + 扫码主按钮 + 骑行悬浮条
+ */
 public class MainActivity extends AppCompatActivity {
 
-    private TextView tvUserInfo;
-    private Button btnMap;
-    private Button btnRide;
-    private Button btnRepair;
-    private Button btnVehicle;
-    private Button btnStations;
-    private Button btnDispatch;
-    private Button btnDispatchTask;
-    private Button btnProfile;
-    private Button btnWallet;
-    private Button btnLogout;
+    private static final int REQ_LOCATION = 2001;
+
+    private WebView webMap;
+    private EditText etSearch;
+    private LinearLayout bikesContainer;
+    private LinearLayout cardRiding;
+    private HorizontalScrollView bikesPanel;
+    private ListView lvStations;
+    private TextView tabBikes;
+    private TextView tabStations;
+    private TextView tvStationCount;
+    private TextView tvPanelEmpty;
+    private TextView tvRidingStatus;
+    private TextView tvCampus;
+
+    private StationAdapter stationAdapter;
+
+    private final List<StationInfo> stations = new ArrayList<>();
+    private final List<StationInfo> filteredStations = new ArrayList<>();
+    private final List<BikeInfo> bikes = new ArrayList<>();
+    private final List<BikeInfo> filteredBikes = new ArrayList<>();
+    private final List<String> pendingJs = new ArrayList<>();
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable ridingTicker;
+
+    private double myLng = 108.2913;
+    private double myLat = 22.8437;
+    private boolean hasLocation;
+    private boolean webReady;
+    private boolean showBikes = true;
+    private boolean showBikeTab = true;
+    private String keyword = "";
+
+    private long ridingOrderId;
+    private long ridingStartMs;
+
+    private final androidx.activity.result.ActivityResultLauncher<Intent> scanLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() != RESULT_OK || result.getData() == null) {
+                            return;
+                        }
+                        String number = result.getData().getStringExtra("bikeNumber");
+                        if (number != null && !number.isEmpty()) {
+                            openUnlock(number, 0, 0);
+                        }
+                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SpUtil.init(this);
+        if (!Session.isLoggedIn()) {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_main);
 
-        // 初始化SpUtil
-        SpUtil.init(this);
+        webMap = findViewById(R.id.web_map);
+        etSearch = findViewById(R.id.et_search);
+        bikesContainer = findViewById(R.id.bikes_container);
+        cardRiding = findViewById(R.id.card_riding);
+        bikesPanel = findViewById(R.id.bikes_panel);
+        lvStations = findViewById(R.id.lv_stations);
+        tabBikes = findViewById(R.id.tab_bikes);
+        tabStations = findViewById(R.id.tab_stations);
+        tvStationCount = findViewById(R.id.tv_station_count);
+        tvPanelEmpty = findViewById(R.id.tv_panel_empty);
+        tvRidingStatus = findViewById(R.id.tv_riding_status);
+        tvCampus = findViewById(R.id.tv_campus);
 
-        // 绑定控件
-        tvUserInfo = findViewById(R.id.tv_user_info);
-        btnMap = findViewById(R.id.btn_map);
-        btnRide = findViewById(R.id.btn_ride);
-        btnRepair = findViewById(R.id.btn_repair);
-        btnVehicle = findViewById(R.id.btn_vehicle);
-        btnStations = findViewById(R.id.btn_stations);
-        btnDispatch = findViewById(R.id.btn_dispatch);
-        btnDispatchTask = findViewById(R.id.btn_dispatch_task);
-        btnProfile = findViewById(R.id.btn_profile);
-        btnWallet = findViewById(R.id.btn_wallet);
-        btnLogout = findViewById(R.id.btn_logout);
+        tvCampus.setText(getString(R.string.campus_name));
 
-        // 读取本地存储的用户信息，验证登录态
-        String userName = SpUtil.getString(SpUtil.KEY_USER_NAME, "");
-        String phone = SpUtil.getString(SpUtil.KEY_PHONE, "");
-        tvUserInfo.setText("用户名：" + userName + "\n手机号：" + phone);
+        BottomNav.bind(this, BottomNav.TAB_HOME);
 
-        // 地图：站点分布与附近站点
-        btnMap.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, MapActivity.class)));
+        stationAdapter = new StationAdapter(this, filteredStations, new StationAdapter.Listener() {
+            @Override
+            public void onClick(StationInfo station) {
+                openStation(station);
+            }
 
-        // 骑行用车（开锁 / 还车）
-        btnRide.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, RideActivity.class)));
-
-        // 故障报修
-        btnRepair.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, RepairActivity.class)));
-
-        // 站点列表
-        btnStations.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, StationActivity.class)));
-
-        // 车辆管理（查询与状态变更）
-        btnVehicle.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, VehicleActivity.class)));
-
-        // 调度建议
-        btnDispatch.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, DispatchActivity.class)));
-
-        // 调度任务（创建与推进）
-        btnDispatchTask.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, DispatchTaskActivity.class)));
-
-        // 个人中心
-        btnProfile.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
-
-        // 虚拟钱包
-        btnWallet.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, WalletActivity.class)));
-
-        // 退出登录
-        btnLogout.setOnClickListener(v -> {
-            SpUtil.clear();
-            startActivity(new Intent(MainActivity.this, LoginActivity.class));
-            finish();
-            Toast.makeText(this, "已退出登录", Toast.LENGTH_SHORT).show();
+            @Override
+            public void onNavigate(StationInfo station) {
+                LocationUtil.navigate(MainActivity.this, station.lng, station.lat, station.name);
+            }
         });
+        lvStations.setAdapter(stationAdapter);
+        lvStations.setOnItemClickListener((parent, view, position, id) -> {
+            if (position < filteredStations.size()) {
+                openStation(filteredStations.get(position));
+            }
+        });
+
+        setupWebView();
+        bindActions();
+        showTab(true);
+    }
+
+    private void bindActions() {
+        tabBikes.setOnClickListener(v -> showTab(true));
+        tabStations.setOnClickListener(v -> showTab(false));
+
+        findViewById(R.id.btn_scan).setOnClickListener(v ->
+                scanLauncher.launch(new Intent(this, ScanActivity.class)));
+
+        ImageView btnLayers = findViewById(R.id.btn_layers);
+        btnLayers.setOnClickListener(v -> {
+            showBikes = !showBikes;
+            runJs("setShowBikes(" + showBikes + ")");
+            toast(showBikes ? "已显示车辆标记" : "已隐藏车辆标记");
+        });
+
+        findViewById(R.id.btn_refresh).setOnClickListener(v -> {
+            loadStations();
+            loadBikes();
+            toast("正在刷新车辆状态…");
+        });
+
+        findViewById(R.id.btn_locate).setOnClickListener(v -> {
+            locate();
+            if (hasLocation) {
+                runJs("center(" + myLng + "," + myLat + ",17)");
+                runJs("setRider(" + myLng + "," + myLat + ")");
+            }
+        });
+
+        findViewById(R.id.iv_message).setOnClickListener(v ->
+                toast("暂无新消息，报修进度可在「我的报修」查看"));
+
+        cardRiding.setOnClickListener(v -> {
+            if (ridingOrderId > 0) {
+                Intent intent = new Intent(this, RideActivity.class);
+                intent.putExtra("orderId", ridingOrderId);
+                startActivity(intent);
+            }
+        });
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                keyword = s == null ? "" : s.toString().trim().toLowerCase(Locale.CHINA);
+                refreshBikes();
+                refreshStations();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+    }
+
+    private void setupWebView() {
+        WebSettings settings = webMap.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        webMap.setBackgroundColor(ContextCompat.getColor(this, android.R.color.transparent));
+        webMap.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        webMap.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                webReady = true;
+                view.evaluateJavascript("initMap('" + getString(R.string.amap_js_key) + "','"
+                        + getString(R.string.amap_js_secret) + "'," + myLng + "," + myLat + ")", null);
+                pushStationsToMap();
+                pushBikesToMap();
+                if (hasLocation) {
+                    view.evaluateJavascript("setRider(" + myLng + "," + myLat + ")", null);
+                    view.evaluateJavascript("center(" + myLng + "," + myLat + ",16)", null);
+                }
+                for (String js : pendingJs) {
+                    view.evaluateJavascript(js, null);
+                }
+                pendingJs.clear();
+            }
+        });
+        webMap.loadUrl("file:///android_asset/map.html");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!Session.isLoggedIn()) {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
+        loadStations();
+        loadBikes();
+        locate();
+        loadRiding();
+    }
+
+    @Override
+    protected void onPause() {
+        stopRidingTicker();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopRidingTicker();
+        if (webMap != null) {
+            webMap.removeJavascriptInterface("AndroidBridge");
+            webMap.destroy();
+        }
+        super.onDestroy();
+    }
+
+    private void loadStations() {
+        Api.get("/api/stations/all", new Api.Resp() {
+            @Override
+            public void onOk(JSONObject res, String msg) {
+                JSONArray data = res.optJSONArray("data");
+                if (data == null) {
+                    return;
+                }
+                stations.clear();
+                for (int i = 0; i < data.length(); i++) {
+                    StationInfo info = StationInfo.from(data.optJSONObject(i));
+                    if (info.id > 0) {
+                        stations.add(info);
+                    }
+                }
+                applyDistanceToStations();
+                refreshStations();
+                pushStationsToMap();
+            }
+
+            @Override
+            public void onFail(String message, int code) {
+                if (code == 401) {
+                    Session.logout(MainActivity.this);
+                    return;
+                }
+                toast(message);
+            }
+        });
+    }
+
+    private void loadBikes() {
+        Api.get("/api/bikes?pageNum=1&pageSize=200&status=1", new Api.Resp() {
+            @Override
+            public void onOk(JSONObject res, String msg) {
+                JSONObject data = res.optJSONObject("data");
+                JSONArray records = data == null ? null : data.optJSONArray("records");
+                if (records == null) {
+                    return;
+                }
+                bikes.clear();
+                for (int i = 0; i < records.length(); i++) {
+                    BikeInfo info = BikeInfo.from(records.optJSONObject(i));
+                    if (info.id > 0 && info.validCoordinate()) {
+                        bikes.add(info);
+                    }
+                }
+                applyDistanceToBikes();
+                refreshBikes();
+                pushBikesToMap();
+            }
+
+            @Override
+            public void onFail(String message, int code) {
+                if (code == 401) {
+                    Session.logout(MainActivity.this);
+                    return;
+                }
+                toast(message);
+            }
+        });
+    }
+
+    private void locate() {
+        if (!LocationUtil.hasPermission(this)) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+            return;
+        }
+        LocationUtil.locate(this, new LocationUtil.Callback() {
+            @Override
+            public void onLocated(double lng, double lat, boolean injected) {
+                myLng = lng;
+                myLat = lat;
+                hasLocation = true;
+                applyDistanceToStations();
+                applyDistanceToBikes();
+                refreshStations();
+                refreshBikes();
+                runJs("setRider(" + lng + "," + lat + ")");
+                runJs("center(" + lng + "," + lat + ",16)");
+            }
+
+            @Override
+            public void onFailed(String msg) {
+                if (!stations.isEmpty()) {
+                    StationInfo first = stations.get(0);
+                    if (first.validCoordinate()) {
+                        myLng = first.lng;
+                        myLat = first.lat;
+                        hasLocation = true;
+                        runJs("center(" + myLng + "," + myLat + ",15)");
+                    }
+                }
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOCATION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                locate();
+            } else {
+                toast("未授予定位权限，将按站点数据展示距离");
+            }
+        }
+    }
+
+    private void applyDistanceToStations() {
+        if (!hasLocation) {
+            return;
+        }
+        for (StationInfo station : stations) {
+            station.distance = station.distanceTo(myLng, myLat);
+        }
+        Collections.sort(stations, Comparator.comparingDouble(s -> s.distance));
+    }
+
+    private void applyDistanceToBikes() {
+        if (!hasLocation) {
+            return;
+        }
+        for (BikeInfo bike : bikes) {
+            bike.distance = bike.distanceTo(myLng, myLat);
+        }
+        Collections.sort(bikes, Comparator.comparingDouble(b -> b.distance));
+    }
+
+    private void refreshStations() {
+        filteredStations.clear();
+        for (StationInfo station : stations) {
+            if (keyword.isEmpty()
+                    || station.name.toLowerCase(Locale.CHINA).contains(keyword)
+                    || station.area.toLowerCase(Locale.CHINA).contains(keyword)) {
+                filteredStations.add(station);
+            }
+        }
+        stationAdapter.notifyDataSetChanged();
+
+        if (showBikeTab) {
+            return;
+        }
+        tvStationCount.setText(filteredStations.size() + " 个站点");
+        tvPanelEmpty.setText(keyword.isEmpty() ? "附近暂无站点" : "没有匹配的站点");
+        tvPanelEmpty.setVisibility(filteredStations.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void refreshBikes() {
+        filteredBikes.clear();
+        for (BikeInfo bike : bikes) {
+            if (keyword.isEmpty() || bike.number.toLowerCase(Locale.CHINA).contains(keyword)) {
+                filteredBikes.add(bike);
+            }
+        }
+        if (showBikeTab) {
+            tvStationCount.setText(filteredBikes.size() + " 辆可用");
+            tvPanelEmpty.setText(keyword.isEmpty() ? "附近暂无可用车辆" : "没有匹配的车辆编号");
+            tvPanelEmpty.setVisibility(filteredBikes.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+        rebuildBikeCards();
+    }
+
+    private void rebuildBikeCards() {
+        bikesContainer.removeAllViews();
+        int max = Math.min(filteredBikes.size(), 20);
+        for (int i = 0; i < max; i++) {
+            BikeInfo bike = filteredBikes.get(i);
+            View card = LayoutInflater.from(this).inflate(R.layout.item_bike, bikesContainer, false);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(158),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMarginEnd(dp(8));
+            card.setLayoutParams(params);
+
+            TextView number = card.findViewById(R.id.tv_bike_number);
+            TextView distance = card.findViewById(R.id.tv_bike_distance);
+            TextView battery = card.findViewById(R.id.tv_bike_battery);
+            TextView walk = card.findViewById(R.id.tv_bike_walk);
+
+            number.setText(bike.number.isEmpty() ? "车辆 #" + bike.id : bike.number);
+            distance.setText(hasLocation ? "距离 " + TimeUtil.distance(bike.distance) : "距离 --");
+            battery.setText("电量 " + bike.battery + "%");
+            battery.setTextColor(ContextCompat.getColor(this,
+                    bike.level() == 1 ? R.color.warning : R.color.primary_dark));
+            if (hasLocation) {
+                int minutes = Math.max(1, (int) Math.ceil(bike.distance / 80.0));
+                walk.setText("步行约 " + minutes + " 分钟");
+            } else {
+                walk.setText("位置未知");
+            }
+
+            card.setOnClickListener(v -> openUnlock(bike.number, bike.id, bike.stationId));
+            bikesContainer.addView(card);
+        }
+    }
+
+    private void showTab(boolean bikeTab) {
+        showBikeTab = bikeTab;
+        bikesPanel.setVisibility(bikeTab ? View.VISIBLE : View.GONE);
+        lvStations.setVisibility(bikeTab ? View.GONE : View.VISIBLE);
+
+        tabBikes.setBackgroundResource(bikeTab ? R.drawable.bg_chip_primary : 0);
+        tabStations.setBackgroundResource(bikeTab ? 0 : R.drawable.bg_chip_primary);
+        tabBikes.setTextColor(getColor(bikeTab ? R.color.primary_dark : R.color.text_hint));
+        tabStations.setTextColor(getColor(bikeTab ? R.color.text_hint : R.color.primary_dark));
+        tabBikes.setTypeface(null, bikeTab ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        tabStations.setTypeface(null, bikeTab ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+
+        if (bikeTab) {
+            refreshBikes();
+        } else {
+            refreshStations();
+        }
+    }
+
+    private void loadRiding() {
+        Api.get("/api/orders?pageNum=1&pageSize=1&status=0", new Api.Resp() {
+            @Override
+            public void onOk(JSONObject res, String msg) {
+                JSONObject data = res.optJSONObject("data");
+                JSONArray records = data == null ? null : data.optJSONArray("records");
+                if (records == null || records.length() == 0) {
+                    ridingOrderId = 0;
+                    ridingStartMs = 0;
+                    cardRiding.setVisibility(View.GONE);
+                    stopRidingTicker();
+                    return;
+                }
+                JSONObject order = records.optJSONObject(0);
+                if (order == null) {
+                    return;
+                }
+                ridingOrderId = order.optLong("id", 0);
+                ridingStartMs = TimeUtil.parse(order.optString("startTime", ""));
+                cardRiding.setVisibility(ridingOrderId > 0 ? View.VISIBLE : View.GONE);
+                if (ridingOrderId > 0) {
+                    startRidingTicker();
+                }
+            }
+
+            @Override
+            public void onFail(String message, int code) {
+                cardRiding.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private void startRidingTicker() {
+        stopRidingTicker();
+        ridingTicker = new Runnable() {
+            @Override
+            public void run() {
+                if (ridingStartMs > 0) {
+                    long elapsed = Math.max(0, System.currentTimeMillis() - ridingStartMs);
+                    tvRidingStatus.setText("骑行中 · " + TimeUtil.clock(elapsed));
+                }
+                handler.postDelayed(this, 1000);
+            }
+        };
+        handler.post(ridingTicker);
+    }
+
+    private void stopRidingTicker() {
+        if (ridingTicker != null) {
+            handler.removeCallbacks(ridingTicker);
+            ridingTicker = null;
+        }
+    }
+
+    private void openStation(StationInfo station) {
+        Intent intent = new Intent(this, StationDetailActivity.class);
+        intent.putExtra("stationId", station.id);
+        intent.putExtra("name", station.name);
+        intent.putExtra("area", station.area);
+        intent.putExtra("lng", station.lng);
+        intent.putExtra("lat", station.lat);
+        intent.putExtra("current", station.current);
+        intent.putExtra("capacity", station.capacity);
+        startActivity(intent);
+    }
+
+    private void openUnlock(String bikeNumber, long bikeId, long stationId) {
+        Intent intent = new Intent(this, UnlockActivity.class);
+        intent.putExtra("bikeNumber", bikeNumber);
+        intent.putExtra("bikeId", bikeId);
+        intent.putExtra("stationId", stationId);
+        startActivity(intent);
+    }
+
+    private void pushStationsToMap() {
+        JSONArray array = new JSONArray();
+        for (StationInfo station : stations) {
+            if (!station.validCoordinate()) {
+                continue;
+            }
+            JSONObject json = new JSONObject();
+            try {
+                json.put("id", station.id);
+                json.put("name", station.name);
+                json.put("lng", station.lng);
+                json.put("lat", station.lat);
+                json.put("currentCount", station.current);
+                json.put("capacity", station.capacity);
+            } catch (Exception ignored) {
+            }
+            array.put(json);
+        }
+        runJs("setStations(" + array + ")");
+    }
+
+    private void pushBikesToMap() {
+        JSONArray array = new JSONArray();
+        for (BikeInfo bike : bikes) {
+            if (!bike.validCoordinate()) {
+                continue;
+            }
+            JSONObject json = new JSONObject();
+            try {
+                json.put("id", bike.id);
+                json.put("number", bike.number);
+                json.put("lng", bike.lng);
+                json.put("lat", bike.lat);
+                json.put("stationId", bike.stationId);
+                json.put("color", bike.htmlColor());
+            } catch (Exception ignored) {
+            }
+            array.put(json);
+        }
+        runJs("setBikes(" + array + ")");
+    }
+
+    private void runJs(String js) {
+        if (webMap == null) {
+            return;
+        }
+        if (webReady) {
+            webMap.evaluateJavascript(js, null);
+        } else {
+            pendingJs.add(js);
+            if (pendingJs.size() > 60) {
+                pendingJs.remove(0);
+            }
+        }
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    /** WebView 地图标记点击回调 */
+    private class Bridge {
+        @JavascriptInterface
+        public void openStation(String id) {
+            runOnUiThread(() -> {
+                long stationId = parseLong(id);
+                for (StationInfo station : stations) {
+                    if (station.id == stationId) {
+                        MainActivity.this.openStation(station);
+                        return;
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openBike(String number, String id, String stationId) {
+            runOnUiThread(() -> {
+                if (number == null || number.isEmpty()) {
+                    return;
+                }
+                openUnlock(number, parseLong(id), parseLong(stationId));
+            });
+        }
+    }
+
+    private long parseLong(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception e) {
+            return 0;
+        }
     }
 }

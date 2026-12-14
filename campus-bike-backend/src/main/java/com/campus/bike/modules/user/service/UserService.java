@@ -22,6 +22,14 @@ public interface UserService {
     String login(String phone, String password);
 
     /**
+     * 验证码登录（Android 学生端）
+     * @param phone 手机号
+     * @param verifyCode 短信验证码，开发环境固定 123456
+     * @return jwt token，验证码错误或用户不存在返回 null
+     */
+    String loginByCode(String phone, String verifyCode);
+
+    /**
      * 根据手机号查询用户
      * @param phone 手机号
      * @return 用户实体

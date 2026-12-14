@@ -34,4 +34,9 @@ public interface BikeService {
      * 修改车辆状态（0故障 1可用 2使用中 3维修中）
      */
     void updateStatus(Long id, Integer status);
+
+    /**
+     * 换电：将车辆电量更新为指定值（运维端换电默认置满 100）
+     */
+    void updateBattery(Long id, Integer battery);
 }

@@ -66,6 +66,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public String loginByCode(String phone, String verifyCode) {
+        // 开发阶段：验证码固定为 "123456"，后续接入短信网关后改为校验缓存中的随机码
+        if (phone == null || !"123456".equals(verifyCode)) {
+            return null;
+        }
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getPhone, phone);
+        User user = userMapper.selectOne(wrapper);
+        if (user == null || Integer.valueOf(0).equals(user.getStatus())) {
+            return null;
+        }
+        Integer role = user.getRole() == null ? Constants.ROLE_USER : user.getRole();
+        return jwtUtil.generateToken(user.getId(), user.getPhone(), role);
+    }
+
+    @Override
     public User getUserByPhone(String phone) {
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(User::getPhone, phone);

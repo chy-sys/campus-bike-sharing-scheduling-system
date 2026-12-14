@@ -13,7 +13,11 @@ public class ApiClient {
     /** 后端地址统一在 bike-android-app/gradle.properties 的 backendBaseUrl 中配置 */
     public static final String BASE_URL = normalizeBaseUrl(BuildConfig.BACKEND_BASE_URL);
 
+    /** 开锁/还车等写请求统一 8 秒超时，超时后由页面按弱网策略自动重试 */
     private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
+            .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+            .writeTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
             .addInterceptor(chain -> {
                 Request original = chain.request();
                 String token = SpUtil.getString(SpUtil.KEY_TOKEN, "");

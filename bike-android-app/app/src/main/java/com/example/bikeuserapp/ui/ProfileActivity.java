@@ -1,56 +1,32 @@
 package com.example.bikeuserapp.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.bikeuserapp.R;
-import com.example.bikeuserapp.util.ApiClient;
+import com.example.bikeuserapp.util.Api;
+import com.example.bikeuserapp.util.Session;
 import com.example.bikeuserapp.util.SpUtil;
+import com.example.bikeuserapp.util.TimeUtil;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.MediaType;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-
 /**
- * 个人中心：个人信息、虚拟账户余额、骑行记录与账单、修改资料与密码
- * 对应后端 /api/users、/api/orders
+ * 我的：账号信息、虚拟账户余额、认证状态与各功能入口
  */
 public class ProfileActivity extends AppCompatActivity {
 
-    private TextView tvProfile;
-    private EditText etUsername;
-    private Button btnSaveProfile;
-    private EditText etOldPassword;
-    private EditText etNewPassword;
-    private Button btnChangePassword;
-    private TextView tvOrderSummary;
-    private ListView lvOrders;
-
-    private final List<String> orderItems = new ArrayList<>();
-    private ArrayAdapter<String> orderAdapter;
-
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
+    private TextView tvAvatar;
+    private TextView tvName;
+    private TextView tvCampusTag;
+    private TextView tvPhone;
+    private TextView tvCampusInfo;
+    private TextView tvBalance;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,198 +34,114 @@ public class ProfileActivity extends AppCompatActivity {
         SpUtil.init(this);
         setContentView(R.layout.activity_profile);
 
-        tvProfile = findViewById(R.id.tv_profile);
-        etUsername = findViewById(R.id.et_username);
-        btnSaveProfile = findViewById(R.id.btn_save_profile);
-        etOldPassword = findViewById(R.id.et_old_password);
-        etNewPassword = findViewById(R.id.et_new_password);
-        btnChangePassword = findViewById(R.id.btn_change_password);
-        tvOrderSummary = findViewById(R.id.tv_order_summary);
-        lvOrders = findViewById(R.id.lv_orders);
+        tvAvatar = findViewById(R.id.tv_avatar);
+        tvName = findViewById(R.id.tv_name);
+        tvCampusTag = findViewById(R.id.tv_campus_tag);
+        tvPhone = findViewById(R.id.tv_phone);
+        tvCampusInfo = findViewById(R.id.tv_campus_info);
+        tvBalance = findViewById(R.id.tv_balance);
 
-        orderAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, orderItems);
-        lvOrders.setAdapter(orderAdapter);
+        BottomNav.bind(this, BottomNav.TAB_PROFILE);
 
-        btnSaveProfile.setOnClickListener(v -> saveProfile());
-        btnChangePassword.setOnClickListener(v -> changePassword());
+        findViewById(R.id.btn_recharge).setOnClickListener(v ->
+                startActivity(new Intent(this, WalletActivity.class)));
+        findViewById(R.id.cell_repairs).setOnClickListener(v ->
+                startActivity(new Intent(this, MyRepairsActivity.class)));
+        findViewById(R.id.cell_stats).setOnClickListener(v ->
+                startActivity(new Intent(this, StatsActivity.class)));
+        findViewById(R.id.cell_profile).setOnClickListener(v ->
+                startActivity(new Intent(this, EditProfileActivity.class)));
+        findViewById(R.id.cell_password).setOnClickListener(v ->
+                startActivity(new Intent(this, ChangePasswordActivity.class)));
+        findViewById(R.id.cell_settings).setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.cell_agreement).setOnClickListener(v -> showAgreement());
 
+        // 未完成校园认证时，点击认证信息直接进入认证页
+        tvCampusInfo.setOnClickListener(v -> {
+            if (!Session.isCampusVerified()) {
+                startActivity(new Intent(this, CampusAuthActivity.class));
+            }
+        });
+
+        findViewById(R.id.btn_logout).setOnClickListener(v -> confirmLogout());
+
+        TextView tvVersion = findViewById(R.id.tv_version);
+        tvVersion.setText("校园单车 v" + SettingsActivity.versionName(this));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        renderLocal();
         loadProfile();
-        loadOrders();
     }
 
-    /** 个人资料：GET /api/users/profile */
+    /** 先用本地缓存渲染，避免网络慢时页面空白 */
+    private void renderLocal() {
+        String name = Session.userName();
+        tvName.setText(name.isEmpty() ? "同学" : name);
+        tvAvatar.setText(name.isEmpty() ? "同" : name.substring(0, 1));
+        tvPhone.setText(Session.maskedPhone());
+
+        tvCampusTag.setText(Session.isCampusVerified() ? "已认证" : "待认证");
+        tvCampusTag.setBackgroundResource(Session.isCampusVerified()
+                ? R.drawable.bg_tag_green : R.drawable.bg_tag_orange);
+        tvCampusTag.setTextColor(getColor(Session.isCampusVerified()
+                ? R.color.primary_dark : R.color.warning));
+        tvCampusInfo.setText(Session.campusSummary());
+    }
+
     private void loadProfile() {
-        Request request = new Request.Builder()
-                .url(ApiClient.url("/api/users/profile"))
-                .get()
-                .build();
-
-        ApiClient.client().newCall(request).enqueue(new Callback() {
+        Api.get("/api/users/profile", new Api.Resp() {
             @Override
-            public void onFailure(Call call, IOException e) {
-                handler.post(() -> toast("网络连接失败，请检查IP和后端是否启动"));
+            public void onOk(JSONObject res, String msg) {
+                JSONObject data = res.optJSONObject("data");
+                if (data == null) {
+                    return;
+                }
+                String name = data.optString("username", "");
+                String phone = data.optString("phone", "");
+                if (!name.isEmpty()) {
+                    SpUtil.putString(SpUtil.KEY_USER_NAME, name);
+                }
+                if (!phone.isEmpty()) {
+                    SpUtil.putString(SpUtil.KEY_PHONE, phone);
+                }
+                tvName.setText(name.isEmpty() ? "同学" : name);
+                tvAvatar.setText(name.isEmpty() ? "同" : name.substring(0, 1));
+                tvPhone.setText(Session.maskedPhone());
+                tvBalance.setText("¥" + TimeUtil.money(data.optDouble("balance", 0)));
             }
 
             @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                String body = response.body().string();
-                handler.post(() -> {
-                    try {
-                        JSONObject res = new JSONObject(body);
-                        if (res.getInt("code") != 200) {
-                            toast(res.optString("msg", "资料加载失败"));
-                            return;
-                        }
-                        JSONObject user = res.getJSONObject("data");
-                        String username = user.optString("username", "-");
-                        String phone = user.optString("phone", "-");
-                        int role = user.optInt("role", 0);
-                        BigDecimal balance = new BigDecimal(user.optString("balance", "0"));
-
-                        tvProfile.setText("用户名：" + username
-                                + "\n手机号：" + phone
-                                + "\n角色：" + roleName(role)
-                                + "\n账户余额：" + balance.setScale(2, BigDecimal.ROUND_HALF_UP) + " 元");
-                        etUsername.setText(username);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        toast("资料解析错误");
-                    }
-                });
+            public void onFail(String message, int code) {
+                if (code == 401) {
+                    Session.logout(ProfileActivity.this);
+                    return;
+                }
+                Toast.makeText(ProfileActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    /** 骑行记录与消费账单：GET /api/orders */
-    private void loadOrders() {
-        Request request = new Request.Builder()
-                .url(ApiClient.url("/api/orders?pageNum=1&pageSize=50"))
-                .get()
-                .build();
-
-        ApiClient.client().newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                handler.post(() -> toast("骑行记录加载失败"));
-            }
-
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                String body = response.body().string();
-                handler.post(() -> {
-                    try {
-                        JSONObject res = new JSONObject(body);
-                        if (res.getInt("code") != 200) {
-                            toast(res.optString("msg", "骑行记录加载失败"));
-                            return;
-                        }
-                        JSONArray records = res.getJSONObject("data").getJSONArray("records");
-                        orderItems.clear();
-                        BigDecimal total = new BigDecimal("0");
-
-                        for (int i = 0; i < records.length(); i++) {
-                            JSONObject order = records.getJSONObject(i);
-                            int status = order.optInt("status", -1);
-                            BigDecimal amount = new BigDecimal(order.optString("amount", "0"));
-
-                            String statusText;
-                            if (status == 0) {
-                                statusText = "骑行中";
-                            } else if (status == 1) {
-                                statusText = "已完成";
-                                total = total.add(amount);
-                            } else {
-                                statusText = "已取消";
-                            }
-
-                            orderItems.add(order.optString("orderNo", "-") + "  " + statusText
-                                    + "\n时长 " + order.optInt("duration", 0) + " 分钟"
-                                    + " · 费用 " + amount.setScale(2, BigDecimal.ROUND_HALF_UP) + " 元");
-                        }
-                        orderAdapter.notifyDataSetChanged();
-                        tvOrderSummary.setText("我的骑行记录（累计消费 "
-                                + total.setScale(2, BigDecimal.ROUND_HALF_UP) + " 元）");
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        toast("骑行记录解析错误");
-                    }
-                });
-            }
-        });
+    private void showAgreement() {
+        new AlertDialog.Builder(this)
+                .setTitle("用户协议与隐私政策")
+                .setMessage("1. 仅限本校师生骑行，需完成学号认证后使用。\n"
+                        + "2. 骑行结束后须将车辆停入校园电子围栏内的站点，围栏外还车将收取调度费。\n"
+                        + "3. 费用按起步价 + 超时计费，单次封顶，明细可在订单详情查看。\n"
+                        + "4. 报修与申诉请通过「我的报修」提交，处理结果可在工单详情查看。")
+                .setPositiveButton("我知道了", null)
+                .show();
     }
 
-    private void saveProfile() {
-        String username = etUsername.getText().toString().trim();
-        if (username.isEmpty()) {
-            toast("请输入用户名");
-            return;
-        }
-        sendPut("/api/users/profile", "{\"username\":\"" + escape(username) + "\"}", true);
-    }
-
-    private void changePassword() {
-        String oldPassword = etOldPassword.getText().toString().trim();
-        String newPassword = etNewPassword.getText().toString().trim();
-        if (oldPassword.isEmpty() || newPassword.isEmpty()) {
-            toast("请填写原密码与新密码");
-            return;
-        }
-        String body = "{\"oldPassword\":\"" + escape(oldPassword)
-                + "\",\"newPassword\":\"" + escape(newPassword) + "\"}";
-        sendPut("/api/users/password", body, false);
-    }
-
-    private void sendPut(String path, String json, boolean isProfile) {
-        try {
-            RequestBody requestBody = RequestBody.create(json, JSON);
-            Request request = new Request.Builder()
-                    .url(ApiClient.url(path))
-                    .put(requestBody)
-                    .build();
-
-            ApiClient.client().newCall(request).enqueue(new Callback() {
-                @Override
-                public void onFailure(Call call, IOException e) {
-                    handler.post(() -> toast("网络连接失败"));
-                }
-
-                @Override
-                public void onResponse(Call call, Response response) throws IOException {
-                    String result = response.body().string();
-                    handler.post(() -> {
-                        try {
-                            JSONObject res = new JSONObject(result);
-                            toast(res.optString("msg", "操作完成"));
-                            if (res.getInt("code") == 200 && !isProfile) {
-                                etOldPassword.setText("");
-                                etNewPassword.setText("");
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                            toast("数据解析错误");
-                        }
-                    });
-                }
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    private String roleName(int role) {
-        switch (role) {
-            case 1: return "运维人员";
-            case 2: return "管理员";
-            default: return "普通用户";
-        }
-    }
-
-    /** JSON 字符串转义，避免引号导致请求体非法 */
-    private String escape(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"");
-    }
-
-    private void toast(String msg) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    private void confirmLogout() {
+        new AlertDialog.Builder(this)
+                .setTitle("退出登录")
+                .setMessage("退出后需重新登录才能扫码骑行，确定退出吗？")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("退出", (dialog, which) -> Session.logout(this))
+                .show();
     }
 }

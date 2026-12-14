@@ -9,7 +9,9 @@ import com.campus.bike.modules.order.mapper.RideOrderMapper;
 import com.campus.bike.modules.repair.entity.RepairOrder;
 import com.campus.bike.modules.repair.mapper.RepairOrderMapper;
 import com.campus.bike.modules.station.mapper.StationMapper;
+import com.campus.bike.modules.stat.dto.MineStats;
 import com.campus.bike.modules.stat.dto.StatsOverview;
+import com.campus.bike.modules.stat.dto.TrendItem;
 import com.campus.bike.modules.stat.service.StatsService;
 import com.campus.bike.modules.user.mapper.UserMapper;
 import com.campus.bike.modules.vehicle.entity.Bike;
@@ -19,10 +21,14 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -71,6 +77,84 @@ public class StatsServiceImpl implements StatsService {
         stats.setFaultRate(ratio(stats.getBikeFault(), stats.getBikeTotal()));
         stats.setRepairFinishRate(ratio(stats.getRepairFinished(), stats.getRepairTotal()));
 
+        return stats;
+    }
+
+    @Override
+    public List<TrendItem> trend() {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        Date today = cal.getTime();
+        Date start = new Date(today.getTime() - 6L * 24 * 3600 * 1000);
+
+        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd");
+
+        // 用 LinkedHashMap 保证按日期升序输出
+        Map<String, long[]> buckets = new LinkedHashMap<>();
+        for (int i = 6; i >= 0; i--) {
+            buckets.put(fmt.format(new Date(today.getTime() - i * 24L * 3600 * 1000)), new long[]{0, 0});
+        }
+
+        List<DispatchTask> tasks = dispatchTaskMapper.selectList(new LambdaQueryWrapper<DispatchTask>()
+                .ge(DispatchTask::getCreateTime, start));
+        for (DispatchTask task : tasks) {
+            if (task.getCreateTime() == null) {
+                continue;
+            }
+            long[] arr = buckets.get(fmt.format(task.getCreateTime()));
+            if (arr != null) {
+                arr[0]++;
+            }
+        }
+
+        List<RideOrder> orders = rideOrderMapper.selectList(new LambdaQueryWrapper<RideOrder>()
+                .ge(RideOrder::getCreateTime, start));
+        for (RideOrder order : orders) {
+            if (order.getCreateTime() == null) {
+                continue;
+            }
+            long[] arr = buckets.get(fmt.format(order.getCreateTime()));
+            if (arr != null) {
+                arr[1]++;
+            }
+        }
+
+        List<TrendItem> result = new ArrayList<>();
+        for (Map.Entry<String, long[]> entry : buckets.entrySet()) {
+            TrendItem item = new TrendItem();
+            item.setDate(entry.getKey());
+            item.setDispatchCount(entry.getValue()[0]);
+            item.setOrderCount(entry.getValue()[1]);
+            result.add(item);
+        }
+        return result;
+    }
+
+    @Override
+    public MineStats mine(Long userId) {
+        MineStats stats = new MineStats();
+
+        Long finishedDispatch = dispatchTaskMapper.selectCount(new LambdaQueryWrapper<DispatchTask>()
+                .eq(DispatchTask::getStatus, DispatchTask.STATUS_FINISHED)
+                .eq(userId != null, DispatchTask::getOperatorId, userId));
+        stats.setFinishedDispatch(finishedDispatch == null ? 0 : finishedDispatch);
+
+        Long finishedRepair = repairOrderMapper.selectCount(new LambdaQueryWrapper<RepairOrder>()
+                .in(RepairOrder::getStatus,
+                        Arrays.asList(RepairOrder.STATUS_FIXED, RepairOrder.STATUS_UNFIXABLE))
+                .eq(userId != null, RepairOrder::getHandlerId, userId));
+        stats.setFinishedRepair(finishedRepair == null ? 0 : finishedRepair);
+
+        Long todayDispatch = dispatchTaskMapper.selectCount(new LambdaQueryWrapper<DispatchTask>()
+                .ge(DispatchTask::getCreateTime, todayStart())
+                .eq(userId != null, DispatchTask::getOperatorId, userId));
+        stats.setTodayDispatch(todayDispatch == null ? 0 : todayDispatch);
+
+        // 在线时长暂无埋点，返回 0，前端展示为“—”或 0
+        stats.setOnlineMinutes(0);
         return stats;
     }
 

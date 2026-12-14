@@ -1,9 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.BikeUserApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- 深色模式沿用雾湖青主色，按钮文字保持白色 -->
-        <item name="colorPrimary">@color/teal_primary</item>
+    <!-- 学生端在深色模式下仍保持浅色页面，保证答辩截图一致 -->
+    <style name="Base.Theme.BikeUserApp" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="android:statusBarColor">@color/teal_dark</item>
+        <item name="android:statusBarColor">@color/primary_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/card</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowBackground">@color/bg_page</item>
     </style>
 </resources>

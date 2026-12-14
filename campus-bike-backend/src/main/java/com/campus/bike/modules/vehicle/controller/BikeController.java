@@ -74,4 +74,13 @@ public class BikeController {
         bikeService.updateStatus(id, status);
         return R.ok("状态更新成功", null);
     }
+
+    /**
+     * 换电：将车辆电量置为指定值，运维端现场作业默认 100
+     */
+    @PutMapping("/{id}/battery")
+    public R<Void> updateBattery(@PathVariable Long id, @RequestParam(defaultValue = "100") Integer battery) {
+        bikeService.updateBattery(id, battery);
+        return R.ok("换电完成", null);
+    }
 }
