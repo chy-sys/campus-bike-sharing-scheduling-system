@@ -230,9 +230,13 @@ page {
 }
 
 .end-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 0;
+  padding: 0;
   height: 88rpx;
-  line-height: 88rpx;
+  line-height: 1;
   font-size: 32rpx;
   font-weight: bold;
   border-radius: 44rpx;
@@ -293,9 +297,13 @@ page {
 }
 
 .hero-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 32rpx;
+  padding: 0;
   height: 96rpx;
-  line-height: 96rpx;
+  line-height: 1;
   font-size: 32rpx;
   font-weight: 700;
   border-radius: 48rpx;
