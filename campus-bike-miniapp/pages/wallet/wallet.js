@@ -15,6 +15,14 @@ function fmtTime(v) {
   return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 }
 
+/** 手机号脱敏：138****0001 */
+function maskPhone(phone) {
+  if (!phone) return '';
+  const s = String(phone);
+  if (s.length < 7) return s;
+  return s.slice(0, 3) + '****' + s.slice(-4);
+}
+
 Page({
   data: {
     balance: '0.00',
@@ -22,7 +30,11 @@ Page({
     transactions: [],
     rules: null,
     ruleText: '',
-    detailText: ''
+    detailText: '',
+    ruleLines: [],
+    displayName: '校园单车用户',
+    phoneMasked: '',
+    avatarText: '用'
   },
 
   onShow() {
@@ -54,7 +66,12 @@ Page({
         transactions,
         rules: rules,
         ruleText: rules ? rules.ruleText : '',
-        detailText: rules ? rules.detailText : ''
+        detailText: rules ? rules.detailText : '',
+        // 规则按「；」拆行，避免大段文字挤在一起
+        ruleLines: rules && rules.detailText ? rules.detailText.split('；').filter((line) => !!line) : [],
+        displayName: (user && user.username) || '校园单车用户',
+        phoneMasked: maskPhone(user && user.phone) || '未绑定手机号',
+        avatarText: ((user && user.username) || '用').slice(0, 1)
       });
     }).catch(() => { });
   },
@@ -76,6 +93,11 @@ Page({
 
   onAmount(e) {
     this.setData({ amount: e.detail.value });
+  },
+
+  /** 我的订单：从「我的」直接查看骑行记录 */
+  goOrders() {
+    wx.redirectTo({ url: '/pages/myorder/myorder' });
   },
 
   recharge() {

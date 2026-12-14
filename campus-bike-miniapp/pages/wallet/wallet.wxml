@@ -1,35 +1,49 @@
 <view class="container page-with-tabbar">
 
+  <!-- 身份信息：个人中心的基础身份感 -->
+  <view class="card profile-card">
+    <view class="avatar">{{avatarText}}</view>
+    <view class="profile-info">
+      <view class="profile-name">{{displayName}}</view>
+      <view class="profile-phone">{{phoneMasked}}</view>
+    </view>
+    <view class="profile-link" bindtap="goOrders">我的订单 ›</view>
+  </view>
+
+  <!-- 余额 -->
   <view class="card balance-card">
-    <view class="muted">账户余额</view>
+    <view class="balance-label">账户余额</view>
     <view class="balance">¥ {{balance}}</view>
   </view>
 
   <!-- 计费规则入口：长期可查，满足明码标价 -->
   <view class="card rule-card" bindtap="showRuleDetail">
     <view class="rule-head">
-      <view class="card-title">计费规则</view>
+      <text class="card-title">计费规则</text>
       <text class="rule-link">查看完整规则 ›</text>
     </view>
-    <view class="rule-text">{{ruleText || '规则加载中…'}}</view>
+    <view class="rule-line" wx:for="{{ruleLines}}" wx:key="*this">· {{item}}</view>
+    <view wx:if="{{!ruleLines.length}}" class="rule-line">规则加载中…</view>
     <view class="rule-sub">开锁前确认、骑行中实时显示、还车前逐项确认、订单里可随时回看</view>
   </view>
 
+  <!-- 充值 -->
   <view class="card">
     <view class="card-title">虚拟充值</view>
     <input class="input" type="digit" placeholder="输入充值金额" value="{{amount}}" bindinput="onAmount" />
-    <button class="btn btn-primary" bindtap="recharge">确认充值</button>
+    <button class="btn btn-primary recharge-btn" bindtap="recharge">确认充值</button>
   </view>
 
+  <!-- 收支流水 -->
   <view class="card">
     <view class="card-title">收支流水</view>
     <block wx:if="{{transactions.length > 0}}">
-      <view class="row" wx:for="{{transactions}}" wx:key="id">
-        <view>
-          <view>{{item.typeText}}</view>
-          <view class="muted">{{item.timeText}}</view>
+      <view class="bill-item" wx:for="{{transactions}}" wx:key="id">
+        <view class="bill-main">
+          <view class="bill-type">{{item.typeText}}</view>
+          <view class="bill-time">{{item.timeText}}</view>
         </view>
-        <text class="{{item.amountClass}}">{{item.amountText}}</text>
+        <text class="bill-amount {{item.amountClass}}">{{item.amountText}}</text>
       </view>
     </block>
     <view wx:else class="empty">暂无流水</view>
