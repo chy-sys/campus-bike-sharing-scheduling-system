@@ -68,5 +68,9 @@ public final class BottomNav {
         Intent intent = new Intent(activity, target);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         activity.startActivity(intent);
+        // 标签之间平级切换：离开的是二级标签页时直接关闭，保证回退栈只有「首页 + 当前标签」
+        if (target != MainActivity.class && activity.getClass() != MainActivity.class) {
+            activity.finish();
+        }
     }
 }
