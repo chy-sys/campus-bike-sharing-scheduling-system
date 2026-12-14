@@ -6,7 +6,9 @@ var state = {
     tab: 'dashboard',
     /** 当前正在编辑的记录 ID，null 表示未处于编辑态 */
     editBikeId: null,
-    editStationId: null
+    editStationId: null,
+    /** 当前查看的申诉详情 ID，null 表示列表态 */
+    appealDetailId: null
 };
 
 var TABS = [
@@ -51,6 +53,7 @@ function switchTab(key) {
     // 切换菜单时退出编辑态，避免表单残留
     state.editBikeId = null;
     state.editStationId = null;
+    state.appealDetailId = null;
     renderNav();
     render();
 }

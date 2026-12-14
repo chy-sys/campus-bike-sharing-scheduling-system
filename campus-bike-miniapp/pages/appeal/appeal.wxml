@@ -1,14 +1,36 @@
 <view class="container">
   <view class="card">
-    <view class="card-title">申诉订单</view>
-    <view class="muted">订单编号：{{orderNo || orderId}}</view>
+    <view class="card-title">订单申诉</view>
+    <view class="muted order-no">订单编号：{{orderNo || orderId}}</view>
+
+    <!-- 原因类型（枚举，便于后台统计分布） -->
+    <view class="field-label">申诉原因</view>
+    <picker mode="selector" range="{{reasonTypes}}" range-key="name" bindchange="onReasonType">
+      <view class="picker-box">
+        <text class="{{reasonLabel ? '' : 'placeholder'}}">{{reasonLabel || '请选择申诉原因'}}</text>
+      </view>
+    </picker>
+
+    <!-- 说明 -->
+    <view class="field-label">问题说明</view>
     <textarea
       class="textarea"
-      placeholder="请说明申诉原因，例如计费异常、还车失败等"
+      placeholder="请补充具体情况，例如骑行时长或金额与实际不符"
       value="{{reason}}"
       bindinput="onReason"
       maxlength="300"
     />
-    <button class="btn btn-primary" bindtap="submit">提交申诉</button>
+
+    <!-- 可选一张图 -->
+    <view class="field-label">现场照片（可选，1 张）</view>
+    <view class="image-list">
+      <view wx:if="{{imagePreview}}" class="image-box">
+        <image src="{{imagePreview}}" mode="aspectFill" class="thumb" bindtap="previewImage" />
+        <view class="remove" catchtap="removeImage">×</view>
+      </view>
+      <view wx:if="{{!image}}" class="image-add" bindtap="chooseImage">＋</view>
+    </view>
+
+    <button class="btn btn-primary" loading="{{submitting}}" bindtap="submit">提交申诉</button>
   </view>
 </view>

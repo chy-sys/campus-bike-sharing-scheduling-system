@@ -20,6 +20,11 @@ public class RideOrder {
     public static final int STATUS_FINISHED = 1;
     public static final int STATUS_CANCELLED = 2;
 
+    /** 申诉状态：0无 1申诉中 2已退款 */
+    public static final int APPEAL_NONE = 0;
+    public static final int APPEAL_PENDING = 1;
+    public static final int APPEAL_REFUNDED = 2;
+
     @TableId(type = IdType.AUTO)
     private Long id;
     /** 订单号 */
@@ -42,6 +47,8 @@ public class RideOrder {
     private BigDecimal amount;
     /** 状态 */
     private Integer status;
+    /** 申诉状态：0无 1申诉中 2已退款，供列表页直接展示 */
+    private Integer appealStatus;
     private Date createTime;
     private Date updateTime;
 }

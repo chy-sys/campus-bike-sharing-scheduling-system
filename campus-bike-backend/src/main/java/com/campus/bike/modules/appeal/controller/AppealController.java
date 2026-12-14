@@ -26,7 +26,7 @@ public class AppealController {
                           @Valid @RequestBody AppealRequest request,
                           HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute(Constants.ATTR_USER_ID);
-        return R.ok(appealService.create(orderId, userId, request.getReason()));
+        return R.ok(appealService.create(orderId, userId, request));
     }
 
     @GetMapping("/mine")
@@ -44,14 +44,19 @@ public class AppealController {
         return R.ok(appealService.page(pageNum, pageSize, status));
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
+    public R<OrderAppeal> detail(@PathVariable Long id) {
+        return R.ok(appealService.getById(id));
+    }
+
     @PutMapping("/{id}/handle")
     @PreAuthorize("hasAnyRole('STAFF','ADMIN')")
     public R<Void> handle(@PathVariable Long id,
                           @Valid @RequestBody HandleAppealRequest request,
                           HttpServletRequest httpRequest) {
         Long handlerId = (Long) httpRequest.getAttribute(Constants.ATTR_USER_ID);
-        boolean approve = Boolean.TRUE.equals(request.getApprove());
-        appealService.handle(id, handlerId, approve, request.getHandleResult());
+        appealService.handle(id, handlerId, request);
         return R.ok();
     }
 }

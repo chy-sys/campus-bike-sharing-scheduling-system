@@ -104,10 +104,22 @@ Page({
   /** 构造单个订单的静态字段 */
   buildItem(o, nameMap, bikeNumber) {
     const riding = o.status === 0;
+    // 申诉状态：0无 1申诉中 2已退款
+    const appealStatus = o.appealStatus || 0;
+    let statusText = riding ? '骑行中' : '已完成';
+    let statusClass = riding ? 'st-riding' : 'st-done';
+    if (!riding && appealStatus === 1) {
+      statusText = '申诉中';
+      statusClass = 'st-appeal';
+    } else if (!riding && appealStatus === 2) {
+      statusText = '已退款';
+      statusClass = 'st-refund';
+    }
     return {
       id: o.id,
       orderNo: o.orderNo,
       status: o.status,
+      appealStatus: appealStatus,
       bikeId: o.bikeId,
       bikeNumber: bikeNumber || '',
       startMs: o.startTime ? new Date(o.startTime).getTime() : 0,
@@ -116,8 +128,8 @@ Page({
       amount: o.amount,
       startName: nameMap[o.startStationId] || '起点',
       endName: o.endStationId ? (nameMap[o.endStationId] || '终点') : '骑行中',
-      statusText: riding ? '骑行中' : '已完成',
-      statusClass: riding ? 'st-riding' : 'st-done',
+      statusText: statusText,
+      statusClass: statusClass,
       // 实时计算的展示字段
       timeText: '',
       durationText: '',

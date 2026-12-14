@@ -121,6 +121,26 @@ page {
   background: #94a3b8;
 }
 
+/* 申诉中：蓝色浅底 */
+.st-appeal {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.st-appeal .st-dot {
+  background: #0ea5e9;
+}
+
+/* 已退款：绿色浅底 */
+.st-refund {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.st-refund .st-dot {
+  background: #22c55e;
+}
+
 /* 第二行：元信息 + 申诉 */
 .meta-row {
   display: flex;

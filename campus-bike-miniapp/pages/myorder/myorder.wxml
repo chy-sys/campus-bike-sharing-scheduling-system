@@ -37,7 +37,7 @@
           <text class="dot">·</text>
           <text>车辆 {{item.bikeNumber || '-'}}</text>
         </view>
-        <text wx:if="{{item.status === 1}}" class="appeal-link"
+        <text wx:if="{{item.status === 1 && item.appealStatus === 0}}" class="appeal-link"
               data-id="{{item.id}}" data-no="{{item.orderNo}}" catchtap="goAppeal">申诉 ›</text>
       </view>
 

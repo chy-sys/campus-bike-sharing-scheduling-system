@@ -20,7 +20,7 @@ button.danger { background: #f56c6c; }
 button.danger:hover { background: #f78989; }
 button.success { background: #67c23a; }
 button.success:hover { background: #85ce61; }
-button.small { padding: 4px 10px; font-size: 12px; }
+button.small { padding: 4px 10px; font-size: 12px; white-space: nowrap; }
 .full { width: 100%; }
 
 /* 布局 */
@@ -61,10 +61,17 @@ tr:hover td { background: #f5f7fa; }
 .empty { padding: 32px; text-align: center; color: #909399; }
 
 /* 标签 */
-.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #ecf5ff; color: #409eff; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #ecf5ff; color: #409eff; white-space: nowrap; }
 .tag.warn { background: #fdf6ec; color: #e6a23c; }
 .tag.ok { background: #f0f9eb; color: #67c23a; }
 .tag.gray { background: #f4f4f5; color: #909399; }
+
+/* 表格内不换行的短字段 */
+.nowrap { white-space: nowrap; }
+/* 申诉列表：次要信息与说明文字 */
+.ap-sub { margin-top: 2px; color: #909399; font-size: 12px; }
+.ap-desc { margin-top: 4px; color: #606266; font-size: 12px; max-width: 320px; }
+.ap-table th { white-space: nowrap; }
 
 /* 图表 */
 .chart-wrap { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
