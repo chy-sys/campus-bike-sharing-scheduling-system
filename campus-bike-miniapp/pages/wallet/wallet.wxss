@@ -181,9 +181,9 @@
   height: 88rpx;
   padding: 0;
   font-size: 28rpx;
-  color: #475569;
-  background: #ffffff;
-  border: 2rpx solid #e2e8f0;
+  color: #ffffff;
+  background: var(--primary);
+  border: none;
   border-radius: 44rpx;
 }
 
