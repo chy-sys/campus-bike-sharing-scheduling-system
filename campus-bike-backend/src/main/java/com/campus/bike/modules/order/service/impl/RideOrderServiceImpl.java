@@ -1,22 +1,25 @@
 package com.campus.bike.modules.order.service.impl;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.exception.BizException;
+import com.campus.bike.modules.order.dto.FeeDetail;
 import com.campus.bike.modules.order.entity.RideOrder;
 import com.campus.bike.modules.order.mapper.RideOrderMapper;
 import com.campus.bike.modules.order.service.RideOrderService;
-import com.campus.bike.modules.station.entity.Station;
-import com.campus.bike.modules.station.mapper.StationMapper;
 import com.campus.bike.modules.parking.dto.ParkingCheckResult;
 import com.campus.bike.modules.parking.service.ParkingService;
+import com.campus.bike.modules.pricing.entity.PricingRule;
+import com.campus.bike.modules.pricing.service.PricingRuleService;
+import com.campus.bike.modules.station.entity.Station;
+import com.campus.bike.modules.station.mapper.StationMapper;
 import com.campus.bike.modules.vehicle.entity.Bike;
-import com.campus.bike.modules.wallet.service.WalletService;
 import com.campus.bike.modules.vehicle.mapper.BikeMapper;
+import com.campus.bike.modules.wallet.service.WalletService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,9 +31,14 @@ import java.util.UUID;
 
 /**
  * 骑行订单业务：开锁 → 骑行中 → 还车计费结算
+ * <p>
+ * 计费规则统一读取 bike_pricing_rule 表，与小程序展示的 /api/pricing/rules 同源；
+ * 余额不足时订单进入待支付状态，而不是直接标记为已完成。
  */
 @Service
 public class RideOrderServiceImpl implements RideOrderService {
+
+    private static final BigDecimal ZERO = BigDecimal.ZERO;
 
     @Autowired
     private RideOrderMapper rideOrderMapper;
@@ -42,15 +50,8 @@ public class RideOrderServiceImpl implements RideOrderService {
     private ParkingService parkingService;
     @Autowired
     private WalletService walletService;
-
-    @Value("${bike.billing.base-price:1.50}")
-    private BigDecimal basePrice;
-    @Value("${bike.billing.base-minutes:15}")
-    private int baseMinutes;
-    @Value("${bike.billing.unit-price:1.00}")
-    private BigDecimal unitPrice;
-    @Value("${bike.billing.unit-minutes:15}")
-    private int unitMinutes;
+    @Autowired
+    private PricingRuleService pricingRuleService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -68,10 +69,24 @@ public class RideOrderServiceImpl implements RideOrderService {
             throw new BizException("您有未结束的骑行订单，请先还车");
         }
 
-        // 开锁前校验余额至少覆盖起步价，欠费用户需先充值
+        // 欠费拦截：存在待支付账单时先结清，避免越欠越多
+        List<RideOrder> unpaid = rideOrderMapper.selectList(new LambdaQueryWrapper<RideOrder>()
+                .eq(RideOrder::getUserId, userId)
+                .eq(RideOrder::getStatus, RideOrder.STATUS_UNPAID));
+        if (!unpaid.isEmpty()) {
+            BigDecimal due = ZERO;
+            for (RideOrder order : unpaid) {
+                due = due.add(nz(order.getAmount())).add(nz(order.getDispatchAmount()));
+            }
+            throw new BizException("您有未支付的骑行账单（" + due.setScale(2, RoundingMode.HALF_UP)
+                    + " 元），请先结清后再用车");
+        }
+
+        // 开锁前校验余额至少覆盖起步价，不足则引导充值
+        PricingRule rule = pricingRuleService.current();
         BigDecimal balance = walletService.balance(userId);
-        if (balance == null || balance.compareTo(basePrice) < 0) {
-            throw new BizException("余额不足，请先充值（起步价 " + basePrice + " 元）");
+        if (balance == null || balance.compareTo(nz(rule.getBasePrice())) < 0) {
+            throw new BizException("余额不足，请先充值（起步价 " + money(rule.getBasePrice()) + " 元）");
         }
 
         Station station = stationMapper.selectById(startStationId);
@@ -101,7 +116,7 @@ public class RideOrderServiceImpl implements RideOrderService {
         order.setStartLatitude(station.getLatitude());
         order.setStartTime(now);
         order.setStatus(RideOrder.STATUS_RIDING);
-        order.setAmount(BigDecimal.ZERO);
+        order.setAmount(ZERO);
         order.setCreateTime(now);
         order.setUpdateTime(now);
         rideOrderMapper.insert(order);
@@ -125,7 +140,7 @@ public class RideOrderServiceImpl implements RideOrderService {
             throw new BizException("还车站点不存在");
         }
 
-        // 电子围栏校验：超出停车点半径禁止还车；落在禁停区则允许还车但扣违停费
+        // 电子围栏校验：超出停车点半径禁止还车；落在禁停区则允许还车但扣调度费
         ParkingCheckResult parking = parkingService.check(endStationId, longitude, latitude);
         if (!parking.isAllowed()) {
             throw new BizException(parking.getReason());
@@ -151,6 +166,18 @@ public class RideOrderServiceImpl implements RideOrderService {
         bikeUpdate.setUpdateTime(now);
         bikeMapper.updateById(bikeUpdate);
 
+        // 按当前生效规则计算明细，并把规则快照写入订单，改价后历史账单仍可回溯
+        PricingRule rule = pricingRuleService.current();
+        FeeDetail detail = calcFeeDetail(minutes, rule);
+        BigDecimal dispatch = parking.getFineAmount() != null && parking.getFineAmount().compareTo(ZERO) > 0
+                ? nz(rule.getDispatchFee()) : ZERO;
+        detail.setDispatchAmount(scale(dispatch));
+        detail.setTotalAmount(scale(detail.getRideAmount().add(dispatch)));
+        detail.setRuleText(pricingRuleService.ruleText(rule));
+
+        BigDecimal balance = walletService.balance(order.getUserId());
+        boolean paid = balance.compareTo(detail.getTotalAmount()) >= 0;
+
         RideOrder update = new RideOrder();
         update.setId(orderId);
         update.setEndStationId(endStationId);
@@ -159,16 +186,29 @@ public class RideOrderServiceImpl implements RideOrderService {
         update.setEndLatitude(parking.getLatitude() == null ? station.getLatitude() : parking.getLatitude());
         update.setEndTime(now);
         update.setDuration((int) minutes);
-        update.setAmount(calcFee(minutes));
-        update.setStatus(RideOrder.STATUS_FINISHED);
+        update.setAmount(detail.getRideAmount());
+        update.setBaseAmount(detail.getBaseAmount());
+        update.setExtraAmount(detail.getExtraAmount());
+        update.setCapDiscount(detail.getCapDiscount());
+        update.setDispatchAmount(detail.getDispatchAmount());
+        update.setBillingRule(JSONUtil.toJsonStr(detail));
         update.setUpdateTime(now);
-        rideOrderMapper.updateById(update);
 
-        // 虚拟钱包支付：以订单号作为幂等键，重复调用不会重复扣款
-        walletService.pay(order.getUserId(), update.getAmount(), orderId, "骑行费用");
-        // 禁停区违停调度费
-        if (parking.getFineAmount() != null && parking.getFineAmount().compareTo(BigDecimal.ZERO) > 0) {
-            walletService.fine(order.getUserId(), parking.getFineAmount(), orderId, parking.getReason());
+        if (paid) {
+            // 虚拟钱包支付：以订单号作为幂等键，重复调用不会重复扣款
+            update.setStatus(RideOrder.STATUS_FINISHED);
+            update.setPayTime(now);
+            rideOrderMapper.updateById(update);
+            if (detail.getRideAmount().compareTo(ZERO) > 0) {
+                walletService.pay(order.getUserId(), detail.getRideAmount(), orderId, "骑行费用");
+            }
+            if (dispatch.compareTo(ZERO) > 0) {
+                walletService.fine(order.getUserId(), dispatch, orderId, parking.getReason());
+            }
+        } else {
+            // 余额不足：先还车、账单挂起，不能标记为已完成
+            update.setStatus(RideOrder.STATUS_UNPAID);
+            rideOrderMapper.updateById(update);
         }
 
         return rideOrderMapper.selectById(orderId);
@@ -180,7 +220,21 @@ public class RideOrderServiceImpl implements RideOrderService {
         wrapper.eq(userId != null, RideOrder::getUserId, userId)
                 .eq(status != null, RideOrder::getStatus, status)
                 .orderByDesc(RideOrder::getId);
-        return rideOrderMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        IPage<RideOrder> page = rideOrderMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+
+        // 骑行中订单返回服务端实时费用，避免前端按本机时间自行算钱
+        PricingRule rule = null;
+        long now = System.currentTimeMillis();
+        for (RideOrder order : page.getRecords()) {
+            if (Integer.valueOf(RideOrder.STATUS_RIDING).equals(order.getStatus()) && order.getStartTime() != null) {
+                if (rule == null) {
+                    rule = pricingRuleService.current();
+                }
+                long minutes = Math.max(1, (now - order.getStartTime().getTime()) / 60000);
+                order.setAmount(calcFeeDetail(minutes, rule).getRideAmount());
+            }
+        }
+        return page;
     }
 
     @Override
@@ -190,6 +244,45 @@ public class RideOrderServiceImpl implements RideOrderService {
             throw new BizException("订单不存在");
         }
         return order;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public RideOrder pay(Long orderId, Long userId) {
+        RideOrder order = getById(orderId);
+        if (userId != null && !userId.equals(order.getUserId())) {
+            throw new BizException("只能支付本人的订单");
+        }
+        if (Integer.valueOf(RideOrder.STATUS_FINISHED).equals(order.getStatus())) {
+            throw new BizException("订单已支付，请勿重复操作");
+        }
+        if (!Integer.valueOf(RideOrder.STATUS_UNPAID).equals(order.getStatus())) {
+            throw new BizException("当前订单无需支付");
+        }
+
+        BigDecimal rideAmount = nz(order.getAmount());
+        BigDecimal dispatch = nz(order.getDispatchAmount());
+        BigDecimal payable = rideAmount.add(dispatch);
+        BigDecimal balance = walletService.balance(order.getUserId());
+        if (balance.compareTo(payable) < 0) {
+            throw new BizException("余额不足，请先充值（应付 " + payable.setScale(2, RoundingMode.HALF_UP) + " 元）");
+        }
+
+        Date now = new Date();
+        RideOrder update = new RideOrder();
+        update.setId(orderId);
+        update.setStatus(RideOrder.STATUS_FINISHED);
+        update.setPayTime(now);
+        update.setUpdateTime(now);
+        rideOrderMapper.updateById(update);
+
+        if (rideAmount.compareTo(ZERO) > 0) {
+            walletService.pay(order.getUserId(), rideAmount, orderId, "骑行费用（补缴）");
+        }
+        if (dispatch.compareTo(ZERO) > 0) {
+            walletService.fine(order.getUserId(), dispatch, orderId, "围栏外还车调度费（补缴）");
+        }
+        return rideOrderMapper.selectById(orderId);
     }
 
     @Override
@@ -248,12 +341,65 @@ public class RideOrderServiceImpl implements RideOrderService {
 
     @Override
     public BigDecimal calcFee(long minutes) {
-        if (minutes <= baseMinutes) {
-            return basePrice.setScale(2, RoundingMode.HALF_UP);
+        return calcFeeDetail(minutes).getRideAmount();
+    }
+
+    @Override
+    public FeeDetail calcFeeDetail(long minutes) {
+        return calcFeeDetail(minutes, pricingRuleService.current());
+    }
+
+    /**
+     * 计费算法与规则文案同源：起步价 → 超出单元 → 封顶
+     */
+    private FeeDetail calcFeeDetail(long minutes, PricingRule rule) {
+        int baseMinutes = rule.getBaseMinutes() == null ? 30 : rule.getBaseMinutes();
+        int unitMinutes = rule.getUnitMinutes() == null || rule.getUnitMinutes() <= 0 ? 15 : rule.getUnitMinutes();
+        BigDecimal basePrice = nz(rule.getBasePrice());
+        BigDecimal unitPrice = nz(rule.getUnitPrice());
+
+        int extraUnits = 0;
+        BigDecimal extraAmount = ZERO;
+        if (minutes > baseMinutes) {
+            extraUnits = (int) Math.ceil((minutes - baseMinutes) / (double) unitMinutes);
+            extraAmount = unitPrice.multiply(BigDecimal.valueOf(extraUnits));
         }
-        long extra = minutes - baseMinutes;
-        long units = (extra + unitMinutes - 1) / unitMinutes;
-        return basePrice.add(unitPrice.multiply(new BigDecimal(units)))
-                .setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal rideAmount = basePrice.add(extraAmount);
+        BigDecimal capPrice = rule.getCapPrice();
+        BigDecimal capDiscount = ZERO;
+        boolean capped = capPrice != null && capPrice.compareTo(ZERO) > 0 && rideAmount.compareTo(capPrice) > 0;
+        if (capped) {
+            capDiscount = rideAmount.subtract(capPrice);
+            rideAmount = capPrice;
+        }
+
+        FeeDetail detail = new FeeDetail();
+        detail.setMinutes((int) minutes);
+        detail.setBaseMinutes(baseMinutes);
+        detail.setBasePrice(scale(basePrice));
+        detail.setBaseAmount(scale(basePrice));
+        detail.setExtraUnits(extraUnits);
+        detail.setUnitPrice(scale(unitPrice));
+        detail.setExtraAmount(scale(extraAmount));
+        detail.setRideAmount(scale(rideAmount));
+        detail.setCapPrice(capPrice == null ? null : scale(capPrice));
+        detail.setCapDiscount(scale(capDiscount));
+        detail.setCapped(capped);
+        detail.setDispatchAmount(scale(ZERO));
+        detail.setTotalAmount(scale(rideAmount));
+        return detail;
+    }
+
+    private BigDecimal nz(BigDecimal value) {
+        return value == null ? ZERO : value;
+    }
+
+    private BigDecimal scale(BigDecimal value) {
+        return nz(value).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private String money(BigDecimal value) {
+        return nz(value).stripTrailingZeros().toPlainString();
     }
 }

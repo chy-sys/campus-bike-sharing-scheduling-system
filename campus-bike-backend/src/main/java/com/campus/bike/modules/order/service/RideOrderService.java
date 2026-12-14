@@ -29,6 +29,11 @@ public interface RideOrderService {
     RideOrder getById(Long id);
 
     /**
+     * 支付待支付账单：余额足够时扣款并置为已完成
+     */
+    RideOrder pay(Long orderId, Long userId);
+
+    /**
      * 取消订单：车辆归还起始站点
      */
     void cancel(Long orderId, Long userId);
@@ -36,7 +41,12 @@ public interface RideOrderService {
     /**
      * 计算骑行费用（分钟 → 金额）
      */
-    java.math.    BigDecimal calcFee(long minutes);
+    java.math.BigDecimal calcFee(long minutes);
+
+    /**
+     * 计算骑行费用明细（起步价、超时单元、封顶减免）
+     */
+    com.campus.bike.modules.order.dto.FeeDetail calcFeeDetail(long minutes);
 
 /** 定时任务：强制结算超过 4 小时仍未归还的骑行订单 */
 int forceCloseOverdueRides();

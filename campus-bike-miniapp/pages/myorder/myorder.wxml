@@ -5,9 +5,9 @@
     <view class="filter-tabs">
       <view class="filter-tab {{filter === 'all' ? 'active' : ''}}" data-filter="all" bindtap="onFilter">全部</view>
       <view class="filter-tab {{filter === 'riding' ? 'active' : ''}}" data-filter="riding" bindtap="onFilter">进行中</view>
-      <view class="filter-tab {{filter === 'done' ? 'active' : ''}}" data-filter="done" bindtap="onFilter">已完成</view>
+      <view class="filter-tab {{filter === 'done' ? 'active' : ''}}" data-filter="done" bindtap="onFilter">已结束</view>
     </view>
-    <view class="wallet-link" bindtap="goWallet">我的钱包 ›</view>
+    <view class="wallet-link" bindtap="goWallet">我的 ›</view>
   </view>
 
   <!-- 订单列表 -->
@@ -44,13 +44,66 @@
       <!-- 第三行：金额 -->
       <view class="amount-row">
         <text wx:if="{{item.status === 0}}" class="billing-hint">计费中</text>
+        <text wx:if="{{item.status === 3}}" class="billing-hint unpaid-hint">待支付</text>
         <text class="amount">¥ {{item.amountText}}</text>
+        <button wx:if="{{item.status === 3}}" class="pay-btn" data-id="{{item.id}}" catchtap="onPayTap">去支付</button>
         <text wx:if="{{item.status === 0}}" class="arrow">›</text>
+        <text wx:elif="{{item.status !== 3}}" class="arrow">明细 ›</text>
       </view>
     </view>
   </block>
 
   <view wx:else class="empty">还没有骑行记录，去「用车」开锁骑一圈吧</view>
+
+  <!-- 订单详情：计费明细可回溯，事后查账与申诉的依据 -->
+  <view wx:if="{{detailVisible}}" class="mask" bindtap="closeDetail">
+    <view class="detail-panel" catchtap="noop">
+      <view class="detail-head">
+        <text class="detail-title">账单详情</text>
+        <text class="detail-close" bindtap="closeDetail">×</text>
+      </view>
+      <scroll-view scroll-y class="detail-body">
+        <view class="detail-row">
+          <text class="muted">订单号</text>
+          <text class="detail-value">{{detail.orderNo}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="muted">状态</text>
+          <text class="detail-value">{{detail.statusText}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="muted">车辆</text>
+          <text class="detail-value">{{detail.bikeNumber || '-'}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="muted">路线</text>
+          <text class="detail-value">{{detail.startName}} → {{detail.endName}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="muted">时间</text>
+          <text class="detail-value">{{detail.timeText}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="muted">时长</text>
+          <text class="detail-value">{{detail.durationText}}</text>
+        </view>
+
+        <view class="detail-section">计费明细</view>
+        <view class="bill-row" wx:for="{{detail.lines}}" wx:key="label">
+          <text class="muted">{{item.label}}</text>
+          <text>{{item.value}}</text>
+        </view>
+        <view class="bill-total">
+          <text>合计</text>
+          <text class="total-value">¥{{detail.totalText}}</text>
+        </view>
+        <view class="rule-snapshot">计费规则：{{detail.ruleSnapshot}}</view>
+      </scroll-view>
+      <button wx:if="{{detail.status === 3}}" class="btn btn-primary detail-pay"
+              data-id="{{detail.id}}" bindtap="onDetailPay">支付账单 ¥{{detail.totalText}}</button>
+      <button wx:else class="btn btn-plain detail-pay" bindtap="closeDetail">关闭</button>
+    </view>
+  </view>
 
 </view>
 

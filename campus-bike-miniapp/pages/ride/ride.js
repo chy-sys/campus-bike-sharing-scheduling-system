@@ -4,18 +4,60 @@
  *
  * 约定：
  * - 扫码内容为车辆编号，与 Android 端一致
- * - 计费以服务端为准，前端仅按同一规则呈现，防止改本机时间作弊
+ * - 计费规则来自后端 /api/pricing/rules，页面不硬编码价格
  * - 计时基于服务端返回的 startTime，切后台/杀进程后 onShow 重新校准
  */
 const app = getApp();
 
-/** 与后端 application.yml 的 bike.billing 保持一致，仅用于前端预估展示 */
-const BILLING = {
-  basePrice: 1.5,
-  baseMinutes: 15,
-  unitPrice: 1,
-  unitMinutes: 15
-};
+function num(v, def) {
+  const n = Number(v);
+  return isNaN(n) ? def : n;
+}
+
+function money(v) {
+  return num(v, 0).toFixed(2);
+}
+
+/**
+ * 按后端规则计算费用明细
+ * 规则字段：basePrice / baseMinutes / unitPrice / unitMinutes / capPrice
+ */
+function feeDetail(minutes, rules) {
+  if (!rules) return null;
+  const baseMinutes = num(rules.baseMinutes, 30);
+  const unitMinutes = num(rules.unitMinutes, 15);
+  const basePrice = num(rules.basePrice, 0);
+  const unitPrice = num(rules.unitPrice, 0);
+  let extraUnits = 0;
+  let extraAmount = 0;
+  if (minutes > baseMinutes) {
+    extraUnits = Math.ceil((minutes - baseMinutes) / unitMinutes);
+    extraAmount = unitPrice * extraUnits;
+  }
+  let ride = basePrice + extraAmount;
+  const cap = num(rules.capPrice, 0);
+  let capDiscount = 0;
+  if (cap > 0 && ride > cap) {
+    capDiscount = ride - cap;
+    ride = cap;
+  }
+  return {
+    baseMinutes: baseMinutes,
+    basePrice: basePrice,
+    extraUnits: extraUnits,
+    unitPrice: unitPrice,
+    extraAmount: extraAmount,
+    capPrice: cap,
+    capDiscount: capDiscount,
+    capped: capDiscount > 0,
+    ride: ride
+  };
+}
+
+function calcFee(minutes, rules) {
+  const detail = feeDetail(minutes, rules);
+  return detail ? detail.ride : null;
+}
 
 /** 秒数格式化为 HH:MM:SS */
 function fmtClock(ms) {
@@ -44,25 +86,23 @@ function distanceMeter(lng1, lat1, lng2, lat2) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-/** 与后端 RideOrderServiceImpl.calcFee 同规则 */
-function calcFee(minutes) {
-  if (minutes <= BILLING.baseMinutes) return BILLING.basePrice;
-  const extra = minutes - BILLING.baseMinutes;
-  const units = Math.ceil(extra / BILLING.unitMinutes);
-  return BILLING.basePrice + BILLING.unitPrice * units;
-}
-
 Page({
   data: {
     riding: null,
     elapsedText: '00:00:00',
-    feeText: '1.50',
+    feeText: '--',
     stations: [],
     bikes: [],
     pickedBikeIndex: -1,
     pickedBikeLabel: '',
     endStationIndex: -1,
     endStationLabel: '',
+    // 计费规则与余额：规则取自后端，页面只负责渲染
+    rules: null,
+    ruleText: '',
+    balance: 0,
+    balanceText: '0.00',
+    starting: false,
     // 地图与围栏
     mapCenter: { longitude: 108.29, latitude: 22.84 },
     mapMarkers: [],
@@ -101,9 +141,11 @@ Page({
     Promise.all([
       app.request('/api/stations/all'),
       app.request('/api/bikes', 'GET', { pageNum: 1, pageSize: 100, status: 1 }),
-      app.request('/api/orders', 'GET', { pageNum: 1, pageSize: 1, status: 0 }, true).catch(() => null)
+      app.request('/api/orders', 'GET', { pageNum: 1, pageSize: 1, status: 0 }, true).catch(() => null),
+      app.getPricingRules(),
+      app.request('/api/users/profile', 'GET', {}, true).catch(() => null)
     ])
-      .then(([stations, bikePage, ridePage]) => {
+      .then(([stations, bikePage, ridePage, rules, profile]) => {
         const stationList = stations || [];
         const nameMap = {};
         stationList.forEach((s) => { nameMap[s.id] = s.name; });
@@ -115,10 +157,15 @@ Page({
           startTimeText: fmtTime(ride.startTime),
           startStationName: nameMap[ride.startStationId] || ('站点' + ride.startStationId)
         } : null;
+        const balance = profile ? num(profile.balance, 0) : 0;
 
         this.setData({
           stations: stationList,
           riding: riding,
+          rules: rules,
+          ruleText: rules ? rules.ruleText : '',
+          balance: balance,
+          balanceText: money(balance),
           bikes: records.map((b) => ({
             ...b,
             label: b.bikenumber + ' · ' + (nameMap[b.stationId] || '未绑定站点') + ' · 电量' + (b.battery == null ? '-' : b.battery) + '%'
@@ -173,9 +220,10 @@ Page({
     if (!this.rideStartMs) return;
     const elapsed = Math.max(0, Date.now() - this.rideStartMs);
     const minutes = Math.max(1, Math.floor(elapsed / 60000));
+    const fee = calcFee(minutes, this.data.rules);
     this.setData({
       elapsedText: fmtClock(elapsed),
-      feeText: calcFee(minutes).toFixed(2)
+      feeText: fee == null ? '--' : money(fee)
     });
   },
 
@@ -334,39 +382,7 @@ Page({
         wx.showToast({ title: '不在停车区，请导航到站点或手动选择还车点', icon: 'none' });
         return;
       }
-      const body = { endStationId: stationId };
-      if (longitude != null && latitude != null) {
-        body.longitude = longitude;
-        body.latitude = latitude;
-      }
-      this.setData({ ending: true });
-      app.request('/api/orders/' + riding.id + '/end', 'PUT', body)
-        .then((order) => {
-          this.stopTimer();
-          const minutes = order.duration == null ? '-' : order.duration + ' 分钟';
-          const fee = order.amount == null ? '-' : order.amount + ' 元';
-          wx.showModal({
-            title: '还车成功',
-            content: '本次骑行 ' + minutes + '\n费用 ' + fee,
-            showCancel: false,
-            confirmText: '完成',
-            confirmColor: '#10C9AE',
-            success: () => {
-              this.setData({
-                endStationIndex: -1,
-                endStationLabel: '',
-                parking: null,
-                nearbyStation: null,
-                riding: null
-              });
-              this.init();
-            }
-          });
-        })
-        .catch((err) => {
-          wx.showToast({ title: (err && err.msg) || '还车失败', icon: 'none' });
-        })
-        .finally(() => this.setData({ ending: false }));
+      this.confirmSettle(stationId, longitude, latitude);
     };
 
     if (this.location) {
@@ -381,6 +397,99 @@ Page({
         }
       });
     }
+  },
+
+  /** 付款前最后一次确认：时长、起步价、超出单元、调度费逐项列明 */
+  confirmSettle(stationId, longitude, latitude) {
+    const rules = this.data.rules;
+    if (!rules) {
+      wx.showToast({ title: '计费规则未加载，请稍后重试', icon: 'none' });
+      return;
+    }
+    const minutes = Math.max(1, Math.floor((Date.now() - this.rideStartMs) / 60000));
+    const detail = feeDetail(minutes, rules);
+    const dispatch = (this.data.parking && this.data.parking.fine) ? num(rules.dispatchFee, 0) : 0;
+    const total = detail.ride + dispatch;
+    const balance = num(this.data.balance, 0);
+    const enough = balance >= total;
+
+    const lines = [
+      '骑行时长 ' + minutes + ' 分钟',
+      '起步价（含前 ' + detail.baseMinutes + ' 分钟） ¥' + money(detail.basePrice)
+    ];
+    if (detail.extraUnits > 0) {
+      lines.push('超出 ' + detail.extraUnits + ' 个计费单元 × ¥' + money(detail.unitPrice)
+        + ' = ¥' + money(detail.extraAmount));
+    }
+    if (detail.capped) {
+      lines.push('封顶减免 -¥' + money(detail.capDiscount));
+    }
+    if (dispatch > 0) {
+      lines.push('围栏外调度费 ¥' + money(dispatch));
+    }
+    lines.push('合计 ¥' + money(total));
+    lines.push('当前余额 ¥' + money(balance));
+    if (!enough) {
+      lines.push('余额不足，还车后将生成待支付账单');
+    }
+
+    wx.showModal({
+      title: '还车结算确认',
+      content: lines.join('\n'),
+      confirmText: enough ? '确认支付' : '确认还车',
+      cancelText: '再骑一会',
+      confirmColor: '#10C9AE',
+      success: (res) => {
+        if (res.confirm) {
+          this.doEndRide(stationId, longitude, latitude);
+        }
+      }
+    });
+  },
+
+  /** 调用还车接口，余额不足时提示待支付并引导充值 */
+  doEndRide(stationId, longitude, latitude) {
+    const riding = this.data.riding;
+    if (!riding || this.data.ending) return;
+    const body = { endStationId: stationId };
+    if (longitude != null && latitude != null) {
+      body.longitude = longitude;
+      body.latitude = latitude;
+    }
+    this.setData({ ending: true });
+    app.request('/api/orders/' + riding.id + '/end', 'PUT', body)
+      .then((order) => {
+        this.stopTimer();
+        const total = money(num(order.amount, 0) + num(order.dispatchAmount, 0));
+        const unpaid = order.status === 3;
+        wx.showModal({
+          title: unpaid ? '还车成功，账单待支付' : '还车成功',
+          content: unpaid
+            ? '本次骑行 ' + order.duration + ' 分钟\n应付 ¥' + total + '\n余额不足，请充值后在「订单」中支付'
+            : '本次骑行 ' + order.duration + ' 分钟\n已支付 ¥' + total,
+          showCancel: unpaid,
+          confirmText: unpaid ? '去充值' : '完成',
+          cancelText: '稍后处理',
+          confirmColor: '#10C9AE',
+          success: (res) => {
+            if (unpaid && res.confirm) {
+              wx.navigateTo({ url: '/pages/wallet/wallet' });
+            }
+            this.setData({
+              endStationIndex: -1,
+              endStationLabel: '',
+              parking: null,
+              nearbyStation: null,
+              riding: null
+            });
+            this.init();
+          }
+        });
+      })
+      .catch((err) => {
+        wx.showToast({ title: (err && err.msg) || '还车失败', icon: 'none' });
+      })
+      .finally(() => this.setData({ ending: false }));
   },
 
   /** 扫码开锁 */
@@ -403,7 +512,7 @@ Page({
               wx.showToast({ title: '该车辆当前不可使用', icon: 'none' });
               return;
             }
-            this.startRide(bike.id, bike.stationId);
+            this.confirmStart(bike);
           })
           .catch(() => { });
       },
@@ -423,7 +532,49 @@ Page({
       return;
     }
     const bike = this.data.bikes[idx];
-    this.startRide(bike.id, bike.stationId);
+    this.confirmStart(bike);
+  },
+
+  /**
+   * 扫码后、开锁前的确认弹层
+   * 用户决定「骑不骑」的那一刻，必须看到价格与余额
+   */
+  confirmStart(bike) {
+    if (this.data.starting) return;
+    const rules = this.data.rules;
+    if (!rules) {
+      wx.showToast({ title: '计费规则未加载，请稍后重试', icon: 'none' });
+      return;
+    }
+    const basePrice = num(rules.basePrice, 0);
+    const balance = num(this.data.balance, 0);
+    const enough = balance >= basePrice;
+    const lines = [
+      '车辆 ' + (bike.bikenumber || bike.id),
+      '计费：' + rules.ruleText,
+      '围栏外还车另收调度费 ' + money(rules.dispatchFee) + ' 元',
+      '当前余额 ¥' + money(balance)
+    ];
+    if (!enough) {
+      lines.push('');
+      lines.push('余额不足，请先充值（起步价 ¥' + money(basePrice) + '）');
+    }
+    wx.showModal({
+      title: enough ? '确认开锁' : '余额不足',
+      content: lines.join('\n'),
+      showCancel: enough,
+      confirmText: enough ? '确认开锁' : '去充值',
+      cancelText: '再想想',
+      confirmColor: '#10C9AE',
+      success: (res) => {
+        if (!res.confirm) return;
+        if (!enough) {
+          wx.navigateTo({ url: '/pages/wallet/wallet' });
+          return;
+        }
+        this.startRide(bike.id, bike.stationId);
+      }
+    });
   },
 
   /** 开锁用车：POST /api/orders/start */
@@ -432,12 +583,15 @@ Page({
       wx.showToast({ title: '该车辆未绑定站点，暂不可租', icon: 'none' });
       return;
     }
+    if (this.data.starting) return;
+    this.setData({ starting: true });
     app.request('/api/orders/start', 'POST', { bikeId: bikeId, startStationId: stationId })
       .then(() => {
         wx.showToast({ title: '开锁成功', icon: 'success' });
         this.setData({ pickedBikeIndex: -1, pickedBikeLabel: '' });
         this.init();
       })
-      .catch(() => { });
+      .catch(() => { })
+      .finally(() => this.setData({ starting: false }));
   }
 });

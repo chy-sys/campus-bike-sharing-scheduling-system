@@ -19,7 +19,10 @@ Page({
   data: {
     balance: '0.00',
     amount: '',
-    transactions: []
+    transactions: [],
+    rules: null,
+    ruleText: '',
+    detailText: ''
   },
 
   onShow() {
@@ -33,8 +36,9 @@ Page({
   load() {
     return Promise.all([
       app.request('/api/users/profile'),
-      app.request('/api/wallet/transactions')
-    ]).then(([user, list]) => {
+      app.request('/api/wallet/transactions'),
+      app.getPricingRules()
+    ]).then(([user, list, rules]) => {
       const transactions = (list || []).map((t) => {
         const amount = Number(t.amount || 0);
         return {
@@ -47,9 +51,27 @@ Page({
       });
       this.setData({
         balance: Number(user.balance || 0).toFixed(2),
-        transactions
+        transactions,
+        rules: rules,
+        ruleText: rules ? rules.ruleText : '',
+        detailText: rules ? rules.detailText : ''
       });
     }).catch(() => { });
+  },
+
+  /** 计费规则入口：弹层展示，不单独占用一个页面 */
+  showRuleDetail() {
+    if (!this.data.detailText) {
+      wx.showToast({ title: '计费规则加载中，请稍后重试', icon: 'none' });
+      return;
+    }
+    wx.showModal({
+      title: '计费规则',
+      content: this.data.detailText,
+      showCancel: false,
+      confirmText: '我知道了',
+      confirmColor: '#10C9AE'
+    });
   },
 
   onAmount(e) {

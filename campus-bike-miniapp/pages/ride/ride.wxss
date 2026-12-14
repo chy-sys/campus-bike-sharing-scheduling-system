@@ -233,3 +233,10 @@ page {
 .scan-tip {
   margin-bottom: 8rpx;
 }
+
+/* 未骑行时也把价格与余额摆在决定骑车的位置 */
+.balance-tip {
+  font-size: 24rpx;
+  color: #64748b;
+  margin-top: 8rpx;
+}

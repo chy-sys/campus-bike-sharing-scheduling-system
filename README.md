@@ -9,7 +9,7 @@ bike-scheduling-parent
 ├── campus-bike-backend    # 后端单体服务（Spring Boot，端口 8001）+ Web 管理后台页面
 │   └── 详见 campus-bike-backend/README.md
 ├── bike-android-app       # Android 用户端（OkHttp + SharedPreferences）
-└── campus-bike-miniapp   # 微信小程序运维端（原生小程序，微信开发者工具导入）
+└── campus-bike-miniapp   # 微信小程序（运维端 + 用户模式，原生小程序，微信开发者工具导入）
 ```
 
 ## 技术栈
@@ -26,7 +26,7 @@ bike-scheduling-parent
 | --- | --- | --- |
 | Android 用户端 | 普通用户（role=0） | 注册登录、地图找车、扫码开锁、骑行计费、故障报修、个人中心 |
 | Web 管理后台 | 管理员（role=2） | 数据看板、账号审核、车辆站点管理、订单、调度任务、工单处理 |
-| 微信小程序运维端 | 运维人员（role=1） | 微信授权/账号密码登录、调度任务、站点监控、车辆运维、工单处理、数据统计 |
+| 微信小程序（运维端 / 用户模式） | 运维人员（role=1）、普通用户（role=0） | 微信授权/账号密码登录、调度任务、站点监控、车辆运维、工单处理、数据统计；用户模式支持扫码用车、骑行计费、钱包与账单 |
 
 ## 六大业务模块
 
@@ -35,7 +35,7 @@ bike-scheduling-parent
 | 1 | user 用户 | 注册登录、JWT 鉴权、角色权限、个人资料与密码 |
 | 2 | vehicle 车辆 | 车辆信息、状态管理、位置 |
 | 3 | station 站点 | 站点信息、容量与在站车辆 |
-| 4 | order 订单 | 骑行订单、计费、虚拟账户结算 |
+| 4 | order 订单 | 骑行订单、可配置计费规则、计费明细快照、虚拟账户结算与待支付账单 |
 | 5 | repair 报修 | 故障工单（含拍照）、受理与处理闭环 |
 | 6 | dispatch 调度 | 调度任务、溢缺预警、调度建议 |
 
@@ -49,7 +49,7 @@ mvn clean install
 mvn spring-boot:run
 ```
 
-建库建表语句见 [campus-bike-backend/README.md](campus-bike-backend/README.md)，已建库需再执行 `src/main/resources/db/alter_tables.sql`。
+建库建表语句见 [campus-bike-backend/README.md](campus-bike-backend/README.md)，已建库需再执行 `src/main/resources/db/alter_tables.sql`。计费规则表 `bike_pricing_rule` 与订单计费快照字段会在启动时自动创建/补齐，也可手动执行 `src/main/resources/db/upgrade_v3.sql`；改价只需更新 `bike_pricing_rule` 的生效行，小程序文案与后端扣款同时生效。
 
 启动后访问 `http://localhost:8001/health`，返回 `Bike Service is running!` 即为成功。
 
@@ -93,11 +93,12 @@ private static final String BASE_URL = "http://172.27.104.169:8001";
 | `pages/station` | 站点实时监控、在站车辆与负荷率 | `/api/stations/all` |
 | `pages/bike` | 车辆列表、点击变更状态（可用 / 故障 / 送修） | `/api/bikes`、`/api/bikes/{id}/status` |
 | `pages/repair` | 工单受理、办结（已修复 / 无法修复）、查看现场照片 | `/api/repairs` |
-| `pages/ride` | **用户模式**：扫码开锁（二维码=车辆编号）、手动选车、骑行中还车结算 | `/api/bikes`、`/api/orders` |
-| `pages/myorder` | **用户模式**：我的骑行订单与账单 | `/api/orders` |
+| `pages/ride` | **用户模式**：扫码开锁（二维码=车辆编号）、开锁前计费确认、骑行中实时费用、还车结算确认与围栏校验 | `/api/bikes`、`/api/orders`、`/api/pricing/rules` |
+| `pages/myorder` | **用户模式**：我的骑行订单与账单，待支付补缴、计费明细回溯 | `/api/orders`、`/api/orders/{id}/pay` |
+| `pages/wallet` | **用户模式「我的」**：余额、充值、收支流水、计费规则入口 | `/api/wallet/**`、`/api/pricing/rules` |
 | `pages/myrepair` | **用户模式**：提交报修（可拍照上传）、我的报修记录 | `/api/repairs?mine=true`、`/api/files/upload` |
 
-> 登录后按角色分流：`role=0` 普通用户进入用户模式（用车/订单/报修），`role=1/2` 运维/管理员进入运维工作台。
+> 登录后按角色分流：`role=0` 普通用户进入用户模式（用车/订单/报修/我的），`role=1/2` 运维/管理员进入运维工作台。
 
 配置步骤：
 

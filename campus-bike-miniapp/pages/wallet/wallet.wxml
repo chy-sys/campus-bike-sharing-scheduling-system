@@ -1,8 +1,18 @@
-<view class="container">
+<view class="container page-with-tabbar">
 
   <view class="card balance-card">
     <view class="muted">账户余额</view>
     <view class="balance">¥ {{balance}}</view>
+  </view>
+
+  <!-- 计费规则入口：长期可查，满足明码标价 -->
+  <view class="card rule-card" bindtap="showRuleDetail">
+    <view class="rule-head">
+      <view class="card-title">计费规则</view>
+      <text class="rule-link">查看完整规则 ›</text>
+    </view>
+    <view class="rule-text">{{ruleText || '规则加载中…'}}</view>
+    <view class="rule-sub">开锁前确认、骑行中实时显示、还车前逐项确认、订单里可随时回看</view>
   </view>
 
   <view class="card">
@@ -26,3 +36,5 @@
   </view>
 
 </view>
+
+<user-tabbar current="me" />

@@ -196,3 +196,139 @@ page {
   color: #cbd5e1;
   font-size: 30rpx;
 }
+
+/* 待支付：红色浅底，与已完成区分 */
+.st-unpaid {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.st-unpaid .st-dot {
+  background: #f43f5e;
+}
+
+.unpaid-hint {
+  color: #e11d48;
+}
+
+.pay-btn {
+  margin: 0 0 0 auto;
+  padding: 8rpx 26rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #fff;
+  background: #f59e0b;
+  border-radius: 28rpx;
+}
+
+.pay-btn::after {
+  border: none;
+}
+
+/* ---------- 账单详情弹层 ---------- */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.detail-panel {
+  width: 100%;
+  max-height: 82vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.detail-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1D2129;
+}
+
+.detail-close {
+  font-size: 44rpx;
+  line-height: 1;
+  color: #94a3b8;
+  padding: 0 8rpx;
+}
+
+.detail-body {
+  flex: 1;
+  max-height: 56vh;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12rpx 0;
+  font-size: 26rpx;
+}
+
+.detail-value {
+  max-width: 70%;
+  text-align: right;
+  color: #1D2129;
+}
+
+.detail-section {
+  margin: 20rpx 0 8rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid #f1f5f9;
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #1D2129;
+}
+
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12rpx 0;
+  font-size: 26rpx;
+}
+
+.bill-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 8rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx dashed #e2e8f0;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.total-value {
+  font-size: 38rpx;
+  color: var(--primary-dark);
+}
+
+.rule-snapshot {
+  margin-top: 18rpx;
+  padding: 16rpx;
+  background: #f8fafc;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.detail-pay {
+  margin-top: 20rpx;
+}

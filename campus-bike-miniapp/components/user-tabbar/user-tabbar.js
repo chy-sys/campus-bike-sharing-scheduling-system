@@ -3,7 +3,7 @@
  */
 Component({
   properties: {
-    /** 当前选中项：ride / order / repair */
+    /** 当前选中项：ride / order / repair / me */
     current: { type: String, value: 'ride' }
   },
 
@@ -11,7 +11,8 @@ Component({
     items: [
       { key: 'ride', text: '用车', url: '/pages/ride/ride' },
       { key: 'order', text: '订单', url: '/pages/myorder/myorder' },
-      { key: 'repair', text: '报修', url: '/pages/myrepair/myrepair' }
+      { key: 'repair', text: '报修', url: '/pages/myrepair/myrepair' },
+      { key: 'me', text: '我的', url: '/pages/wallet/wallet' }
     ]
   },
 

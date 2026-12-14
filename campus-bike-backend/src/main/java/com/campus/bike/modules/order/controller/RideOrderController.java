@@ -39,7 +39,19 @@ public class RideOrderController {
                             HttpServletRequest httpRequest) {
         RideOrder order = rideOrderService.endRide(id, currentUserId(httpRequest), request.getEndStationId(),
                 request.getLongitude(), request.getLatitude());
-        return R.ok("还车成功，本次费用 " + order.getAmount() + " 元", order);
+        java.math.BigDecimal total = (order.getAmount() == null ? java.math.BigDecimal.ZERO : order.getAmount())
+                .add(order.getDispatchAmount() == null ? java.math.BigDecimal.ZERO : order.getDispatchAmount());
+        if (Integer.valueOf(RideOrder.STATUS_UNPAID).equals(order.getStatus())) {
+            return R.ok("已还车，账单 " + total + " 元待支付", order);
+        }
+        return R.ok("还车成功，本次费用 " + total + " 元", order);
+    }
+
+    /** 支付待支付账单：余额不足时由服务端拦截 */
+    @PutMapping("/{id}/pay")
+    public R<RideOrder> pay(@PathVariable Long id, HttpServletRequest httpRequest) {
+        RideOrder order = rideOrderService.pay(id, currentUserId(httpRequest));
+        return R.ok("支付成功", order);
     }
 
     @GetMapping

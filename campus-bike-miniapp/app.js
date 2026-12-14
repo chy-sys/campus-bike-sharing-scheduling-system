@@ -7,7 +7,9 @@ App({
     // 后端地址：真机调试填电脑局域网 IP，与手机在同一 WiFi 下
     baseUrl: 'http://10.99.79.228:8001',
     token: '',
-    userInfo: null
+    userInfo: null,
+    // 计费规则缓存：页面展示与后端结算共用 /api/pricing/rules 这一份数据
+    pricingRules: null
   },
 
   onLaunch() {
@@ -94,5 +96,31 @@ App({
   /** 是否已登录 */
   isLogin() {
     return !!this.globalData.token;
+  },
+
+  /**
+   * 获取计费规则（带缓存）
+   * 页面不硬编码价格，改价只改后端配置表，这里自动取到新文案
+   * @param {boolean} refresh 是否强制刷新
+   * @returns {Promise<object|null>}
+   */
+  getPricingRules(refresh) {
+    if (!refresh && this.globalData.pricingRules) {
+      return Promise.resolve(this.globalData.pricingRules);
+    }
+    if (!this._pricingPromise || refresh) {
+      this._pricingPromise = this.request('/api/pricing/rules', 'GET', {}, true)
+        .then((rules) => {
+          if (rules) {
+            this.globalData.pricingRules = rules;
+          }
+          return rules || null;
+        })
+        .catch(() => {
+          this._pricingPromise = null;
+          return null;
+        });
+    }
+    return this._pricingPromise;
   }
 });

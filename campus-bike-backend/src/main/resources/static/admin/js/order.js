@@ -9,6 +9,7 @@ window.views.orders = function () {
         var rows = page.records.map(function (o) {
             var statusText = o.status === 0 ? '<span class="tag">骑行中</span>'
                 : o.status === 1 ? '<span class="tag ok">已完成</span>'
+                    : o.status === 3 ? '<span class="tag warn">待支付</span>'
                     : '<span class="tag gray">已取消</span>';
             return [
                 esc(o.orderNo), o.userId, o.bikeId,
