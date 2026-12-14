@@ -145,9 +145,18 @@ function initStationMap(points, config) {
         if (!AMap) throw new Error('地图对象未就绪');
         el.innerHTML = '';
 
-        var first = points[0];
+        if (!points.length) return;
+
+        function median(values) {
+            var sorted = values.slice().sort(function (a, b) { return a - b; });
+            var mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+        var centerLng = median(points.map(function (p) { return p.lng; }));
+        var centerLat = median(points.map(function (p) { return p.lat; }));
+
         var map = new AMap.Map(el, {
-            center: [first.lng, first.lat],
+            center: [centerLng, centerLat],
             zoom: 15,
             viewMode: '2D'
         });
@@ -157,6 +166,7 @@ function initStationMap(points, config) {
         } catch (e) { }
 
         var overlays = [];
+        var fitOverlays = [];
         points.forEach(function (p) {
             var circle = new AMap.CircleMarker({
                 center: [p.lng, p.lat],
@@ -171,6 +181,10 @@ function initStationMap(points, config) {
             circle.setMap(map);
             overlays.push(circle);
 
+            if (Math.abs(p.lng - centerLng) <= 0.5 && Math.abs(p.lat - centerLat) <= 0.5) {
+                fitOverlays.push(circle);
+            }
+
             var info = new AMap.InfoWindow({
                 content: '<div class="map-info">' + stationTip(p) + '</div>',
                 offset: new AMap.Pixel(0, -16)
@@ -181,8 +195,11 @@ function initStationMap(points, config) {
         });
 
         try {
-            if (points.length > 1) {
-                map.setFitView(overlays, false, [60, 60, 60, 60], 17);
+            if (fitOverlays.length > 1) {
+                map.setFitView(fitOverlays, false, [60, 60, 60, 60], 17);
+            } else if (fitOverlays.length === 1) {
+                map.setCenter(fitOverlays[0].getCenter());
+                map.setZoom(16);
             }
         } catch (e) { }
     }).catch(function () {

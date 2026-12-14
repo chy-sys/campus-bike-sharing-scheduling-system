@@ -63,14 +63,33 @@
 
     function addMarkers(stations) {
         map.clearMap();
-        stations.forEach(function (s) {
-            if (!s.lng || !s.lat) return;
+        var valid = stations.filter(function (s) {
+            return s && s.lng && s.lat && s.lng >= -180 && s.lng <= 180 && s.lat >= -90 && s.lat <= 90;
+        });
+        if (!valid.length) return;
+
+        function median(values) {
+            var sorted = values.slice().sort(function (a, b) { return a - b; });
+            var mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+        var centerLng = median(valid.map(function (s) { return s.lng; }));
+        var centerLat = median(valid.map(function (s) { return s.lat; }));
+
+        var allMarkers = [];
+        var fitMarkers = [];
+        valid.forEach(function (s) {
             var rate = s.capacity > 0 ? Math.round(s.currentCount / s.capacity * 100) : 0;
             var marker = new AMap.Marker({
                 position: [s.lng, s.lat],
                 title: s.name + '（' + s.currentCount + '/' + s.capacity + '）'
             });
             map.add(marker);
+            allMarkers.push(marker);
+
+            if (Math.abs(s.lng - centerLng) <= 0.5 && Math.abs(s.lat - centerLat) <= 0.5) {
+                fitMarkers.push(marker);
+            }
 
             var infoWindow = new AMap.InfoWindow({
                 content: '<div style="padding:6px 10px;font-size:13px">'
@@ -82,8 +101,11 @@
                 infoWindow.open(map, [s.lng, s.lat]);
             });
         });
-        if (stations.length > 0 && stations[0].lng && stations[0].lat) {
-            map.setFitView();
+
+        try {
+            map.setFitView(fitMarkers.length ? fitMarkers : allMarkers, false, [50, 50, 50, 50], 17);
+        } catch (e) {
+            map.setZoom(16);
         }
     }
 </script>
