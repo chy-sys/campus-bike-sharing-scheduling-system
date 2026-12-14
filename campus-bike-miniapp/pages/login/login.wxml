@@ -1,29 +1,95 @@
-<view class="container">
-  <view class="card">
-    <view class="card-title">校园单车 · 登录</view>
+<view class="login-page">
 
-    <!-- 方式一：微信授权登录 -->
-    <block wx:if="{{!needBind}}">
-      <button class="btn btn-primary" bindtap="wechatLogin">微信一键登录</button>
-
-      <view class="divider">
-        <text class="muted">或使用账号密码</text>
-      </view>
-
-      <input class="input" placeholder="手机号" value="{{phone}}" bindinput="onPhone" />
-      <input class="input" password placeholder="密码" value="{{password}}" bindinput="onPassword" />
-      <button class="btn btn-primary" bindtap="passwordLogin">登录</button>
-    </block>
-
-    <!-- 微信首次登录：绑定已有账号 -->
-    <block wx:else>
-      <view class="muted bind-tip">该微信尚未绑定账号，请输入手机号与密码完成绑定，之后即可一键登录。</view>
-      <input class="input" placeholder="手机号" value="{{phone}}" bindinput="onPhone" />
-      <input class="input" password placeholder="密码" value="{{password}}" bindinput="onPassword" />
-      <button class="btn btn-success" bindtap="bindWechat">绑定并登录</button>
-      <button class="btn btn-plain" bindtap="cancelBind">返回</button>
-    </block>
-
-    <view class="tip muted">普通用户登录后进入用车模式；运维/管理员进入运维工作台</view>
+  <!-- 上部：品牌区 -->
+  <view class="brand">
+    <view class="brand-logo">骑</view>
+    <view class="brand-name">校园共享单车</view>
+    <view class="brand-desc">扫码骑行 · 故障报修 · 调度运维</view>
   </view>
+
+  <!-- 中部：操作区 -->
+  <view class="op">
+
+    <!-- 主入口 -->
+    <block wx:if="{{mode === 'main'}}">
+      <button class="btn wechat-btn {{shake ? 'shake' : ''}}" bindtap="wechatLogin">微信一键登录</button>
+      <view class="wechat-tip">学生账号可自助注册，运维账号由学校统一开通</view>
+      <view class="link-row">
+        <text class="link" data-mode="account" bindtap="switchMode">账号密码登录</text>
+        <text class="link-sep">|</text>
+        <text class="link" data-mode="register" bindtap="switchMode">学生注册</text>
+      </view>
+    </block>
+
+    <!-- 账号密码登录 -->
+    <block wx:elif="{{mode === 'account'}}">
+      <view class="field">
+        <input class="input" placeholder="手机号" type="number" value="{{phone}}" bindinput="onPhone" />
+      </view>
+      <view class="field">
+        <input class="input" password placeholder="密码" value="{{password}}" bindinput="onPassword" />
+      </view>
+      <view wx:if="{{errMsg}}" class="err-tip">{{errMsg}}</view>
+      <button class="btn {{shake ? 'shake' : ''}}" bindtap="passwordLogin">登录</button>
+      <view class="link-row">
+        <text class="link" data-mode="main" bindtap="switchMode">返回</text>
+        <text class="link-sep">|</text>
+        <text class="link" data-mode="register" bindtap="switchMode">学生注册</text>
+      </view>
+    </block>
+
+    <!-- 注册（仅学生自助注册，运维账号由学校统一开通） -->
+    <block wx:elif="{{mode === 'register'}}">
+      <view class="bind-tip">学生账号可自助注册；运维人员账号由学校统一开通，无需在此注册。</view>
+      <view class="field">
+        <input class="input" placeholder="手机号" type="number" value="{{phone}}" bindinput="onPhone" />
+      </view>
+      <view class="field">
+        <input class="input" placeholder="用户名（姓名）" value="{{username}}" bindinput="onUsername" />
+      </view>
+      <view class="field">
+        <input class="input" password placeholder="密码（6-20位）" value="{{password}}" bindinput="onPassword" />
+      </view>
+      <view class="field">
+        <input class="input" placeholder="验证码（演示环境固定 123456）" value="{{verifyCode}}" bindinput="onVerifyCode" />
+      </view>
+      <view wx:if="{{errMsg}}" class="err-tip">{{errMsg}}</view>
+      <button class="btn {{shake ? 'shake' : ''}}" bindtap="register">注册学生账号</button>
+      <view class="reg-tip">注册成功即为学生账号，可直接扫码用车、报修与申诉</view>
+      <view class="link-row">
+        <text class="link" data-mode="main" bindtap="switchMode">返回</text>
+        <text class="link-sep">|</text>
+        <text class="link" data-mode="account" bindtap="switchMode">去登录</text>
+      </view>
+    </block>
+
+    <!-- 微信绑定 -->
+    <block wx:elif="{{mode === 'bind'}}">
+      <view class="bind-tip">该微信尚未绑定账号，请输入手机号与密码完成绑定，之后即可一键登录。</view>
+      <view class="field">
+        <input class="input" placeholder="手机号" type="number" value="{{phone}}" bindinput="onPhone" />
+      </view>
+      <view class="field">
+        <input class="input" password placeholder="密码" value="{{password}}" bindinput="onPassword" />
+      </view>
+      <view wx:if="{{errMsg}}" class="err-tip">{{errMsg}}</view>
+      <button class="btn" bindtap="bindWechat">绑定并登录</button>
+      <view class="link-row">
+        <text class="link" data-mode="main" bindtap="switchMode">返回</text>
+      </view>
+    </block>
+
+  </view>
+
+  <!-- 底部：协议勾选 -->
+  <view class="agree">
+    <view class="agree-box {{agreed ? 'on' : ''}}" bindtap="toggleAgree">
+      <text wx:if="{{agreed}}" class="agree-check">✓</text>
+    </view>
+    <text class="agree-text" bindtap="toggleAgree">已阅读并同意</text>
+    <text class="agree-link" bindtap="showAgreement">《用户协议》</text>
+    <text class="agree-text">与</text>
+    <text class="agree-link" bindtap="showAgreement">《隐私政策》</text>
+  </view>
+
 </view>
