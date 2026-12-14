@@ -1,6 +1,6 @@
 /**
  * 用户模式 - 故障报修
- * 提交报修（可拍照上传）、我的报修记录、退出登录
+ * 提交报修（可拍照上传）、我的报修记录
  */
 const app = getApp();
 
@@ -174,19 +174,6 @@ Page({
       })
       .catch(() => { })
       .finally(() => this.setData({ submitting: false }));
-  },
-
-  logout() {
-    wx.showModal({
-      title: '提示',
-      content: '确定退出登录吗？',
-      success: (res) => {
-        if (res.confirm) {
-          app.clearLogin();
-          wx.reLaunch({ url: '/pages/login/login' });
-        }
-      }
-    });
   },
 
   onPullDownRefresh() {

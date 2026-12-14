@@ -212,12 +212,16 @@ page {
 }
 
 .pay-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0 0 0 auto;
-  padding: 8rpx 26rpx;
+  height: 56rpx;
+  padding: 0 24rpx;
   font-size: 24rpx;
-  line-height: 1.6;
+  line-height: 1;
   color: #fff;
-  background: #f59e0b;
+  background: var(--primary);
   border-radius: 28rpx;
 }
 

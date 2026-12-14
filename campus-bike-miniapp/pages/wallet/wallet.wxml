@@ -31,7 +31,7 @@
   <view class="card">
     <view class="card-title">虚拟充值</view>
     <input class="input" type="digit" placeholder="输入充值金额" value="{{amount}}" bindinput="onAmount" />
-    <button class="btn btn-primary recharge-btn" bindtap="recharge">确认充值</button>
+    <button class="btn" bindtap="recharge">确认充值</button>
   </view>
 
   <!-- 收支流水 -->
@@ -51,7 +51,7 @@
 
   <!-- 账号操作统一放在「我的」底部 -->
   <view class="logout-wrap">
-    <button class="logout-btn" bindtap="logout">退出登录</button>
+    <button class="btn" bindtap="logout">退出登录</button>
   </view>
 
 </view>

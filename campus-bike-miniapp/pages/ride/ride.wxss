@@ -163,14 +163,21 @@ page {
 }
 
 .nav-btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 14rpx;
-  padding: 10rpx 28rpx;
+  height: 56rpx;
+  padding: 0 28rpx;
   font-size: 24rpx;
+  line-height: 1;
   color: #fff;
-  background: #f59e0b;
-  border-radius: 32rpx;
-  line-height: 1.6;
+  background: var(--primary);
+  border-radius: 28rpx;
+}
+
+.nav-btn::after {
+  border: none;
 }
 
 /* 信息卡 */
@@ -223,16 +230,7 @@ page {
 }
 
 .end-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   margin-top: 0;
-  padding: 0;
-  height: 88rpx;
-  line-height: 1;
-  font-size: 32rpx;
-  font-weight: bold;
-  border-radius: 44rpx;
 }
 
 /* ---------- 未骑行：主次分明的两个入口 ---------- */
@@ -290,16 +288,7 @@ page {
 }
 
 .hero-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   margin-top: 32rpx;
-  padding: 0;
-  height: 96rpx;
-  line-height: 1;
-  font-size: 32rpx;
-  font-weight: 700;
-  border-radius: 48rpx;
 }
 
 /* 备选入口弱化：浅色标题 + 描边按钮 */
@@ -313,18 +302,6 @@ page {
   margin-top: 8rpx;
   font-size: 24rpx;
   color: #94a3b8;
-}
-
-.sub-btn {
-  margin-top: 28rpx;
-  color: var(--primary-dark);
-  background: #E6FBF7;
-  border: 2rpx solid #10C9AE;
-  border-radius: 44rpx;
-}
-
-.sub-btn::after {
-  border: none;
 }
 
 .tips {

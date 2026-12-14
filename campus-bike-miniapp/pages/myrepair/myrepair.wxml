@@ -58,10 +58,6 @@
     <view wx:else class="empty">暂无报修记录</view>
   </view>
 
-  <view class="card">
-    <button class="btn btn-plain" bindtap="logout">退出登录</button>
-  </view>
-
 </view>
 
 <user-tabbar current="repair" />
