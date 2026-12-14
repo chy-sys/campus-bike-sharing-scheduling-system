@@ -4,3 +4,24 @@ page {
   --primary-dark: #0BAD97;
   --primary-light: #E6FBF7;
 }
+
+/* 故障描述最多两行，避免长文本把列表撑乱 */
+.repair-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.repair-attach {
+  margin-top: 10rpx;
+}
+
+.repair-side {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.repair-side .btn-small {
+  margin: 12rpx 0 0 0;
+}

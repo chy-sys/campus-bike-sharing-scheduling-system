@@ -1,10 +1,12 @@
 <view class="container">
 
-  <view class="card" wx:if="{{userInfo}}">
-    <view class="row">
-      <text>{{userInfo.userName}}</text>
-      <text class="muted">{{roleName}} · {{userInfo.phone}}</text>
+  <view class="card profile-card" wx:if="{{userInfo}}">
+    <view class="avatar">{{avatarText}}</view>
+    <view class="profile-info">
+      <view class="profile-name">{{userInfo.userName || '运维人员'}}</view>
+      <view class="profile-meta">{{roleName}} · {{userInfo.phone || '-'}}</view>
     </view>
+    <text class="tag tag-ok">在线</text>
   </view>
 
   <view class="card" wx:if="{{stats}}">
@@ -54,7 +56,9 @@
   </view>
 
   <view class="card">
-    <button class="btn btn-plain" bindtap="logout">退出登录</button>
+    <view class="card-title">账号</view>
+    <view class="account-tip">退出后需要重新登录才能查看运营数据</view>
+    <button class="btn" bindtap="logout">退出登录</button>
   </view>
 
 </view>

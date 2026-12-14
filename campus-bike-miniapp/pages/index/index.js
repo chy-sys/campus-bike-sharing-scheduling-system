@@ -4,6 +4,7 @@ Page({
   data: {
     userInfo: null,
     roleName: '',
+    avatarText: '运',
     stats: null,
     faultRateText: '-',
     repairFinishRateText: '-'
@@ -20,9 +21,11 @@ Page({
       wx.redirectTo({ url: '/pages/ride/ride' });
       return;
     }
+    const name = userInfo.userName || userInfo.username || '运维人员';
     this.setData({
       userInfo: userInfo,
-      roleName: this.roleName(userInfo.role)
+      roleName: this.roleName(userInfo.role),
+      avatarText: name.slice(0, 1)
     });
     this.loadStats();
   },

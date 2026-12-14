@@ -5,12 +5,19 @@
     <view class="muted filter-tip">点击车辆可变更状态</view>
 
     <block wx:if="{{bikes.length > 0}}">
-      <view class="row" wx:for="{{bikes}}" wx:key="id" data-id="{{item.id}}" data-number="{{item.bikenumber}}" bindtap="changeStatus">
-        <view>
-          <view>{{item.bikenumber}}</view>
-          <view class="muted">电量 {{item.battery}}% · 站点 {{item.stationId || '未绑定'}}</view>
+      <view class="row" wx:for="{{bikes}}" wx:key="id" data-id="{{item.id}}" data-number="{{item.bikenumber}}"
+            bindtap="changeStatus" hover-class="row-hover">
+        <view class="row-main">
+          <view class="row-title">{{item.bikenumber}}</view>
+          <view class="row-sub">电量 {{item.batteryText}} · 站点 {{item.stationId || '未绑定'}}</view>
+          <view class="meter">
+            <view class="meter-fill {{item.batteryClass}}" style="width: {{item.batteryWidth}}%"></view>
+          </view>
         </view>
-        <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+        <view class="row-side">
+          <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+          <text class="row-arrow">›</text>
+        </view>
       </view>
     </block>
     <view wx:else class="empty">暂无车辆数据</view>

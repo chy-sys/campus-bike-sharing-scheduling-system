@@ -15,7 +15,7 @@ page {
 }
 
 .container {
-  padding: 24rpx;
+  padding: 32rpx;
 }
 
 /* 非 tabBar 页面使用自定义 user-tabbar 时，为底部导航留出滚动空间
@@ -26,28 +26,83 @@ page {
 
 .card {
   background: #fff;
-  border-radius: 12rpx;
-  padding: 24rpx;
-  margin-bottom: 24rpx;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin-bottom: 32rpx;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
 }
 
 .card-title {
   font-size: 30rpx;
   font-weight: bold;
-  margin-bottom: 20rpx;
+  line-height: 1.5;
+  margin-bottom: 24rpx;
 }
 
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16rpx 0;
-  border-bottom: 2rpx solid #e2e8f0;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid #f1f5f9;
 }
 
 .row:last-child {
   border-bottom: none;
+}
+
+/* 列表项左侧主内容：标题 + 辅助信息 */
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  font-size: 28rpx;
+  color: #1D2129;
+  line-height: 1.5;
+}
+
+.row-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+/* 列表右侧的状态/操作区 */
+.row-side {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 20rpx;
+}
+
+/* 负荷/电量进度条：站点与车辆页共用 */
+.meter {
+  height: 8rpx;
+  margin-top: 14rpx;
+  border-radius: 4rpx;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 4rpx;
+  background: var(--primary);
+}
+
+.meter-high {
+  background: #f59e0b;
+}
+
+.meter-low {
+  background: #cbd5e1;
+}
+
+.meter-danger {
+  background: #ef4444;
 }
 
 .muted {
@@ -58,21 +113,26 @@ page {
 .stats {
   display: flex;
   flex-wrap: wrap;
+  margin: 0 -8rpx;
 }
 
 .stat {
-  width: 33.33%;
-  padding: 20rpx 0;
+  width: calc(33.33% - 16rpx);
+  margin: 8rpx;
+  padding: 20rpx 8rpx;
+  box-sizing: border-box;
   text-align: center;
+  background: #f8fafc;
+  border-radius: 12rpx;
 }
 
 .stat-label {
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #64748b;
 }
 
 .stat-value {
-  font-size: 40rpx;
+  font-size: 36rpx;
   font-weight: bold;
   color: var(--primary);
   margin-top: 8rpx;
@@ -135,9 +195,10 @@ page {
 
 .tag {
   display: inline-block;
-  padding: 4rpx 16rpx;
-  border-radius: 20rpx;
-  font-size: 24rpx;
+  padding: 6rpx 18rpx;
+  border-radius: 24rpx;
+  font-size: 22rpx;
+  line-height: 1.4;
   background: var(--primary-light);
   color: var(--primary);
 }
@@ -159,16 +220,16 @@ page {
 
 .input {
   background: #fff;
-  border: 2rpx solid #e2e8f0;
-  border-radius: 8rpx;
-  padding: 18rpx 20rpx;
+  border: 2rpx solid #cbd5e1;
+  border-radius: 10rpx;
+  padding: 22rpx 24rpx;
   font-size: 28rpx;
-  margin-bottom: 20rpx;
+  margin-bottom: 24rpx;
 }
 
 .empty {
-  padding: 60rpx 0;
+  padding: 80rpx 0;
   text-align: center;
-  color: #64748b;
+  color: #94a3b8;
   font-size: 26rpx;
 }

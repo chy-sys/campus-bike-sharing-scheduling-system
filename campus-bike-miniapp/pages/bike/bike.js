@@ -21,11 +21,23 @@ Page({
       .then((data) => {
         const records = (data && data.records) || [];
         this.setData({
-          bikes: records.map((item) => ({
-            ...item,
-            statusText: STATUS_TEXT[item.status] || '-',
-            statusClass: STATUS_CLASS[item.status] || 'tag-gray'
-          }))
+          bikes: records.map((item) => {
+            const battery = item.battery == null ? null : Number(item.battery);
+            let batteryClass = '';
+            if (battery != null && battery < 20) {
+              batteryClass = 'meter-danger';
+            } else if (battery != null && battery < 50) {
+              batteryClass = 'meter-high';
+            }
+            return {
+              ...item,
+              statusText: STATUS_TEXT[item.status] || '-',
+              statusClass: STATUS_CLASS[item.status] || 'tag-gray',
+              batteryText: battery == null ? '-' : battery + '%',
+              batteryWidth: battery == null ? 0 : Math.max(0, Math.min(100, battery)),
+              batteryClass
+            };
+          })
         });
       })
       .catch(() => { });
