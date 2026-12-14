@@ -5,6 +5,28 @@ page {
   --primary-light: #E6FBF7;
 }
 
+/* 统一页面与卡片留白：左右 32rpx，卡片间距 32rpx */
+.container {
+  padding: 32rpx;
+}
+
+/* 页面样式后加载，需重新声明底部导航留白 */
+.page-with-tabbar {
+  padding-bottom: 176rpx;
+}
+
+.card {
+  padding: 32rpx;
+  margin-bottom: 32rpx;
+}
+
+/* 自定义导航左侧品牌字 */
+.nav-brand {
+  font-size: 26rpx;
+  color: #ffffff;
+  opacity: 0.92;
+}
+
 /* ---------- 骑行中 ---------- */
 .riding-wrap {
   /* 结算按钮回归文档流，随页面滚动，无需为悬浮栏预留空间 */
@@ -199,10 +221,6 @@ page {
   padding: 16rpx 12rpx 0;
 }
 
-.placeholder {
-  color: #cbd5e1;
-}
-
 /* 底部固定还车按钮 */
 .bottom-bar {
   /* 相对布局：随页面滚动，滑到顶部时按钮自然移出视口 */
@@ -220,23 +238,122 @@ page {
   border-radius: 44rpx;
 }
 
-/* ---------- 未骑行 ---------- */
-.picker-box {
-  background: #fff;
-  border: 2rpx solid #e2e8f0;
-  border-radius: 8rpx;
-  padding: 18rpx 20rpx;
-  font-size: 28rpx;
-  margin-top: 20rpx;
+/* ---------- 未骑行：主次分明的两个入口 ---------- */
+.hero-card {
+  border: 2rpx solid #d7f5ef;
+  box-shadow: 0 8rpx 24rpx rgba(16, 201, 174, 0.12);
 }
 
-.scan-tip {
-  margin-bottom: 8rpx;
+.hero-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1D2129;
 }
 
-/* 未骑行时也把价格与余额摆在决定骑车的位置 */
-.balance-tip {
+.hero-desc {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* 余额是用户决策信息：比辅助文字深一档 */
+.balance-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 28rpx;
+  padding: 20rpx 24rpx;
+  background: #f0fdf9;
+  border-radius: 12rpx;
+}
+
+.balance-label {
   font-size: 24rpx;
   color: #64748b;
+}
+
+.balance-value {
+  margin-left: 12rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1D2129;
+}
+
+.balance-link {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: var(--primary-dark);
+}
+
+.rule-line {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.hero-btn {
+  margin-top: 32rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  border-radius: 48rpx;
+}
+
+/* 备选入口弱化：浅色标题 + 描边按钮 */
+.sub-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #334155;
+}
+
+.sub-desc {
   margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.sub-btn {
+  margin-top: 28rpx;
+  color: var(--primary-dark);
+  background: #E6FBF7;
+  border: 2rpx solid #10C9AE;
+  border-radius: 44rpx;
+}
+
+.sub-btn::after {
+  border: none;
+}
+
+.tips {
+  padding: 8rpx 8rpx 0;
+}
+
+.tips-title {
+  margin-bottom: 12rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.tips-item {
+  font-size: 22rpx;
+  line-height: 1.9;
+  color: #94a3b8;
+}
+
+/* ---------- 未骑行：选车输入框 ---------- */
+.picker-box {
+  background: #fff;
+  border: 2rpx solid #cbd5e1;
+  border-radius: 10rpx;
+  padding: 22rpx 24rpx;
+  font-size: 28rpx;
+  color: #1D2129;
+  margin-top: 24rpx;
+}
+
+.placeholder {
+  color: #94a3b8;
 }

@@ -1,8 +1,11 @@
 {
-  "navigationBarTitleText": "骑行中",
+  "navigationBarTitleText": "扫码用车",
   "navigationBarBackgroundColor": "#10C9AE",
   "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
+  "backgroundColor": "#F8FAFC",
   "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar",
     "user-tabbar": "/components/user-tabbar/user-tabbar"
   }
 }

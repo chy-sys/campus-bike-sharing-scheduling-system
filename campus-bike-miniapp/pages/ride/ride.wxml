@@ -1,3 +1,11 @@
+<navigation-bar
+  title="{{riding ? '骑行中' : '扫码用车'}}"
+  background="#10C9AE"
+  color="#ffffff"
+  back="{{false}}">
+  <view slot="left" class="nav-brand">校园单车</view>
+</navigation-bar>
+
 <view class="container page-with-tabbar">
 
   <!-- ============ 骑行中 ============ -->
@@ -87,23 +95,40 @@
 
   <!-- ============ 未骑行：扫码 / 手动选车 ============ -->
   <block wx:else>
-    <view class="card">
-      <view class="card-title">扫码开锁</view>
-      <view class="muted scan-tip">对准车身二维码，二维码内容为车辆编号</view>
-      <view class="fee-tip">{{ruleText || '计费规则加载中…'}}</view>
-      <view class="balance-tip">当前余额 ¥{{balanceText}}</view>
-      <button class="btn btn-primary" bindtap="scanRide" loading="{{starting}}">扫一扫，骑车</button>
+    <!-- 核心操作：扫码开锁 -->
+    <view class="card hero-card">
+      <view class="hero-title">扫码开锁</view>
+      <view class="hero-desc">对准车身二维码，二维码内容为车辆编号</view>
+
+      <view class="balance-row" bindtap="goWallet">
+        <text class="balance-label">当前余额</text>
+        <text class="balance-value">¥{{balanceText}}</text>
+        <text class="balance-link">去充值 ›</text>
+      </view>
+
+      <view class="rule-line">{{ruleText || '计费规则加载中…'}}</view>
+      <button class="btn btn-primary hero-btn" bindtap="scanRide" loading="{{starting}}">扫一扫，骑车</button>
     </view>
 
-    <view class="card">
-      <view class="card-title">手动选车</view>
+    <!-- 备选入口：视觉弱化 -->
+    <view class="card sub-card">
+      <view class="sub-title">手动选车</view>
+      <view class="sub-desc">扫码不方便时，从可用车辆中选择</view>
       <picker mode="selector" range="{{bikes}}" range-key="label" bindchange="onPickBike">
         <view class="picker-box">
           <text class="{{pickedBikeLabel ? '' : 'placeholder'}}">{{pickedBikeLabel || '选择可用车辆（共 ' + bikes.length + ' 辆）'}}</text>
         </view>
       </picker>
-      <button class="btn" bindtap="manualRide" loading="{{starting}}">开锁用车</button>
+      <button class="btn sub-btn" bindtap="manualRide" loading="{{starting}}">开锁用车</button>
       <view wx:if="{{bikes.length === 0}}" class="empty">暂无可用车辆</view>
+    </view>
+
+    <!-- 补充下半屏，同时把关键规则说清楚 -->
+    <view class="tips">
+      <view class="tips-title">用车须知</view>
+      <view class="tips-item">· 骑行前请检查刹车、车铃与车胎状况</view>
+      <view class="tips-item">· 请在电子围栏内还车，围栏外还车将加收调度费</view>
+      <view class="tips-item">· 余额不足时账单会转入待支付，充值后可在订单中补缴</view>
     </view>
   </block>
 

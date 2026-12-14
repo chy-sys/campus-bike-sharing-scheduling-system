@@ -367,6 +367,11 @@ Page({
     this.setData({ endStationIndex: idx, endStationLabel: this.data.stations[idx].name });
   },
 
+  /** 余额行点击：去「我的」充值 */
+  goWallet() {
+    wx.navigateTo({ url: '/pages/wallet/wallet' });
+  },
+
   /** 还车结算：默认自动识别停车区，手动选择仅作定位失败兜底 */
   endRide() {
     const riding = this.data.riding;
