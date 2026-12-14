@@ -22,7 +22,7 @@
       </view>
       <view class="stat">
         <view class="stat-label">故障车辆</view>
-        <view class="stat-value">{{stats.bikeFault}}</view>
+        <view class="stat-value stat-danger">{{stats.bikeFault}}</view>
       </view>
       <view class="stat">
         <view class="stat-label">车辆周转率</view>
@@ -30,7 +30,7 @@
       </view>
       <view class="stat">
         <view class="stat-label">车辆故障率</view>
-        <view class="stat-value">{{faultRateText}}</view>
+        <view class="stat-value stat-warn">{{faultRateText}}</view>
       </view>
       <view class="stat">
         <view class="stat-label">工单办结率</view>
@@ -58,7 +58,7 @@
   <view class="card">
     <view class="card-title">账号</view>
     <view class="account-tip">退出后需要重新登录才能查看运营数据</view>
-    <button class="btn" bindtap="logout">退出登录</button>
+    <button class="btn btn-soft" bindtap="logout">退出登录</button>
   </view>
 
 </view>

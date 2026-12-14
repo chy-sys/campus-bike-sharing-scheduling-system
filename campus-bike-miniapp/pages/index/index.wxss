@@ -50,3 +50,18 @@ page {
   line-height: 1.6;
   color: #94a3b8;
 }
+
+/* 风险指标与正常运营数据拉开颜色 */
+.stat-danger {
+  color: #f53f3f;
+}
+
+.stat-warn {
+  color: #ff7d00;
+}
+
+/* 退出登录属于低频辅助操作，弱化处理 */
+.btn-soft {
+  color: #64748b;
+  background: #f1f5f9;
+}

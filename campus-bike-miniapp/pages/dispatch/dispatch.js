@@ -1,6 +1,7 @@
 const app = getApp();
 
 const STATUS_TEXT = { 0: '待调度', 1: '进行中', 2: '已完成', 3: '已取消' };
+const STATUS_CLASS = { 0: 'tag-warn', 1: 'tag', 2: 'tag-ok', 3: 'tag-gray' };
 
 Page({
   data: {
@@ -40,7 +41,11 @@ Page({
       .then((data) => {
         const records = (data && data.records) || [];
         this.setData({
-          tasks: records.map((item) => ({ ...item, statusText: STATUS_TEXT[item.status] || '-' }))
+          tasks: records.map((item) => ({
+            ...item,
+            statusText: STATUS_TEXT[item.status] || '-',
+            statusClass: STATUS_CLASS[item.status] || 'tag-gray'
+          }))
         });
       })
       .catch(() => { });

@@ -37,8 +37,11 @@
     <block wx:if="{{tasks.length > 0}}">
       <view class="row" wx:for="{{tasks}}" wx:key="id">
         <view class="row-main">
-          <view class="row-title">#{{item.id}} {{item.fromStationId}} → {{item.toStationId}}</view>
-          <view class="row-sub">{{item.bikeCount}} 辆 · {{item.statusText}}{{item.remark ? ' · ' + item.remark : ''}}</view>
+          <view class="task-title-row">
+            <text class="row-title">#{{item.id}} {{item.fromStationId}} → {{item.toStationId}}</text>
+            <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+          </view>
+          <view class="row-sub">{{item.bikeCount}} 辆{{item.remark ? ' · ' + item.remark : ''}}</view>
         </view>
         <view class="row-side task-actions" wx:if="{{item.status === 0}}">
           <text class="btn btn-small btn-primary" data-id="{{item.id}}" bindtap="startTask">开始</text>

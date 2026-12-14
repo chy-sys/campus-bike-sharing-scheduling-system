@@ -15,7 +15,8 @@ page {
 }
 
 .container {
-  padding: 32rpx;
+  /* 底部留出安全距离，避免原生 tabBar 页面最后一条被截断 */
+  padding: 32rpx 32rpx 56rpx;
 }
 
 /* 非 tabBar 页面使用自定义 user-tabbar 时，为底部导航留出滚动空间
@@ -204,13 +205,18 @@ page {
 }
 
 .tag-warn {
-  background: #fffbeb;
-  color: #f59e0b;
+  background: #fff7e8;
+  color: #ff7d00;
 }
 
 .tag-ok {
-  background: #ecfdf5;
-  color: #22c55e;
+  background: #e8ffea;
+  color: #00b42a;
+}
+
+.tag-danger {
+  background: #ffece8;
+  color: #f53f3f;
 }
 
 .tag-gray {

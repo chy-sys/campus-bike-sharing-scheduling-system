@@ -9,7 +9,7 @@
             bindtap="changeStatus" hover-class="row-hover">
         <view class="row-main">
           <view class="row-title">{{item.bikenumber}}</view>
-          <view class="row-sub">电量 {{item.batteryText}} · 站点 {{item.stationId || '未绑定'}}</view>
+          <view class="row-sub">电量 {{item.batteryText}}{{item.batteryTip}} · 站点 {{item.stationId || '未绑定'}}</view>
           <view class="meter">
             <view class="meter-fill {{item.batteryClass}}" style="width: {{item.batteryWidth}}%"></view>
           </view>

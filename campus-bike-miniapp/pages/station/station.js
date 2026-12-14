@@ -20,10 +20,10 @@ Page({
           const rate = item.capacity > 0 ? Math.round((item.currentCount / item.capacity) * 100) : 0;
           let rateClass = 'tag-ok';
           let barClass = '';
-          if (rate >= 80) {
+          if (rate > 70) {
             rateClass = 'tag-warn';
             barClass = 'meter-high';
-          } else if (rate <= 20) {
+          } else if (rate < 30) {
             rateClass = 'tag-gray';
             barClass = 'meter-low';
           }

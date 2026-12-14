@@ -1,5 +1,15 @@
 const app = getApp();
 
+/** 缓存里可能是旧版本留下的乱码用户名，识别后回退到默认称呼 */
+function displayName(userInfo) {
+  const raw = (userInfo && (userInfo.userName || userInfo.username)) || '';
+  const name = String(raw).trim();
+  if (!name || /^[?\uFFFD\s]+$/.test(name)) {
+    return '运维人员';
+  }
+  return name;
+}
+
 Page({
   data: {
     userInfo: null,
@@ -21,13 +31,35 @@ Page({
       wx.redirectTo({ url: '/pages/ride/ride' });
       return;
     }
-    const name = userInfo.userName || userInfo.username || '运维人员';
+    const name = displayName(userInfo);
     this.setData({
       userInfo: userInfo,
       roleName: this.roleName(userInfo.role),
       avatarText: name.slice(0, 1)
     });
     this.loadStats();
+    this.loadProfile();
+  },
+
+  /** 用接口资料校正本地缓存，避免旧缓存里的乱码用户名一直显示 */
+  loadProfile() {
+    app.request('/api/users/profile', 'GET', {}, true)
+      .then((profile) => {
+        if (!profile) return;
+        const userInfo = Object.assign({}, app.globalData.userInfo || {}, {
+          userName: profile.username,
+          phone: profile.phone,
+          role: profile.role
+        });
+        app.globalData.userInfo = userInfo;
+        wx.setStorageSync('userInfo', userInfo);
+        this.setData({
+          userInfo: userInfo,
+          roleName: this.roleName(userInfo.role),
+          avatarText: displayName(userInfo).slice(0, 1)
+        });
+      })
+      .catch(() => { });
   },
 
   loadStats() {

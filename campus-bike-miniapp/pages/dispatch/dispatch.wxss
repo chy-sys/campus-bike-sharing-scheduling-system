@@ -13,13 +13,28 @@ page {
 }
 
 .field {
-  margin-bottom: 8rpx;
+  margin-bottom: 0;
 }
 
 .field-label {
-  margin-bottom: 10rpx;
+  margin: 0 0 12rpx;
   font-size: 24rpx;
   color: #64748b;
+}
+
+.task-title-row {
+  display: flex;
+  align-items: center;
+}
+
+.task-title-row .row-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-title-row .tag {
+  flex-shrink: 0;
+  margin-left: 12rpx;
 }
 
 .task-actions {

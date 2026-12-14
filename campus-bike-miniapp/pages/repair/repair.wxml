@@ -7,6 +7,7 @@
       <view class="row" wx:for="{{repairs}}" wx:key="id">
         <view class="row-main">
           <view class="row-title">#{{item.id}} 车辆{{item.bikeId}} · {{item.faultName}}</view>
+          <view class="repair-meta">报修人 #{{item.reporterId || '-'}}</view>
           <view class="row-sub repair-desc">{{item.description || '无描述'}}</view>
           <view wx:if="{{item.images}}" class="repair-attach">
             <text class="tag tag-gray" data-url="{{item.images}}" bindtap="previewImage">查看现场照片</text>

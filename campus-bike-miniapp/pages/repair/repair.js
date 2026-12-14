@@ -1,7 +1,7 @@
 const app = getApp();
 
 const STATUS_TEXT = { 0: '待处理', 1: '处理中', 2: '已修复', 3: '无法修复' };
-const STATUS_CLASS = { 0: 'tag-gray', 1: 'tag-warn', 2: 'tag-ok', 3: 'tag-gray' };
+const STATUS_CLASS = { 0: 'tag-danger', 1: 'tag-warn', 2: 'tag-ok', 3: 'tag-gray' };
 const FAULT_NAME = { 1: '刹车失灵', 2: '轮胎损坏', 3: '链条故障', 4: '电量不足', 5: '其他' };
 
 Page({

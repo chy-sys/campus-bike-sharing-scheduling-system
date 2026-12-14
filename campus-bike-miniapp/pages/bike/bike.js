@@ -1,7 +1,7 @@
 const app = getApp();
 
 const STATUS_TEXT = { 0: '故障', 1: '可用', 2: '使用中', 3: '维修中' };
-const STATUS_CLASS = { 0: 'tag-gray', 1: 'tag-ok', 2: 'tag', 3: 'tag-warn' };
+const STATUS_CLASS = { 0: 'tag-danger', 1: 'tag-ok', 2: 'tag', 3: 'tag-warn' };
 
 Page({
   data: {
@@ -23,8 +23,12 @@ Page({
         this.setData({
           bikes: records.map((item) => {
             const battery = item.battery == null ? null : Number(item.battery);
+            const isFault = item.status === 0;
             let batteryClass = '';
-            if (battery != null && battery < 20) {
+            // 故障车辆的电量没有参考意义，用灰色，避免和正常车辆抢颜色
+            if (isFault) {
+              batteryClass = 'meter-low';
+            } else if (battery != null && battery < 20) {
               batteryClass = 'meter-danger';
             } else if (battery != null && battery < 50) {
               batteryClass = 'meter-high';
@@ -35,6 +39,7 @@ Page({
               statusClass: STATUS_CLASS[item.status] || 'tag-gray',
               batteryText: battery == null ? '-' : battery + '%',
               batteryWidth: battery == null ? 0 : Math.max(0, Math.min(100, battery)),
+              batteryTip: !isFault && battery != null && battery < 20 ? ' · 电量偏低' : '',
               batteryClass
             };
           })
