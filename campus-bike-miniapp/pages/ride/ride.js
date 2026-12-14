@@ -342,16 +342,26 @@ Page({
       this.setData({ ending: true });
       app.request('/api/orders/' + riding.id + '/end', 'PUT', body)
         .then((order) => {
-          wx.showToast({ title: '还车成功，费用 ' + order.amount + ' 元', icon: 'none', duration: 3000 });
           this.stopTimer();
-          this.setData({
-            endStationIndex: -1,
-            endStationLabel: '',
-            parking: null,
-            nearbyStation: null,
-            riding: null
+          const minutes = order.duration == null ? '-' : order.duration + ' 分钟';
+          const fee = order.amount == null ? '-' : order.amount + ' 元';
+          wx.showModal({
+            title: '还车成功',
+            content: '本次骑行 ' + minutes + '\n费用 ' + fee,
+            showCancel: false,
+            confirmText: '完成',
+            confirmColor: '#10C9AE',
+            success: () => {
+              this.setData({
+                endStationIndex: -1,
+                endStationLabel: '',
+                parking: null,
+                nearbyStation: null,
+                riding: null
+              });
+              this.init();
+            }
           });
-          this.init();
         })
         .catch((err) => {
           wx.showToast({ title: (err && err.msg) || '还车失败', icon: 'none' });
