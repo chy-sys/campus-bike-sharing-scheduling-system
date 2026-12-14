@@ -95,5 +95,21 @@ Page({
 
   onPullDownRefresh() {
     this.load().then(() => wx.stopPullDownRefresh());
+  },
+
+  /** 退出登录：清除本地登录态并回到登录页 */
+  logout() {
+    wx.showModal({
+      title: '退出登录',
+      content: '确定要退出当前账号吗？',
+      confirmText: '退出',
+      confirmColor: '#ef4444',
+      cancelText: '取消',
+      success: (res) => {
+        if (!res.confirm) return;
+        app.clearLogin();
+        wx.reLaunch({ url: '/pages/login/login' });
+      }
+    });
   }
 });
