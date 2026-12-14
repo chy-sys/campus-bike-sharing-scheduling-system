@@ -1,12 +1,30 @@
 const app = getApp();
 
-const STATUS_TEXT = { 0: '待处理', 1: '处理中', 2: '已修复', 3: '无法修复' };
-const STATUS_CLASS = { 0: 'tag-danger', 1: 'tag-warn', 2: 'tag-ok', 3: 'tag-gray' };
-const FAULT_NAME = { 1: '刹车失灵', 2: '轮胎损坏', 3: '链条故障', 4: '电量不足', 5: '其他' };
+const SEGMENTS = [
+  { key: 'pending', label: '待接', statuses: [0] },
+  { key: 'doing', label: '处理中', statuses: [1] },
+  { key: 'done', label: '已办结', statuses: [2, 3] }
+];
+
+const STATUS_CLASS = { 0: 'tag-warn', 1: 'tag-primary', 2: 'tag-ok', 3: 'tag-gray' };
+
+function toMs(value) {
+  if (!value && value !== 0) return null;
+  if (typeof value === 'number') return value;
+  const d = new Date(String(value).replace(/-/g, '/').replace('T', ' ').replace(/\.\d+/, '').replace(/\+.*$/, ''));
+  return isNaN(d.getTime()) ? null : d.getTime();
+}
 
 Page({
   data: {
-    repairs: []
+    seg: 'pending',
+    overdueOnly: false,
+    repairs: [],
+    page: 1,
+    pageSize: 10,
+    hasMore: true,
+    loading: false,
+    now: Date.now()
   },
 
   onShow() {
@@ -14,75 +32,137 @@ Page({
       wx.navigateTo({ url: '/pages/login/login' });
       return;
     }
-    const userInfo = app.globalData.userInfo || {};
-    if (Number(userInfo.role) === 0) {
+    const u = app.globalData.userInfo || {};
+    if (Number(u.role) === 0) {
       wx.redirectTo({ url: '/pages/ride/ride' });
       return;
     }
-    this.load();
+    this.startTimer();
+    this.reload();
   },
 
-  load() {
-    app.request('/api/repairs?pageNum=1&pageSize=50')
-      .then((data) => {
-        const records = (data && data.records) || [];
-        this.setData({
-          repairs: records.map((item) => ({
-            ...item,
-            statusText: STATUS_TEXT[item.status] || '-',
-            statusClass: STATUS_CLASS[item.status] || 'tag-gray',
-            faultName: FAULT_NAME[item.faultType] || '其他'
-          }))
-        });
-      })
-      .catch(() => { });
+  onHide() { this.clearTimer(); },
+  onUnload() { this.clearTimer(); },
+
+  startTimer() {
+    this.clearTimer();
+    this.timer = setInterval(() => {
+      this.setData({ now: Date.now() });
+      this.decorate();
+    }, 60000);
   },
 
-  /** 受理工单 */
+  clearTimer() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  },
+
+  onSegChange(e) {
+    const seg = e.currentTarget.dataset.seg;
+    if (seg === this.data.seg) return;
+    this.setData({ seg });
+    this.reload();
+  },
+
+  onOverdueToggle() {
+    this.setData({ overdueOnly: !this.data.overdueOnly });
+    this.decorate();
+  },
+
+  reload() {
+    this.setData({ page: 1, hasMore: true, repairs: [] });
+    this.loadMore();
+  },
+
+  onReachBottom() {
+    if (this.data.hasMore && !this.data.loading) this.loadMore();
+  },
+
+  loadMore() {
+    if (this.data.loading) return;
+    this.setData({ loading: true });
+    const conf = SEGMENTS.find((s) => s.key === this.data.seg);
+    const jobs = conf.statuses.map((st) =>
+      app.request(`/api/repairs?status=${st}&pageNum=${this.data.page}&pageSize=${this.data.pageSize}`, 'GET', {}, true)
+        .catch(() => null)
+    );
+    Promise.all(jobs).then((arrs) => {
+      let records = [];
+      let hasMore = false;
+      arrs.forEach((d) => {
+        if (!d) return;
+        records = records.concat(d.records || []);
+        const cur = d.current || 1;
+        const size = d.size || this.data.pageSize;
+        const total = d.total || 0;
+        if (cur * size < total) hasMore = true;
+      });
+      records.sort((a, b) => (b.id || 0) - (a.id || 0));
+      this.setData({
+        repairs: (this.data.page === 1 ? [] : this.data.repairs).concat(records),
+        page: this.data.page + 1,
+        hasMore,
+        loading: false
+      });
+      this.decorate();
+    }).catch(() => this.setData({ loading: false }));
+  },
+
+  /** 补充状态文案、超时信息，并应用超时筛选 */
+  decorate() {
+    const now = this.data.now;
+    const base = this.data.repairs.map((r) => {
+      const created = toMs(r.createTime);
+      const deadline = toMs(r.deadlineAt);
+      const overdue = (r.status === 0 || r.status === 1) && deadline != null && now > deadline;
+      let waitText = '';
+      if (overdue) {
+        waitText = '已超时 ' + Math.floor((now - deadline) / 60000) + ' 分钟';
+      } else if (created != null) {
+        const m = Math.floor((now - created) / 60000);
+        waitText = '已等待 ' + (m < 1 ? '不足1' : m) + ' 分钟';
+      }
+      const images = r.images ? String(r.images).split(',') : [];
+      return {
+        ...r,
+        statusText: app.repairStatusText(r.status),
+        statusClass: STATUS_CLASS[r.status] || 'tag-gray',
+        faultName: app.faultName(r.faultType),
+        overdue,
+        waitText,
+        timeText: app.fmtDateTime(r.createTime),
+        firstImg: images[0] ? (app.globalData.baseUrl + images[0]) : ''
+      };
+    });
+    const list = this.data.overdueOnly ? base.filter((r) => r.overdue) : base;
+    this.setData({ viewList: list });
+  },
+
+  goDetail(e) {
+    wx.navigateTo({ url: '/pages/repair-detail/repair-detail?id=' + e.currentTarget.dataset.id });
+  },
+
+  /** 快捷受理 */
   assign(e) {
     const id = e.currentTarget.dataset.id;
     app.request('/api/repairs/' + id + '/assign', 'PUT')
       .then(() => {
         wx.showToast({ title: '已受理' });
-        this.load();
+        this.reload();
       })
-      .catch(() => { });
+      .catch(() => {});
   },
 
-  /** 处理完成：选择修复结果 */
-  finish(e) {
-    const id = e.currentTarget.dataset.id;
-    wx.showActionSheet({
-      itemList: ['已修复，车辆恢复可用', '无法修复'],
-      success: (res) => {
-        const fixed = res.tapIndex === 0;
-        app.request('/api/repairs/' + id + '/finish', 'PUT', {
-          fixed: fixed,
-          handleResult: fixed ? '现场检修完成，车辆恢复可用' : '车辆损坏严重，无法修复'
-        })
-          .then(() => {
-            wx.showToast({ title: '工单已办结' });
-            this.load();
-          })
-          .catch(() => { });
-      }
-    });
-  },
-
-  /** 查看报修照片 */
-  previewImage(e) {
+  previewImg(e) {
     const url = e.currentTarget.dataset.url;
-    if (!url) {
-      return;
-    }
-    // 后端返回的是 /uploads/xxx.png，拼接成完整地址
-    wx.previewImage({
-      urls: url.split(',').map((item) => app.globalData.baseUrl + item)
-    });
+    if (!url) return;
+    wx.previewImage({ urls: [url] });
   },
 
   onPullDownRefresh() {
-    this.load();
+    this.reload();
     wx.stopPullDownRefresh();
   }
 });

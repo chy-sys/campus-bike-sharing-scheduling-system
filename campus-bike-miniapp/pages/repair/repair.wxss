@@ -1,33 +1,126 @@
-/* 运维工单：青绿色系 */
-page {
-  --primary: #10C9AE;
-  --primary-dark: #0BAD97;
-  --primary-light: #E6FBF7;
+.page {
+  padding-bottom: 48rpx;
 }
 
-/* 故障描述最多两行，避免长文本把列表撑乱 */
-.repair-desc {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+.topbar {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-bottom: 2rpx solid var(--border);
+}
+
+.topbar .seg {
+  flex: 1;
+  border-bottom: none;
+}
+
+.overdue-toggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-right: 24rpx;
+  font-size: 24rpx;
+  color: #4E5969;
+}
+
+.switch {
+  width: 72rpx;
+  height: 40rpx;
+  margin-left: 12rpx;
+  border-radius: 20rpx;
+  background: #E5E6EB;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.switch.on {
+  background: var(--primary);
+}
+
+.knob {
+  position: absolute;
+  left: 4rpx;
+  top: 4rpx;
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+
+.switch.on .knob {
+  left: 36rpx;
+}
+
+.list {
+  padding: 24rpx;
+}
+
+.repair-card {
+  position: relative;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
   overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(17, 24, 39, 0.04);
 }
 
-.repair-meta {
-  margin-top: 6rpx;
-  font-size: 22rpx;
-  color: #94a3b8;
+.repair-card.overdue {
+  border-left: 8rpx solid #F53F3F;
 }
 
-.repair-attach {
-  margin-top: 10rpx;
+.rc-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
 }
 
-.repair-side {
-  flex-direction: column;
-  align-items: flex-end;
+.rc-bike {
+  flex: 1;
+  font-size: 26rpx;
+  color: #4E5969;
 }
 
-.repair-side .btn-small {
-  margin: 12rpx 0 0 0;
+.rc-desc {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  color: #1F2329;
+}
+
+.rc-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.rc-thumb {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 8rpx;
+  background: #F2F3F5;
+  flex-shrink: 0;
+}
+
+.rc-meta {
+  flex: 1;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: #8C8C8C;
+}
+
+.rc-wait {
+  font-size: 24rpx;
+  color: #FF7D00;
+  flex-shrink: 0;
+}
+
+.rc-wait.danger {
+  color: #F53F3F;
+}
+
+.rc-action {
+  position: absolute;
+  right: 24rpx;
+  bottom: 24rpx;
 }

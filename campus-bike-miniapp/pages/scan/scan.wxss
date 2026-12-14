@@ -1,0 +1,115 @@
+.scan-root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scan-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #1F2329;
+}
+
+.camera-wrap {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.camera {
+  width: 100%;
+  height: 100%;
+}
+
+.camera-fallback {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.fallback-icon {
+  font-size: 100rpx;
+  margin-bottom: 24rpx;
+}
+
+/* 取景框 */
+.scan-frame {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 440rpx;
+  height: 440rpx;
+  transform: translate(-50%, -50%);
+}
+
+.corner {
+  position: absolute;
+  width: 48rpx;
+  height: 48rpx;
+  border: 6rpx solid #10C9AE;
+}
+
+.corner.tl { left: 0; top: 0; border-right: none; border-bottom: none; }
+.corner.tr { right: 0; top: 0; border-left: none; border-bottom: none; }
+.corner.bl { left: 0; bottom: 0; border-right: none; border-top: none; }
+.corner.br { right: 0; bottom: 0; border-left: none; border-top: none; }
+
+.scan-line {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 50%;
+  height: 4rpx;
+  background: #10C9AE;
+  box-shadow: 0 0 16rpx #10C9AE;
+  animation: scan 2s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0%, 100% { transform: translateY(-200rpx); }
+  50% { transform: translateY(200rpx); }
+}
+
+.scan-tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  text-align: center;
+  color: #fff;
+  font-size: 26rpx;
+}
+
+/* 手动输入 */
+.input-panel {
+  padding: 24rpx;
+  background: #fff;
+}
+
+/* 底部操作条 */
+.op-bar {
+  display: flex;
+  padding: 20rpx 0;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.op-item {
+  flex: 1;
+  text-align: center;
+  color: #fff;
+}
+
+.op-icon {
+  font-size: 44rpx;
+}
+
+.op-text {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+}

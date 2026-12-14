@@ -1,42 +1,117 @@
-/* 调度任务：青绿色系 */
-page {
-  --primary: #10C9AE;
-  --primary-dark: #0BAD97;
-  --primary-light: #E6FBF7;
+.page {
+  padding-bottom: 48rpx;
 }
 
-.section-tip {
-  margin-top: -12rpx;
-  margin-bottom: 8rpx;
-  font-size: 24rpx;
-  color: #94a3b8;
-}
-
-.field {
-  margin-bottom: 0;
-}
-
-.field-label {
-  margin: 0 0 12rpx;
-  font-size: 24rpx;
-  color: #64748b;
-}
-
-.task-title-row {
+.topbar {
   display: flex;
   align-items: center;
+  background: #fff;
+  border-bottom: 2rpx solid var(--border);
 }
 
-.task-title-row .row-title {
+.topbar .seg {
+  flex: 1;
+  border-bottom: none;
+}
+
+.sort-pill {
+  flex: none;
+  margin-right: 24rpx;
+  padding: 8rpx 24rpx;
+  border-radius: 24rpx;
+  background: #F2F3F5;
+  color: #4E5969;
+  font-size: 24rpx;
+}
+
+.list {
+  padding: 24rpx;
+}
+
+.task-card {
+  position: relative;
+  display: flex;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx 24rpx 24rpx 0;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(17, 24, 39, 0.04);
+}
+
+.bar {
+  width: 8rpx;
+  align-self: stretch;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.bar-ai {
+  background: var(--primary);
+}
+
+.bar-manual {
+  background: #D5D9DF;
+}
+
+.task-body {
   flex: 1;
   min-width: 0;
 }
 
-.task-title-row .tag {
-  flex-shrink: 0;
-  margin-left: 12rpx;
+.task-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.task-actions {
-  margin-left: 12rpx;
+.task-no {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2329;
+}
+
+.task-row2 {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+  font-size: 28rpx;
+  color: #1F2329;
+}
+
+.task-row2 .arrow {
+  margin: 0 16rpx;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.task-row2 .st {
+  max-width: 220rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.task-row3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #8C8C8C;
+}
+
+.ai-tag {
+  padding: 0 12rpx;
+  border-radius: 12rpx;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 20rpx;
+}
+
+.task-action {
+  display: flex;
+  align-items: center;
+  margin-left: 20rpx;
+  flex-shrink: 0;
 }

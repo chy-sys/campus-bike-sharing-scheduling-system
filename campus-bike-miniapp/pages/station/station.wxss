@@ -1,6 +1,224 @@
-/* 站点监控：青绿色系 */
-page {
-  --primary: #10C9AE;
-  --primary-dark: #0BAD97;
-  --primary-light: #E6FBF7;
+.page {
+  padding-bottom: 48rpx;
+}
+
+.topbar {
+  background: #fff;
+  padding: 20rpx 24rpx 16rpx;
+  border-bottom: 2rpx solid var(--border);
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+}
+
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  padding: 0 20rpx;
+  background: #F2F3F5;
+  border-radius: 36rpx;
+}
+
+.search-icon {
+  font-size: 26rpx;
+  margin-right: 12rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.view-toggle {
+  display: flex;
+  margin-left: 20rpx;
+  background: #F2F3F5;
+  border-radius: 36rpx;
+  padding: 4rpx;
+}
+
+.vt {
+  padding: 10rpx 28rpx;
+  border-radius: 32rpx;
+  font-size: 24rpx;
+  color: #8C8C8C;
+}
+
+.vt.on {
+  background: #fff;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.chips {
+  white-space: nowrap;
+  margin-top: 16rpx;
+}
+
+.chip {
+  display: inline-block;
+  padding: 8rpx 28rpx;
+  margin-right: 16rpx;
+  border-radius: 28rpx;
+  background: #F2F3F5;
+  color: #4E5969;
+  font-size: 24rpx;
+}
+
+.chip.on {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+/* 地图视图 */
+.map-wrap {
+  position: relative;
+}
+
+.map {
+  width: 100%;
+  /* 减去顶部工具栏与固定导航条（约 180rpx）的高度 */
+  height: calc(100vh - 460rpx);
+}
+
+.legend {
+  position: absolute;
+  left: 24rpx;
+  bottom: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  padding: 16rpx 20rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.12);
+}
+
+.lg-item {
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: #4E5969;
+}
+
+.dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+}
+
+.locate-btn {
+  position: absolute;
+  right: 24rpx;
+  bottom: 24rpx;
+  padding: 14rpx 28rpx;
+  background: #fff;
+  border-radius: 36rpx;
+  font-size: 26rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.12);
+}
+
+/* 列表视图 */
+.list {
+  padding: 24rpx;
+}
+
+.st-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(17, 24, 39, 0.04);
+}
+
+.st-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.st-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2329;
+}
+
+.st-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8C8C8C;
+}
+
+.st-meter {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.st-meter .meter {
+  flex: 1;
+}
+
+.st-rate {
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #1F2329;
+  flex-shrink: 0;
+}
+
+/* 半屏弹层 */
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sheet.show {
+  transform: translateY(0);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 24rpx 16rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1F2329;
+}
+
+.sheet-close {
+  color: #8C8C8C;
+  font-size: 32rpx;
+  padding: 8rpx;
+}
+
+.sheet-body {
+  padding: 0 24rpx 24rpx;
 }

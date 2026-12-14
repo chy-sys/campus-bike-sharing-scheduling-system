@@ -1,0 +1,10 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "消息通知",
+  "navigationBarBackgroundColor": "#10C9AE",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "ops-nav": "/components/ops-nav/ops-nav"
+  }
+}

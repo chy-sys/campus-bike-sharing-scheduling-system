@@ -122,5 +122,76 @@ App({
         });
     }
     return this._pricingPromise;
+  },
+
+  /** 格式化时间：ISO 字符串或时间戳 → "yyyy-MM-dd HH:mm" */
+  fmtDateTime(value, withSeconds) {
+    if (value === null || value === undefined || value === '') return '-';
+    let d;
+    if (typeof value === 'number') {
+      d = new Date(value);
+    } else {
+      const s = String(value).replace(/-/g, '/').replace('T', ' ').replace(/\.\d+/, '').replace(/\+.*$/, '');
+      d = new Date(s);
+    }
+    if (isNaN(d.getTime())) return String(value);
+    const p = (n) => (n < 10 ? '0' + n : '' + n);
+    const base = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return withSeconds ? base + ':' + p(d.getSeconds()) : base;
+  },
+
+  /** 相对时间：刚刚 / x分钟前 / x小时前 / x天前 */
+  timeAgo(value) {
+    if (value === null || value === undefined || value === '') return '-';
+    let t;
+    if (typeof value === 'number') {
+      t = value;
+    } else {
+      const d = new Date(String(value).replace(/-/g, '/').replace('T', ' ').replace(/\.\d+/, '').replace(/\+.*$/, ''));
+      t = d.getTime();
+    }
+    if (isNaN(t)) return String(value);
+    const diff = Date.now() - t;
+    if (diff < 0) return '刚刚';
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return '刚刚';
+    if (min < 60) return min + '分钟前';
+    const hour = Math.floor(min / 60);
+    if (hour < 24) return hour + '小时前';
+    return Math.floor(hour / 24) + '天前';
+  },
+
+  roleName(role) {
+    if (role === 2) return '管理员';
+    if (role === 1) return '运维人员';
+    return '普通用户';
+  },
+
+  faultName(type) {
+    const map = { 1: '刹车失灵', 2: '轮胎损坏', 3: '链条故障', 4: '电量不足', 5: '其他' };
+    return map[type] || '其他';
+  },
+
+  dispatchStatusText(status) {
+    const map = { 0: '待调度', 1: '进行中', 2: '已完成', 3: '已取消' };
+    return map[status] || '-';
+  },
+
+  repairStatusText(status) {
+    const map = { 0: '待处理', 1: '处理中', 2: '已修复', 3: '无法修复' };
+    return map[status] || '-';
+  },
+
+  bikeStatusText(status) {
+    const map = { 0: '故障', 1: '可用', 2: '使用中', 3: '维修中' };
+    return map[status] || '-';
+  },
+
+  /** 0-1 小数比率 → 百分数字符串（保留一位小数），空值返回 '-' */
+  pct(n) {
+    if (n === null || n === undefined || n === '') return '-';
+    const v = Number(n);
+    if (isNaN(v)) return '-';
+    return (Math.round(v * 1000) / 10) + '%';
   }
 });

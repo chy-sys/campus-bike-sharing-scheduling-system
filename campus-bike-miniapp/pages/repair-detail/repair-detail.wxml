@@ -1,0 +1,121 @@
+<ops-nav title="工单详情" />
+
+<view class="page page-with-footer" wx:if="{{order}}">
+
+  <!-- 状态头 -->
+  <view class="status-head">
+    <view class="sh-left">
+      <view class="sh-no">工单 #{{order.id}}</view>
+      <view class="sh-use">{{useText}}</view>
+    </view>
+    <text class="tag tag-on-gradient">{{statusText}}</text>
+  </view>
+
+  <!-- 故障信息卡 -->
+  <view class="card">
+    <view class="info-row"><text class="k">故障类型</text><text class="v">{{faultName}}{{order.priorityLevel === 2 ? ' · 紧急' : ''}}</text></view>
+    <view class="info-row"><text class="k">车辆</text><text class="v">#{{order.bikeId}}</text></view>
+    <view class="info-row"><text class="k">报修人</text><text class="v">#{{order.reporterId || '-'}}</text></view>
+    <view class="info-row"><text class="k">报修时间</text><text class="v">{{reportTimeText}}</text></view>
+    <view class="info-row"><text class="k">故障描述</text><text class="v desc">{{order.description || '无描述'}}</text></view>
+    <view class="info-row loc-row">
+      <text class="k">报修位置</text>
+      <text class="v">{{order.longitude ? order.longitude + ', ' + order.latitude : '未提供'}}</text>
+      <text wx:if="{{order.longitude}}" class="nav-link" bindtap="navigate">导航</text>
+    </view>
+  </view>
+
+  <!-- 现场照片九宫格 -->
+  <view class="card" wx:if="{{images.length > 0}}">
+    <view class="card-title">现场照片</view>
+    <view class="img-grid">
+      <image
+        wx:for="{{images}}"
+        wx:key="*this"
+        class="img"
+        src="{{item}}"
+        mode="aspectFill"
+        data-url="{{item}}"
+        data-urls="{{images}}"
+        bindtap="previewImage"
+      />
+    </view>
+  </view>
+
+  <!-- 处理区（受理后） -->
+  <view class="card" wx:if="{{order.status === 1}}">
+    <view class="card-title">处理</view>
+    <view class="field">
+      <view class="field-label">处理照片（留存闭环证据）</view>
+      <view class="img-grid">
+        <view class="img-wrap" wx:for="{{handlePhotos}}" wx:key="*this">
+          <image class="img" src="{{item}}" mode="aspectFill" />
+          <view class="img-del" data-index="{{index}}" catchtap="removeHandlePhoto">✕</view>
+        </view>
+        <view class="img-add" bindtap="addHandlePhoto">＋</view>
+      </view>
+    </view>
+    <view class="field">
+      <view class="field-label">处理说明</view>
+      <textarea class="textarea" placeholder="记录检修 / 处理情况" value="{{handleResult}}" bindinput="onHandleResult"></textarea>
+    </view>
+  </view>
+
+  <!-- 时间轴 -->
+  <view class="card">
+    <view class="card-title">处理进度</view>
+    <view class="timeline">
+      <view class="tl-item {{item.active ? 'on' : ''}}" wx:for="{{timeline}}" wx:key="label">
+        <view class="tl-dot"></view>
+        <view class="tl-main">
+          <view class="tl-label">{{item.label}}</view>
+          <view class="tl-time">{{item.time}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户评价 -->
+  <view class="card" wx:if="{{order.ratingScore}}">
+    <view class="card-title">用户评价</view>
+    <view class="rate-stars">{{order.ratingScore}} 星</view>
+    <view class="rate-comment">{{order.ratingComment || ''}}</view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="footer-bar">
+    <block wx:if="{{order.status === 0}}">
+      <button class="btn" bindtap="assign">受理</button>
+    </block>
+    <block wx:elif="{{order.status === 1}}">
+      <button class="btn" bindtap="openFinish">办结</button>
+    </block>
+    <block wx:else>
+      <button class="btn disabled">已办结</button>
+    </block>
+  </view>
+
+</view>
+
+<!-- 办结弹层 -->
+<view wx:if="{{showFinish}}" class="mask" bindtap="closeFinish"></view>
+<view class="sheet {{showFinish ? 'show' : ''}}">
+  <view class="sheet-head">
+    <text class="sheet-title">办结工单</text>
+    <text class="sheet-close" bindtap="closeFinish">✕</text>
+  </view>
+  <view class="sheet-body">
+    <view class="field">
+      <view class="field-label">办结结果</view>
+      <view class="choice">
+        <view class="choice-item {{fixChoice === 'fix' ? 'on' : ''}}" data-v="fix" bindtap="chooseFix">已修复</view>
+        <view class="choice-item {{fixChoice === 'unfix' ? 'on' : ''}}" data-v="unfix" bindtap="chooseFix">无法修复</view>
+      </view>
+    </view>
+    <view class="field" wx:if="{{fixChoice === 'unfix'}}">
+      <view class="field-label">无法修复原因（必填）</view>
+      <textarea class="textarea" placeholder="请说明无法修复的原因" value="{{unfixReason}}" bindinput="onUnfixReason"></textarea>
+    </view>
+    <button class="btn" bindtap="submitFinish">提交办结</button>
+  </view>
+</view>

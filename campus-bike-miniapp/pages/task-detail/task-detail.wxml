@@ -1,0 +1,86 @@
+<ops-nav title="任务详情" />
+
+<view class="page page-with-footer" wx:if="{{task}}">
+
+  <!-- 地图卡 -->
+  <view class="map-card">
+    <map
+      class="map"
+      latitude="{{toStation ? toStation.latitude : 0}}"
+      longitude="{{toStation ? toStation.longitude : 0}}"
+      scale="15"
+      markers="{{markers}}"
+      polyline="{{polyline}}"
+    ></map>
+    <view class="nav-btn" bindtap="navigate">导航</view>
+  </view>
+
+  <!-- 信息卡 -->
+  <view class="card">
+    <view class="head-row">
+      <text class="title">任务 #{{task.id}}</text>
+      <text class="tag {{statusClass}}">{{statusText}}</text>
+    </view>
+    <view class="info-row"><text class="k">调出站点</text><text class="v">{{fromStation ? fromStation.name : '站点#' + task.fromStationId}}</text></view>
+    <view class="info-row"><text class="k">调入站点</text><text class="v">{{toStation ? toStation.name : '站点#' + task.toStationId}}</text></view>
+    <view class="info-row"><text class="k">建议数量</text><text class="v">{{task.bikeCount}} 辆</text></view>
+    <view class="info-row"><text class="k">优先级</text><text class="v">{{priorityText}}</text></view>
+    <view class="info-row"><text class="k">备注</text><text class="v">{{task.remark || '无'}}</text></view>
+    <view class="info-row"><text class="k">派发人</text><text class="v">{{task.operatorId ? '运维 #' + task.operatorId : '系统自动'}}</text></view>
+    <view class="info-row"><text class="k">派发时间</text><text class="v">{{dispatchTime}}</text></view>
+  </view>
+
+  <!-- 时间轴 -->
+  <view class="card">
+    <view class="card-title">执行进度</view>
+    <view class="timeline">
+      <view class="tl-item {{item.active ? 'on' : ''}}" wx:for="{{timeline}}" wx:key="key">
+        <view class="tl-dot"></view>
+        <view class="tl-main">
+          <view class="tl-label">{{item.label}}</view>
+          <view class="tl-time">{{item.time}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="footer-bar">
+    <block wx:if="{{task.status === 0}}">
+      <text class="btn-text" bindtap="cancelTask">取消</text>
+      <button class="btn" bindtap="start">接单 · 开始执行</button>
+    </block>
+    <block wx:elif="{{task.status === 1}}">
+      <button class="btn" bindtap="openFinish">完成上报</button>
+    </block>
+    <block wx:else>
+      <button class="btn disabled">已结束</button>
+    </block>
+  </view>
+
+</view>
+
+<!-- 完成上报弹层 -->
+<view wx:if="{{showFinish}}" class="mask" bindtap="closeFinish"></view>
+<view class="sheet {{showFinish ? 'show' : ''}}">
+  <view class="sheet-head">
+    <text class="sheet-title">完成上报</text>
+    <text class="sheet-close" bindtap="closeFinish">✕</text>
+  </view>
+  <view class="sheet-body">
+    <view class="field">
+      <view class="field-label">实搬数量</view>
+      <view class="stepper">
+        <view class="stepper-btn" bindtap="minus">−</view>
+        <input class="stepper-input" type="number" value="{{realCount}}" bindinput="onRealCount" />
+        <view class="stepper-btn" bindtap="plus">＋</view>
+      </view>
+      <view wx:if="{{realCount !== task.bikeCount}}" class="stepper-tip">与建议数量不一致，请在备注中说明原因</view>
+    </view>
+    <view class="field">
+      <view class="field-label">备注</view>
+      <textarea class="textarea" placeholder="补充说明（如差异原因）" value="{{remark}}" bindinput="onRemark"></textarea>
+    </view>
+    <button class="btn {{submitting ? 'disabled' : ''}}" bindtap="submitFinish">{{submitting ? '提交中…' : '提交'}}</button>
+  </view>
+</view>

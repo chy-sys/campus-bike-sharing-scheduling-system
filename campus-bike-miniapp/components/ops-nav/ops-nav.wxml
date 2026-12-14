@@ -1,0 +1,10 @@
+<view class="ops-nav-fixed" style="padding-top: {{statusBarHeight}}px;">
+  <view class="ops-nav-inner" style="height: {{navHeight}}px;">
+    <view class="ops-nav-left">
+      <home-btn />
+    </view>
+    <view class="ops-nav-title">{{title}}</view>
+  </view>
+</view>
+
+<view class="ops-nav-holder" style="height: {{totalHeight}}px;"></view>

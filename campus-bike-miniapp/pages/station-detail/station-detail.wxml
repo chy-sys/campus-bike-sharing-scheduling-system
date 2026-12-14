@@ -1,0 +1,77 @@
+<ops-nav title="站点详情" />
+
+<view class="page page-with-footer" wx:if="{{station}}">
+
+  <!-- 头部 -->
+  <view class="card">
+    <view class="head-row">
+      <view class="head-left">
+        <text class="title">{{station.name}}</text>
+      </view>
+      <text class="tag {{rateClass}}">{{rateLabel}}</text>
+    </view>
+    <view class="sub">{{station.area || '未分区'}}</view>
+
+    <!-- 容量 -->
+    <view class="cap-row">
+      <text class="num">{{station.currentCount}}<text class="cap-unit"> / {{station.capacity}}</text></text>
+      <text class="cap-pct">{{rateText}}</text>
+    </view>
+    <view class="meter">
+      <view class="meter-fill {{barClass}}" style="width: {{rate}}%"></view>
+    </view>
+
+    <!-- 预警条 -->
+    <view class="advice {{adviceType}}">{{advice}}</view>
+  </view>
+
+  <!-- 场内车辆 -->
+  <view class="card">
+    <view class="card-title">场内车辆（{{bikes.length}}）</view>
+    <block wx:if="{{bikes.length > 0}}">
+      <view class="row" wx:for="{{bikes}}" wx:key="id" data-id="{{item.id}}" bindtap="goBike">
+        <view class="row-main">
+          <view class="row-title">{{item.bikenumber}}</view>
+          <view class="row-sub">电量 {{item.batteryText}}</view>
+        </view>
+        <view class="row-side">
+          <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty">场内暂无车辆</view>
+  </view>
+
+  <!-- 底部固定栏 -->
+  <view class="footer-bar">
+    <button class="btn" bindtap="openDispatch">发起调度</button>
+  </view>
+
+</view>
+
+<!-- 发起调度弹层 -->
+<view wx:if="{{showDispatch}}" class="mask" bindtap="closeDispatch"></view>
+<view class="sheet {{showDispatch ? 'show' : ''}}">
+  <view class="sheet-head">
+    <text class="sheet-title">发起调度</text>
+    <text class="sheet-close" bindtap="closeDispatch">✕</text>
+  </view>
+  <view class="sheet-body">
+    <view class="field">
+      <view class="field-label">调出站点</view>
+      <view class="fixed-val">{{station.name}}</view>
+    </view>
+    <view class="field">
+      <view class="field-label">调入站点（仅低负荷站点可选）</view>
+      <picker range="{{targetNames}}" value="{{targetIndex}}" bindchange="onTargetChange">
+        <view class="picker-val">{{targetNames.length > 0 ? targetNames[targetIndex] : '暂无可调入站点'}}<text class="row-arrow">›</text></view>
+      </picker>
+    </view>
+    <view class="field">
+      <view class="field-label">调度数量</view>
+      <input class="input" type="number" value="{{count}}" bindinput="onCount" />
+    </view>
+    <button class="btn" bindtap="submitDispatch">创建调度任务</button>
+  </view>
+</view>

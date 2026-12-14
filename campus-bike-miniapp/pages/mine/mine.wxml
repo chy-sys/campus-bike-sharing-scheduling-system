@@ -1,0 +1,95 @@
+<ops-nav title="我的" />
+
+<view class="container">
+
+  <!-- 身份区 -->
+  <view class="identity">
+    <view class="avatar">{{avatarText}}</view>
+    <view class="identity-main">
+      <view class="identity-name">
+        <text class="name">{{userInfo.userName || '运维人员'}}</text>
+        <text class="role-badge">{{roleName}}</text>
+      </view>
+      <view class="identity-sub">工号 {{jobNo}} · {{phoneMasked}}</view>
+    </view>
+  </view>
+
+  <!-- 工作量 -->
+  <view class="card" wx:if="{{stats}}">
+    <view class="card-title">我的工作量</view>
+    <view class="work-grid">
+      <view class="work-item">
+        <view class="work-label">今日调度</view>
+        <view class="work-value">{{stats.todayDispatch}}</view>
+      </view>
+      <view class="work-item">
+        <view class="work-label">完成任务</view>
+        <view class="work-value primary">{{stats.finishedDispatch}}</view>
+      </view>
+      <view class="work-item">
+        <view class="work-label">办结工单</view>
+        <view class="work-value primary">{{stats.finishedRepair}}</view>
+      </view>
+      <view class="work-item">
+        <view class="work-label">在线时长</view>
+        <view class="work-value">{{onlineText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="card">
+    <view class="cell" bindtap="goTaskRecords">
+      <view class="cell-icon icon-t">调</view>
+      <view class="cell-title">我的任务记录</view>
+      <text class="row-arrow">›</text>
+    </view>
+    <view class="cell" bindtap="goRepairRecords">
+      <view class="cell-icon icon-r">修</view>
+      <view class="cell-title">我的工单记录</view>
+      <text class="row-arrow">›</text>
+    </view>
+    <view class="cell">
+      <view class="cell-icon icon-n">信</view>
+      <view class="cell-title">消息提醒</view>
+      <view class="switch {{msgNotifyOn ? 'on' : ''}}" bindtap="toggleNotify"><view class="knob"></view></view>
+    </view>
+    <view class="cell" bindtap="openFeedback">
+      <view class="cell-icon icon-f">意</view>
+      <view class="cell-title">意见反馈</view>
+      <text class="row-arrow">›</text>
+    </view>
+    <view class="cell" bindtap="showAbout">
+      <view class="cell-icon icon-a">关</view>
+      <view class="cell-title">关于系统</view>
+      <text class="row-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-wrap">
+    <button class="btn" bindtap="logout">退出登录</button>
+  </view>
+
+  <view class="version">校园单车调度 · 运维端 v{{version}}</view>
+
+</view>
+
+<!-- 意见反馈半屏弹层 -->
+<view wx:if="{{showFeedback}}" class="mask" bindtap="closeFeedback"></view>
+<view class="sheet {{showFeedback ? 'show' : ''}}">
+  <view class="sheet-head">
+    <text class="sheet-title">意见反馈</text>
+    <text class="sheet-close" bindtap="closeFeedback">✕</text>
+  </view>
+  <view class="sheet-body">
+    <textarea
+      class="textarea"
+      placeholder="请描述你遇到的问题或建议（演示环境，仅本地保存）"
+      value="{{feedbackText}}"
+      bindinput="onFeedbackInput"
+      maxlength="500"
+    ></textarea>
+    <button class="btn feedback-btn" bindtap="submitFeedback">提交</button>
+  </view>
+</view>

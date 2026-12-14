@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "车辆作业",
+  "navigationBarBackgroundColor": "#10C9AE",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "ops-nav": "/components/ops-nav/ops-nav"
+  }
+}

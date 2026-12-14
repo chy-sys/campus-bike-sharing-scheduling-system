@@ -1,59 +1,50 @@
-<view class="container">
+<ops-nav title="调度任务" />
 
-  <view class="card">
-    <view class="card-title">智能调度建议</view>
-    <view class="section-tip">根据站点实时负荷自动生成</view>
-    <block wx:if="{{suggest.length > 0}}">
-      <view class="row" wx:for="{{suggest}}" wx:key="index">
-        <view class="row-main">
-          <view class="row-title">{{item.fromStationName}} → {{item.toStationName}}</view>
-          <view class="row-sub">负荷 {{item.fromRateText}} → {{item.toRateText}}，建议调 {{item.bikeCount}} 辆</view>
-        </view>
-        <text class="btn btn-small btn-primary row-side" data-index="{{index}}" bindtap="useSuggest">采用</text>
-      </view>
-    </block>
-    <view wx:else class="empty">当前各站点负荷均衡，无需调度</view>
+<view class="page">
+
+  <!-- 顶部分段 + 排序 -->
+  <view class="topbar">
+    <view class="seg">
+      <view
+        wx:for="{{['pending','doing','done']}}"
+        wx:key="*this"
+        class="seg-item {{seg === item ? 'active' : ''}}"
+        data-seg="{{item}}"
+        bindtap="onSegChange"
+      >{{item === 'pending' ? '待接' : (item === 'doing' ? '进行中' : '已完成')}}</view>
+    </view>
+    <view class="sort-pill" bindtap="onSortToggle">{{sortBy === 'priority' ? '优先级' : '距离'}} ⇅</view>
   </view>
 
-  <view class="card">
-    <view class="card-title">创建调度任务</view>
-    <view class="field">
-      <view class="field-label">调出站点 ID</view>
-      <input class="input" placeholder="请输入调出站点 ID" value="{{fromId}}" bindinput="onFromId" />
-    </view>
-    <view class="field">
-      <view class="field-label">调入站点 ID</view>
-      <input class="input" placeholder="请输入调入站点 ID" value="{{toId}}" bindinput="onToId" />
-    </view>
-    <view class="field">
-      <view class="field-label">调度数量</view>
-      <input class="input" placeholder="请输入调度车辆数" value="{{count}}" bindinput="onCount" />
-    </view>
-    <button class="btn" bindtap="createTask">创建任务</button>
-  </view>
-
-  <view class="card">
-    <view class="card-title">调度任务列表</view>
+  <!-- 任务列表 -->
+  <view class="list">
     <block wx:if="{{tasks.length > 0}}">
-      <view class="row" wx:for="{{tasks}}" wx:key="id">
-        <view class="row-main">
-          <view class="task-title-row">
-            <text class="row-title">#{{item.id}} {{item.fromStationId}} → {{item.toStationId}}</text>
+      <view class="task-card" wx:for="{{tasks}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="bar {{item.priority === 'ai' ? 'bar-ai' : 'bar-manual'}}"></view>
+        <view class="task-body">
+          <view class="task-row1">
+            <text class="task-no">任务 #{{item.id}}</text>
             <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
           </view>
-          <view class="row-sub">{{item.bikeCount}} 辆{{item.remark ? ' · ' + item.remark : ''}}</view>
+          <view class="task-row2">
+            <text class="st">{{item.fromName}}</text>
+            <text class="arrow">→</text>
+            <text class="st">{{item.toName}}</text>
+          </view>
+          <view class="task-row3">
+            <text>{{item.distText}} · {{item.bikeCount}} 辆 · {{item.timeText}}</text>
+            <text wx:if="{{item.ai}}" class="ai-tag">智能</text>
+          </view>
         </view>
-        <view class="row-side task-actions" wx:if="{{item.status === 0}}">
-          <text class="btn btn-small btn-primary" data-id="{{item.id}}" bindtap="startTask">开始</text>
-          <text class="btn btn-small btn-danger" data-id="{{item.id}}" bindtap="cancelTask">取消</text>
-        </view>
-        <view class="row-side task-actions" wx:elif="{{item.status === 1}}">
-          <text class="btn btn-small btn-success" data-id="{{item.id}}" bindtap="finishTask">完成</text>
-          <text class="btn btn-small btn-danger" data-id="{{item.id}}" bindtap="cancelTask">取消</text>
+        <view class="task-action" wx:if="{{item.status === 0}}">
+          <text class="btn-sm" data-id="{{item.id}}" catchtap="accept">接单</text>
         </view>
       </view>
     </block>
-    <view wx:else class="empty">暂无调度任务</view>
+    <view wx:else class="empty">
+      <view class="empty-icon">📭</view>
+      <view>{{seg === 'pending' ? '当前没有待接任务' : (seg === 'doing' ? '当前没有进行中的任务' : '还没有完成记录')}}</view>
+    </view>
   </view>
 
 </view>

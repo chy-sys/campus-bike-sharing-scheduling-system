@@ -1,0 +1,3 @@
+<view class="home-btn {{mode === 'abs' ? 'abs' : 'inline'}}" bindtap="goHome" hover-class="home-btn-hover" hover-stay-time="100">
+  <view class="home-ico"></view>
+</view>

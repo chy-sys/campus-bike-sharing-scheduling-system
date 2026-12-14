@@ -1,64 +1,114 @@
+<ops-nav title="工作台" />
+
 <view class="container">
 
-  <view class="card profile-card" wx:if="{{userInfo}}">
+  <!-- 顶部身份条 -->
+  <view class="identity">
     <view class="avatar">{{avatarText}}</view>
-    <view class="profile-info">
-      <view class="profile-name">{{userInfo.userName || '运维人员'}}</view>
-      <view class="profile-meta">{{roleName}} · {{userInfo.phone || '-'}}</view>
+    <view class="identity-main">
+      <view class="identity-name">
+        <text class="name">{{userInfo.userName || '运维人员'}}</text>
+        <text class="role-badge">{{roleName}}</text>
+      </view>
+      <view class="identity-phone">{{phoneMasked}}</view>
     </view>
-    <text class="tag tag-ok">在线</text>
+    <view class="bell" bindtap="goMessages">
+      <text class="bell-icon">🔔</text>
+      <view wx:if="{{unread > 0}}" class="bell-dot">{{unread > 99 ? '99+' : unread}}</view>
+    </view>
   </view>
 
+  <!-- 离线提示条 -->
+  <view wx:if="{{offline}}" class="offline-tip">当前显示的是本地缓存数据，联网后自动更新</view>
+
+  <!-- 今日待办三宫格 -->
+  <view class="card todo-card">
+    <view class="todo-grid">
+      <view class="todo-item" data-type="task" bindtap="goTodo">
+        <view class="todo-label">待接任务</view>
+        <view class="todo-num">{{todos.task}}</view>
+      </view>
+      <view class="todo-item" data-type="repair" bindtap="goTodo">
+        <view class="todo-label">待处理工单</view>
+        <view class="todo-num">{{todos.repair}}</view>
+      </view>
+      <view class="todo-item" data-type="warn" bindtap="goTodo">
+        <view class="todo-label">预警站点</view>
+        <view class="todo-num warn">{{todos.warn}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口四宫格 -->
+  <view class="card">
+    <view class="grid-4">
+      <view class="grid-item" data-key="scan" bindtap="goQuick">
+        <view class="grid-icon icon-a">扫</view>
+        <view class="grid-text">扫码作业</view>
+      </view>
+      <view class="grid-item" data-key="station" bindtap="goQuick">
+        <view class="grid-icon icon-b">站</view>
+        <view class="grid-text">站点监控</view>
+      </view>
+      <view class="grid-item" data-key="stats" bindtap="goQuick">
+        <view class="grid-icon icon-c">统</view>
+        <view class="grid-text">数据统计</view>
+      </view>
+      <view class="grid-item" data-key="suggest" bindtap="goQuick">
+        <view class="grid-icon icon-d">调</view>
+        <view class="grid-text">调度建议</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 运营概览 -->
   <view class="card" wx:if="{{stats}}">
     <view class="card-title">运营概览</view>
-    <view class="stats">
-      <view class="stat">
-        <view class="stat-label">车辆总数</view>
-        <view class="stat-value">{{stats.bikeTotal}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">可用车辆</view>
-        <view class="stat-value">{{stats.bikeAvailable}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">故障车辆</view>
-        <view class="stat-value stat-danger">{{stats.bikeFault}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">车辆周转率</view>
-        <view class="stat-value">{{stats.bikeTurnoverRate}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">车辆故障率</view>
-        <view class="stat-value stat-warn">{{faultRateText}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">工单办结率</view>
-        <view class="stat-value">{{repairFinishRateText}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">订单总数</view>
-        <view class="stat-value">{{stats.orderTotal}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">今日订单</view>
-        <view class="stat-value">{{stats.orderToday}}</view>
-      </view>
-      <view class="stat">
-        <view class="stat-label">调度任务</view>
-        <view class="stat-value">{{stats.dispatchTotal}}</view>
-      </view>
+    <view class="overview-grid">
+      <view class="ov-item"><view class="ov-label">车辆总数</view><view class="ov-value">{{stats.bikeTotal}}</view></view>
+      <view class="ov-item"><view class="ov-label">可用车辆</view><view class="ov-value primary">{{stats.bikeAvailable}}</view></view>
+      <view class="ov-item"><view class="ov-label">故障车辆</view><view class="ov-value danger">{{stats.bikeFault}}</view></view>
+      <view class="ov-item"><view class="ov-label">车辆周转率</view><view class="ov-value">{{turnoverText}}</view></view>
+      <view class="ov-item"><view class="ov-label">车辆故障率</view><view class="ov-value warn">{{faultRateText}}</view></view>
+      <view class="ov-item"><view class="ov-label">工单办结率</view><view class="ov-value primary">{{finishRateText}}</view></view>
     </view>
   </view>
 
-  <view class="card" wx:if="{{!stats}}">
-    <view class="empty">暂无统计数据</view>
-  </view>
-
+  <!-- 今日动态 -->
   <view class="card">
-    <view class="card-title">账号</view>
-    <view class="account-tip">退出后需要重新登录才能查看运营数据</view>
-    <button class="btn btn-soft" bindtap="logout">退出登录</button>
+    <view class="card-title">今日动态</view>
+    <block wx:if="{{dynamics.length > 0}}">
+      <view class="row" wx:for="{{dynamics}}" wx:key="key" data-type="{{item.type}}" data-id="{{item.id}}" bindtap="goDynamic">
+        <view class="dyn-icon">{{item.icon}}</view>
+        <view class="row-main">
+          <view class="row-title">{{item.text}}</view>
+        </view>
+        <view class="row-side"><text class="sub">{{item.time}}</text><text class="row-arrow">›</text></view>
+      </view>
+    </block>
+    <view wx:else class="empty">暂无动态</view>
   </view>
 
+</view>
+
+<!-- 调度建议半屏弹层 -->
+<view wx:if="{{showSuggest}}" class="mask" bindtap="closeSuggest"></view>
+<view class="sheet {{showSuggest ? 'show' : ''}}">
+  <view class="sheet-head">
+    <text class="sheet-title">智能调度建议</text>
+    <text class="sheet-close" bindtap="closeSuggest">✕</text>
+  </view>
+  <view class="sheet-body">
+    <view class="section-tip">根据站点实时负荷自动生成</view>
+    <block wx:if="{{suggestList.length > 0}}">
+      <view class="sug-item" wx:for="{{suggestList}}" wx:key="index">
+        <view class="row-main">
+          <view class="row-title">{{item.fromStationName}} → {{item.toStationName}}</view>
+          <view class="row-sub">负荷 {{item.fromRateText}} → {{item.toRateText}}，建议调 {{item.bikeCount}} 辆</view>
+        </view>
+        <text class="btn-sm ghost" data-index="{{index}}" bindtap="adoptSuggest">采用</text>
+      </view>
+    </block>
+    <view wx:else class="empty">当前各站点负荷均衡，无需调度</view>
+  </view>
 </view>

@@ -1,0 +1,105 @@
+<ops-nav title="车辆作业" />
+
+<view class="page" wx:if="{{bike}}">
+
+  <!-- 车辆信息卡 -->
+  <view class="card">
+    <view class="head-row">
+      <view class="head-left">
+        <text class="num-accent title">{{bike.bikenumber}}</text>
+      </view>
+      <text class="tag {{statusClass}}">{{statusText}}</text>
+    </view>
+    <view class="battery-block">
+      <view class="battery-ring">
+        <text class="battery-num">{{batteryText}}</text>
+        <text class="battery-label">电量</text>
+      </view>
+      <view class="battery-right">
+        <view class="meter">
+          <view class="meter-fill {{batteryClass}}" style="width: {{batteryWidth}}%"></view>
+        </view>
+        <view class="info-line">所属站点：{{stationName}}</view>
+        <view class="info-line">最近上报：{{updateTimeText}}</view>
+      </view>
+    </view>
+    <view wx:if="{{readOnly}}" class="readonly-tip">车辆使用中，仅可查看，不可操作</view>
+  </view>
+
+  <!-- 位置小地图 -->
+  <view class="card">
+    <view class="card-title">当前位置</view>
+    <map
+      wx:if="{{hasLocation}}"
+      class="mini-map"
+      latitude="{{center.latitude}}"
+      longitude="{{center.longitude}}"
+      scale="16"
+      markers="{{markers}}"
+    ></map>
+    <view wx:else class="empty">暂无位置信息</view>
+  </view>
+
+  <!-- 操作按钮组 -->
+  <view class="card">
+    <view class="op-grid">
+      <view class="op-btn" bindtap="toggleShelf">
+        <view class="op-icon">{{bike.status === 3 ? '上架' : '下架'}}</view>
+        <view class="op-name">{{bike.status === 3 ? '上架' : '下架'}}</view>
+      </view>
+      <view class="op-btn" bindtap="changeBattery">
+        <view class="op-icon">🔋</view>
+        <view class="op-name">换电</view>
+      </view>
+      <view class="op-btn" bindtap="openFault">
+        <view class="op-icon">⚠️</view>
+        <view class="op-name">故障标记</view>
+      </view>
+      <view class="op-btn" bindtap="openStatus">
+        <view class="op-icon">🔄</view>
+        <view class="op-name">状态更新</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作记录 -->
+  <view class="card">
+    <view class="card-title">操作记录</view>
+    <block wx:if="{{opLog.length > 0}}">
+      <view class="row" wx:for="{{opLog}}" wx:key="index">
+        <view class="row-main"><view class="row-title">{{item.text}}</view></view>
+        <view class="row-side"><text class="sub">{{item.time}}</text></view>
+      </view>
+    </block>
+    <view wx:else class="empty">暂无操作记录</view>
+  </view>
+
+</view>
+
+<!-- 故障类型弹层 -->
+<view wx:if="{{showFault}}" class="mask" bindtap="closeFault"></view>
+<view class="sheet {{showFault ? 'show' : ''}}">
+  <view class="sheet-head">
+    <text class="sheet-title">选择故障类型</text>
+    <text class="sheet-close" bindtap="closeFault">✕</text>
+  </view>
+  <view class="sheet-body">
+    <view class="opt-list">
+      <view class="opt-item" wx:for="{{faultTypes}}" wx:key="*this" data-index="{{index}}" bindtap="chooseFault">{{item}}</view>
+    </view>
+  </view>
+</view>
+
+<!-- 状态更新弹层 -->
+<view wx:if="{{showStatus}}" class="mask" bindtap="closeStatus"></view>
+<view class="sheet {{showStatus ? 'show' : ''}}">
+  <view class="sheet-head">
+    <text class="sheet-title">更新车辆状态</text>
+    <text class="sheet-close" bindtap="closeStatus">✕</text>
+  </view>
+  <view class="sheet-body">
+    <view class="opt-list">
+      <view class="opt-item" wx:for="{{statusOptions}}" wx:key="*this" data-index="{{index}}" bindtap="chooseStatus">{{item}}</view>
+    </view>
+  </view>
+</view>

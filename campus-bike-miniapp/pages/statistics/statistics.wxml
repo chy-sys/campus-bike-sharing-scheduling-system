@@ -1,0 +1,99 @@
+<ops-nav title="数据统计" />
+
+<view class="page">
+
+  <!-- 时间切换 -->
+  <view class="topbar">
+    <view class="seg">
+      <view
+        wx:for="{{['today','week','month']}}"
+        wx:key="*this"
+        class="seg-item {{period === item ? 'active' : ''}}"
+        data-period="{{item}}"
+        bindtap="onPeriod"
+      >{{item === 'today' ? '今日' : (item === 'week' ? '本周' : '本月')}}</view>
+    </view>
+  </view>
+
+  <!-- 区域筛选 -->
+  <scroll-view wx:if="{{areas.length > 0}}" scroll-x class="area-bar" enhanced show-scrollbar="{{false}}">
+    <view class="area-scroll">
+      <view class="chip {{activeArea === '' ? 'active' : ''}}" data-area="" bindtap="onArea">全部</view>
+      <view
+        class="chip {{activeArea === item ? 'active' : ''}}"
+        wx:for="{{areas}}"
+        wx:key="*this"
+        data-area="{{item}}"
+        bindtap="onArea"
+      >{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 四指标卡 -->
+  <view class="metrics">
+    <block wx:if="{{loading}}">
+      <view class="metric-cell" wx:for="{{[1,2,3,4]}}" wx:key="*this">
+        <view class="skeleton skel-label"></view>
+        <view class="skeleton skel-value"></view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="metric-cell" wx:for="{{metrics}}" wx:key="label">
+        <view class="metric-label">{{item.label}}</view>
+        <view class="metric-value">{{item.value}}</view>
+        <view class="metric-sub {{item.subClass}}">{{item.sub}}</view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 近7日趋势 -->
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">近7日趋势</text>
+      <view class="legend">
+        <text class="lg-item"><text class="lg-dot dot-dispatch"></text>调度</text>
+        <text class="lg-item"><text class="lg-dot dot-order"></text>订单</text>
+      </view>
+    </view>
+    <canvas type="2d" id="trendChart" class="chart"></canvas>
+  </view>
+
+  <!-- 站点负荷排行 -->
+  <view class="card">
+    <view class="card-title">站点负荷排行{{activeArea ? ' · ' + activeArea : ''}}</view>
+    <block wx:if="{{ranking.length > 0}}">
+      <view class="rank-item" wx:for="{{ranking}}" wx:key="id">
+        <view class="rank-row">
+          <text class="rank-name ellipsis">{{item.rank}}. {{item.name}}</text>
+          <text class="rank-meta">{{item.count}}/{{item.cap}} · {{item.rate}}%</text>
+        </view>
+        <view class="rank-bar"><view class="rank-fill" style="width: {{item.barWidth}}%;"></view></view>
+      </view>
+    </block>
+    <view wx:else class="empty">该区域暂无站点数据</view>
+  </view>
+
+  <!-- 我的工作量 -->
+  <view class="card" wx:if="{{mine}}">
+    <view class="card-title">我的工作量</view>
+    <view class="work-grid">
+      <view class="work-item">
+        <view class="work-label">今日调度</view>
+        <view class="work-value">{{mine.todayDispatch}}</view>
+      </view>
+      <view class="work-item">
+        <view class="work-label">完成任务</view>
+        <view class="work-value primary">{{mine.finishedDispatch}}</view>
+      </view>
+      <view class="work-item">
+        <view class="work-label">办结工单</view>
+        <view class="work-value primary">{{mine.finishedRepair}}</view>
+      </view>
+      <view class="work-item">
+        <view class="work-label">在线时长</view>
+        <view class="work-value">{{onlineText}}</view>
+      </view>
+    </view>
+  </view>
+
+</view>

@@ -1,6 +1,10 @@
 {
+  "navigationStyle": "custom",
   "navigationBarTitleText": "调度任务",
   "navigationBarBackgroundColor": "#10C9AE",
   "navigationBarTextStyle": "white",
-  "usingComponents": {}
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "ops-nav": "/components/ops-nav/ops-nav"
+  }
 }

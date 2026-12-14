@@ -1,0 +1,173 @@
+.page {
+  padding: 24rpx 24rpx 48rpx;
+}
+
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.head-left .title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.battery-block {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+}
+
+.battery-ring {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+  border: 10rpx solid var(--primary-light);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.battery-num {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1F2329;
+  line-height: 1;
+}
+
+.battery-label {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #8C8C8C;
+}
+
+.battery-right {
+  flex: 1;
+  margin-left: 32rpx;
+}
+
+.info-line {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #4E5969;
+}
+
+.readonly-tip {
+  margin-top: 20rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 8rpx;
+  background: #FFF7E8;
+  color: #FF7D00;
+  font-size: 24rpx;
+}
+
+.mini-map {
+  width: 100%;
+  height: 300rpx;
+  border-radius: 12rpx;
+}
+
+/* 操作按钮组 */
+.op-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8rpx;
+}
+
+.op-btn {
+  width: 50%;
+  box-sizing: border-box;
+  padding: 16rpx 8rpx;
+  text-align: center;
+}
+
+.op-icon {
+  height: 88rpx;
+  border-radius: 16rpx;
+  background: #F2F3F5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  color: #4E5969;
+}
+
+.op-name {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #1F2329;
+}
+
+/* 弹层 */
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sheet.show {
+  transform: translateY(0);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 24rpx 16rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1F2329;
+}
+
+.sheet-close {
+  color: #8C8C8C;
+  font-size: 32rpx;
+  padding: 8rpx;
+}
+
+.sheet-body {
+  padding: 0 24rpx 24rpx;
+}
+
+.opt-item {
+  padding: 28rpx 24rpx;
+  border-bottom: 2rpx solid #F2F3F5;
+  font-size: 28rpx;
+  color: #1F2329;
+}
+
+.opt-item:active {
+  background: #F7F8FA;
+}

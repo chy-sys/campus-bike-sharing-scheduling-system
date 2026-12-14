@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "任务详情",
+  "navigationBarBackgroundColor": "#10C9AE",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "ops-nav": "/components/ops-nav/ops-nav"
+  }
+}

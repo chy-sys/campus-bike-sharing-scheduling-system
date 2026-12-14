@@ -1,0 +1,237 @@
+.page {
+  padding-bottom: 48rpx;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-bottom: 2rpx solid var(--border);
+}
+
+.topbar .seg {
+  flex: 1;
+  border-bottom: none;
+}
+
+/* 区域筛选 */
+.area-bar {
+  background: #fff;
+  white-space: nowrap;
+}
+
+.area-scroll {
+  display: inline-flex;
+  padding: 16rpx 24rpx;
+}
+
+.chip {
+  flex: none;
+  margin-right: 16rpx;
+  padding: 8rpx 28rpx;
+  border-radius: 28rpx;
+  background: #F2F3F5;
+  color: #4E5969;
+  font-size: 24rpx;
+}
+
+.chip.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* 四指标卡：两列两行 */
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 20rpx 12rpx 0;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 12rpx 0;
+  box-shadow: 0 2rpx 8rpx rgba(17, 24, 39, 0.04);
+}
+
+.metric-cell {
+  width: 50%;
+  box-sizing: border-box;
+  padding: 20rpx 28rpx;
+}
+
+.metric-cell:nth-child(odd) {
+  border-right: 2rpx solid #F2F3F5;
+}
+
+.metric-cell:nth-child(-n+2) {
+  border-bottom: 2rpx solid #F2F3F5;
+}
+
+.metric-label {
+  font-size: 24rpx;
+  color: #8C8C8C;
+}
+
+.metric-value {
+  margin-top: 12rpx;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #1F2329;
+  line-height: 1.1;
+}
+
+.metric-sub {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #C9CDD4;
+}
+
+.metric-sub.delta-up {
+  color: #10C9AE;
+}
+
+.metric-sub.delta-down {
+  color: #F53F3F;
+}
+
+/* 卡片通用 */
+.card {
+  margin: 20rpx 24rpx 0;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(17, 24, 39, 0.04);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2329;
+}
+
+.card-head .card-title {
+  margin-bottom: 0;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+}
+
+.lg-item {
+  display: flex;
+  align-items: center;
+  margin-left: 24rpx;
+  font-size: 22rpx;
+  color: #8C8C8C;
+}
+
+.lg-dot {
+  width: 16rpx;
+  height: 16rpx;
+  margin-right: 8rpx;
+  border-radius: 4rpx;
+}
+
+.dot-dispatch { background: #10C9AE; }
+.dot-order { background: #FF7D00; }
+
+.chart {
+  width: 100%;
+  height: 320rpx;
+}
+
+/* 站点排行 */
+.rank-item {
+  padding: 16rpx 0;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.rank-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: #1F2329;
+}
+
+.rank-meta {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: #8C8C8C;
+}
+
+.rank-bar {
+  height: 10rpx;
+  border-radius: 5rpx;
+  background: #F2F3F5;
+  overflow: hidden;
+}
+
+.rank-fill {
+  height: 100%;
+  border-radius: 5rpx;
+  background: linear-gradient(90deg, #10C9AE, #0BAD97);
+}
+
+/* 我的工作量 */
+.work-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8rpx;
+}
+
+.work-item {
+  width: 50%;
+  box-sizing: border-box;
+  padding: 20rpx 16rpx;
+}
+
+.work-item:nth-child(odd) {
+  border-right: 2rpx solid #F2F3F5;
+}
+
+.work-item:nth-child(-n+2) {
+  border-bottom: 2rpx solid #F2F3F5;
+}
+
+.work-label {
+  font-size: 24rpx;
+  color: #8C8C8C;
+}
+
+.work-value {
+  margin-top: 8rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1F2329;
+}
+
+.work-value.primary {
+  color: #10C9AE;
+}
+
+/* 骨架屏 */
+.skel-label {
+  width: 120rpx;
+  height: 24rpx;
+  border-radius: 8rpx;
+}
+
+.skel-value {
+  width: 160rpx;
+  height: 48rpx;
+  margin-top: 12rpx;
+  border-radius: 8rpx;
+}

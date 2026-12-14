@@ -1,0 +1,50 @@
+<view class="scan-root">
+
+  <ops-nav title="扫码作业" />
+
+  <view class="scan-page">
+
+    <!-- 相机预览 -->
+    <view class="camera-wrap">
+      <block wx:if="{{cameraReady}}">
+        <camera class="camera" device-position="back" flash="{{flash}}" binderror="onCameraError"></camera>
+        <view class="scan-frame">
+          <view class="corner tl"></view>
+          <view class="corner tr"></view>
+          <view class="corner bl"></view>
+          <view class="corner br"></view>
+          <view class="scan-line"></view>
+        </view>
+        <view class="scan-tip">对准车身码或站点码</view>
+      </block>
+      <view wx:else class="camera-fallback">
+        <view class="fallback-icon">📷</view>
+        <view class="sub">相机不可用，请使用扫码或手动输入</view>
+      </view>
+    </view>
+
+    <!-- 手动输入 -->
+    <view class="input-panel" wx:if="{{showInput}}">
+      <input class="input" placeholder="输入车辆编号（如 BK0001）或站点名" value="{{inputCode}}" bindinput="onInputCode" />
+      <button class="btn" bindtap="submitInput">确认</button>
+    </view>
+
+    <!-- 底部操作条 -->
+    <view class="op-bar">
+      <view class="op-item" bindtap="toggleFlash">
+        <view class="op-icon">🔦</view>
+        <view class="op-text">{{flash === 'on' ? '关闭手电' : '手电筒'}}</view>
+      </view>
+      <view class="op-item" bindtap="scanCode">
+        <view class="op-icon">📎</view>
+        <view class="op-text">扫码</view>
+      </view>
+      <view class="op-item" bindtap="toggleInput">
+        <view class="op-icon">⌨️</view>
+        <view class="op-text">手动输入</view>
+      </view>
+    </view>
+
+  </view>
+
+</view>

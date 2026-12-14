@@ -1,0 +1,41 @@
+:host {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.home-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2rpx 10rpx rgba(17, 24, 39, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-btn.inline {
+  margin-right: 16rpx;
+}
+
+.home-btn.abs {
+  position: absolute;
+  top: 20rpx;
+  left: 20rpx;
+  z-index: 6;
+}
+
+.home-btn-hover {
+  opacity: 0.7;
+}
+
+.home-ico {
+  width: 32rpx;
+  height: 32rpx;
+  background-color: #10C9AE;
+  -webkit-mask: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2.5 11.2V21h7v-5.5h5V21h7V11.2L12 3z'/%3E%3C/svg%3E") no-repeat 50% 50%;
+  mask: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2.5 11.2V21h7v-5.5h5V21h7V11.2L12 3z'/%3E%3C/svg%3E") no-repeat 50% 50%;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}

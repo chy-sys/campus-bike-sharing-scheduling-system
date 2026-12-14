@@ -2,10 +2,17 @@
   "pages": [
     "pages/index/index",
     "pages/dispatch/dispatch",
-    "pages/station/station",
-    "pages/bike/bike",
     "pages/repair/repair",
+    "pages/mine/mine",
     "pages/login/login",
+    "pages/task-detail/task-detail",
+    "pages/station/station",
+    "pages/station-detail/station-detail",
+    "pages/scan/scan",
+    "pages/bike-operation/bike-operation",
+    "pages/repair-detail/repair-detail",
+    "pages/statistics/statistics",
+    "pages/messages/messages",
     "pages/ride/ride",
     "pages/myorder/myorder",
     "pages/myrepair/myrepair",
@@ -31,19 +38,15 @@
       },
       {
         "pagePath": "pages/dispatch/dispatch",
-        "text": "调度"
-      },
-      {
-        "pagePath": "pages/station/station",
-        "text": "站点"
-      },
-      {
-        "pagePath": "pages/bike/bike",
-        "text": "车辆"
+        "text": "调度任务"
       },
       {
         "pagePath": "pages/repair/repair",
         "text": "工单"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
       }
     ]
   },

@@ -1,20 +1,86 @@
-<view class="container">
+<ops-nav title="站点监控" />
 
-  <view class="card">
-    <view class="card-title">站点实时监控（共 {{stations.length}} 个）</view>
-    <block wx:if="{{stations.length > 0}}">
-      <view class="row" wx:for="{{stations}}" wx:key="id">
-        <view class="row-main">
-          <view class="row-title">{{item.name}}</view>
-          <view class="row-sub">{{item.area || '未分区'}} · 在站 {{item.currentCount}} / 容量 {{item.capacity}}</view>
+<view class="page">
+
+  <!-- 顶部：搜索 + 区域筛选 + 切换 -->
+  <view class="topbar">
+    <view class="search-row">
+      <view class="search">
+        <text class="search-icon">🔍</text>
+        <input class="search-input" placeholder="搜索站点名" value="{{keyword}}" bindinput="onKeyword" />
+      </view>
+      <view class="view-toggle">
+        <text class="vt {{viewMode === 'list' ? 'on' : ''}}" data-mode="list" bindtap="switchView">列表</text>
+        <text class="vt {{viewMode === 'map' ? 'on' : ''}}" data-mode="map" bindtap="switchView">地图</text>
+      </view>
+    </view>
+    <scroll-view class="chips" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="chip {{activeArea === '' ? 'on' : ''}}" data-area="" bindtap="onArea">全部</view>
+      <view class="chip {{activeArea === item ? 'on' : ''}}" wx:for="{{areas}}" wx:key="*this" data-area="{{item}}" bindtap="onArea">{{item}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 地图视图 -->
+  <view class="map-wrap" wx:if="{{viewMode === 'map'}}">
+    <map
+      class="map"
+      latitude="{{center.latitude}}"
+      longitude="{{center.longitude}}"
+      scale="15"
+      markers="{{markers}}"
+      bindmarkertap="onMarkerTap"
+    ></map>
+    <view class="legend">
+      <view class="lg-item"><text class="dot" style="background:#10C9AE"></text>正常</view>
+      <view class="lg-item"><text class="dot" style="background:#FF7D00"></text>低负荷</view>
+      <view class="lg-item"><text class="dot" style="background:#F53F3F"></text>满负荷</view>
+    </view>
+    <view class="locate-btn" bindtap="locate">📍 我的位置</view>
+  </view>
+
+  <!-- 列表视图 -->
+  <view class="list" wx:else>
+    <block wx:if="{{filtered.length > 0}}">
+      <view class="st-card" wx:for="{{filtered}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="st-head">
+          <text class="st-name">{{item.name}}</text>
+          <text class="tag {{item.rateClass}}">{{item.rateLabel}}</text>
+        </view>
+        <view class="st-sub">{{item.area || '未分区'}} · 在站 {{item.currentCount}} / 容量 {{item.capacity}}</view>
+        <view class="st-meter">
           <view class="meter">
             <view class="meter-fill {{item.barClass}}" style="width: {{item.rate}}%"></view>
           </view>
+          <text class="st-rate">{{item.rateText}}</text>
         </view>
-        <text class="tag row-side {{item.rateClass}}">{{item.rateText}}</text>
       </view>
     </block>
-    <view wx:else class="empty">暂无站点数据</view>
+    <view wx:else class="empty">
+      <view class="empty-icon">📍</view>
+      <view>暂无站点数据</view>
+      <text class="empty-action" bindtap="load">刷新</text>
+    </view>
   </view>
 
+</view>
+
+<!-- 站点半屏弹层 -->
+<view wx:if="{{popup}}" class="mask" bindtap="closePopup"></view>
+<view class="sheet {{popup ? 'show' : ''}}">
+  <view class="sheet-head">
+    <view>
+      <view class="sheet-title">{{popup.name}}</view>
+      <view class="sub">{{popup.area || '未分区'}} · 在站 {{popup.currentCount}} / 容量 {{popup.capacity}}</view>
+    </view>
+    <text class="sheet-close" bindtap="closePopup">✕</text>
+  </view>
+  <view class="sheet-body">
+    <view class="st-meter">
+      <view class="meter">
+        <view class="meter-fill {{popup.barClass}}" style="width: {{popup.rate}}%"></view>
+      </view>
+      <text class="st-rate">{{popup.rateText}}</text>
+    </view>
+    <button class="btn" data-id="{{popup.id}}" bindtap="goDetail">查看站点详情</button>
+  </view>
 </view>

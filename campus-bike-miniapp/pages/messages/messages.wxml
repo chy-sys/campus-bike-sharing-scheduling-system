@@ -1,0 +1,57 @@
+<ops-nav title="消息通知" />
+
+<view class="page">
+
+  <!-- 分类标签 + 全部已读 -->
+  <view class="topbar">
+    <view class="tabs">
+      <view
+        wx:for="{{['all','task','repair','system']}}"
+        wx:key="*this"
+        class="tab {{tab === item ? 'active' : ''}}"
+        data-tab="{{item}}"
+        bindtap="onTab"
+      >{{item === 'all' ? '全部' : (item === 'task' ? '任务' : (item === 'repair' ? '工单' : '系统'))}}</view>
+    </view>
+    <view class="mark-all" bindtap="markAll">全部已读</view>
+  </view>
+
+  <!-- 消息列表 -->
+  <view class="list">
+    <block wx:if="{{loading}}">
+      <view class="msg-item" wx:for="{{[1,2,3,4]}}" wx:key="*this">
+        <view class="skeleton msg-icon-skel"></view>
+        <view class="msg-main">
+          <view class="skeleton skel-line w60"></view>
+          <view class="skeleton skel-line w90"></view>
+        </view>
+      </view>
+    </block>
+    <block wx:elif="{{viewList.length > 0}}">
+      <view
+        class="msg-item {{item.read ? '' : 'unread'}}"
+        wx:for="{{viewList}}"
+        wx:key="id"
+        data-type="{{item.type}}"
+        data-id="{{item.id}}"
+        data-bizid="{{item.bizId}}"
+        bindtap="onMessage"
+      >
+        <view class="msg-icon {{item.typeClass}}">{{item.typeIcon}}</view>
+        <view class="msg-main">
+          <view class="msg-title {{item.read ? '' : 'bold'}}">{{item.title}}</view>
+          <view class="msg-summary ellipsis">{{item.summary}}</view>
+        </view>
+        <view class="msg-side">
+          <view class="msg-time">{{item.timeText}}</view>
+          <view wx:if="{{!item.read}}" class="unread-dot"></view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty">
+      <view class="empty-icon">📭</view>
+      <view>暂无消息，开启提醒后新任务会主动通知你</view>
+    </view>
+  </view>
+
+</view>

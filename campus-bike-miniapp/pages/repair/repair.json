@@ -1,7 +1,10 @@
 {
-  "navigationBarTitleText": "运维工单",
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "工单",
   "navigationBarBackgroundColor": "#10C9AE",
   "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
-  "usingComponents": {}
+  "usingComponents": {
+    "ops-nav": "/components/ops-nav/ops-nav"
+  }
 }

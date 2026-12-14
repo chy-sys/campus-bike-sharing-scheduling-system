@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "扫码作业",
+  "navigationBarBackgroundColor": "#1F2329",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "ops-nav": "/components/ops-nav/ops-nav"
+  }
+}
