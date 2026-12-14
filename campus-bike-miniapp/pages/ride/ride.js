@@ -172,6 +172,9 @@ Page({
           }))
         });
 
+        // 与订单/报修/我的保持一致：使用原生导航栏，仅切换标题
+        wx.setNavigationBarTitle({ title: riding ? '骑行中' : '扫码用车' });
+
         if (!riding) {
           this.stopTimer();
           return;

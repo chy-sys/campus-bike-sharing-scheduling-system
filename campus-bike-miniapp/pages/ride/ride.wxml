@@ -1,11 +1,3 @@
-<navigation-bar
-  title="{{riding ? '骑行中' : '扫码用车'}}"
-  background="#10C9AE"
-  color="#ffffff"
-  back="{{false}}">
-  <view slot="left" class="nav-brand">校园单车</view>
-</navigation-bar>
-
 <view class="container page-with-tabbar">
 
   <!-- ============ 骑行中 ============ -->

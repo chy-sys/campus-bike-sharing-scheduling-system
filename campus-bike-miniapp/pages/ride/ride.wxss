@@ -20,13 +20,6 @@ page {
   margin-bottom: 32rpx;
 }
 
-/* 自定义导航左侧品牌字 */
-.nav-brand {
-  font-size: 26rpx;
-  color: #ffffff;
-  opacity: 0.92;
-}
-
 /* ---------- 骑行中 ---------- */
 .riding-wrap {
   /* 结算按钮回归文档流，随页面滚动，无需为悬浮栏预留空间 */
