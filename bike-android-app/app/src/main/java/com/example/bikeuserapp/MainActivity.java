@@ -69,7 +69,6 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvStationCount;
     private TextView tvPanelEmpty;
     private TextView tvRidingStatus;
-    private TextView tvCampus;
 
     private StationAdapter stationAdapter;
 
@@ -127,9 +126,6 @@ public class MainActivity extends AppCompatActivity {
         tvStationCount = findViewById(R.id.tv_station_count);
         tvPanelEmpty = findViewById(R.id.tv_panel_empty);
         tvRidingStatus = findViewById(R.id.tv_riding_status);
-        tvCampus = findViewById(R.id.tv_campus);
-
-        tvCampus.setText(getString(R.string.campus_name));
 
         BottomNav.bind(this, BottomNav.TAB_HOME);
 
@@ -161,6 +157,9 @@ public class MainActivity extends AppCompatActivity {
         tabStations.setOnClickListener(v -> showTab(false));
 
         findViewById(R.id.btn_scan).setOnClickListener(v ->
+                scanLauncher.launch(new Intent(this, ScanActivity.class)));
+
+        findViewById(R.id.iv_scan_in_search).setOnClickListener(v ->
                 scanLauncher.launch(new Intent(this, ScanActivity.class)));
 
         ImageView btnLayers = findViewById(R.id.btn_layers);

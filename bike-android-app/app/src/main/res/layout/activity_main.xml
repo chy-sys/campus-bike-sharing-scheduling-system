@@ -18,31 +18,80 @@
         android:layout_marginEnd="16dp"
         android:orientation="vertical">
 
+        <!-- 标题行：品牌 + 消息铃铛 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:contentDescription="品牌"
+                android:src="@drawable/ic_bike"
+                android:tint="@color/primary_dark" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="校园共享单车"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:text="绿色出行 · 低碳校园 · 从你我做起"
+                    android:textColor="@color/text_hint"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_circle_white"
+                android:elevation="3dp">
+
+                <ImageView
+                    android:id="@+id/iv_message"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="消息"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_bell"
+                    android:tint="@color/text_secondary" />
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="9dp"
+                    android:layout_marginEnd="9dp"
+                    android:background="@drawable/bg_dot_red" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- 悬浮搜索框：搜索站点 / 车辆编号，右侧扫码 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
             android:elevation="3dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="14dp"
-            android:paddingEnd="10dp">
-
-            <TextView
-                android:id="@+id/tv_campus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/campus_name"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="18dp"
-                android:layout_marginStart="10dp"
-                android:layout_marginEnd="10dp"
-                android:background="@color/divider" />
+            android:paddingEnd="6dp">
 
             <ImageView
                 android:layout_width="18dp"
@@ -58,7 +107,7 @@
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@null"
-                android:hint="搜索站点名称或车辆编号"
+                android:hint="搜索站点 / 车辆编号"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:singleLine="true"
@@ -67,13 +116,13 @@
                 android:textSize="13sp" />
 
             <ImageView
-                android:id="@+id/iv_message"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:contentDescription="消息"
-                android:padding="3dp"
-                android:src="@drawable/ic_bell"
-                android:tint="@color/text_secondary" />
+                android:id="@+id/iv_scan_in_search"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="扫码开锁"
+                android:padding="7dp"
+                android:src="@drawable/ic_scan"
+                android:tint="@color/primary_dark" />
         </LinearLayout>
 
         <!-- 骑行中悬浮条：回到首页后仍能返回骑行页 -->
