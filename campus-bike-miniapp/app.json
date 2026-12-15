@@ -31,22 +31,31 @@
     "selectedColor": "#10C9AE",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
+    "position": "bottom",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "工作台"
+        "text": "工作台",
+        "iconPath": "images/tab/home.png",
+        "selectedIconPath": "images/tab/home-active.png"
       },
       {
         "pagePath": "pages/dispatch/dispatch",
-        "text": "调度任务"
+        "text": "调度任务",
+        "iconPath": "images/tab/dispatch.png",
+        "selectedIconPath": "images/tab/dispatch-active.png"
       },
       {
         "pagePath": "pages/repair/repair",
-        "text": "工单"
+        "text": "工单",
+        "iconPath": "images/tab/repair.png",
+        "selectedIconPath": "images/tab/repair-active.png"
       },
       {
         "pagePath": "pages/mine/mine",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "images/tab/mine.png",
+        "selectedIconPath": "images/tab/mine-active.png"
       }
     ]
   },
