@@ -34,6 +34,11 @@
     var playMarker = null;
     var showBikes = true;
 
+    var mapScript = null;
+    var mapInitArgs = null;
+    var mapRetry = 0;
+    var MAP_MAX_RETRY = 3;
+
     /** 初始化地图：key 为空时给出提示，不加载地图脚本 */
     function initMap(key, secret, lng, lat) {
         var tip = document.getElementById('tip');
@@ -44,25 +49,82 @@
         if (secret) {
             window._AMapSecurityConfig = { securityJsCode: secret };
         }
-        var script = document.createElement('script');
-        script.src = 'https://webapi.amap.com/maps?v=2.0&key=' + key;
-        script.onload = function () {
-            tip.style.display = 'none';
-            map = new AMap.Map('container', {
-                zoom: 16,
-                center: [lng || 108.2913, lat || 22.8437],
-                viewMode: '2D'
-            });
-            renderStations();
-            renderBikes();
-            if (pendingTrack && pendingTrack.length) {
-                drawTrack(pendingTrack);
+        mapInitArgs = { key: key, lng: lng, lat: lat };
+        if (map) {
+            return;
+        }
+        mapRetry = 0;
+        tip.style.display = '';
+        tip.innerHTML = '地图加载中...';
+        loadAmapScript();
+    }
+
+    /** 加载高德地图脚本：失败自动重试，重试耗尽后提供手动重试 */
+    function loadAmapScript() {
+        var tip = document.getElementById('tip');
+        if (window.AMap && window.AMap.Map) {
+            onMapScriptReady();
+            return;
+        }
+        if (mapScript && mapScript.parentNode) {
+            mapScript.parentNode.removeChild(mapScript);
+        }
+        var args = mapInitArgs || {};
+        mapScript = document.createElement('script');
+        mapScript.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(args.key || '') + '&_t=' + Date.now();
+        mapScript.onload = function () {
+            if (window.AMap && window.AMap.Map) {
+                onMapScriptReady();
+            } else {
+                onMapScriptError();
             }
         };
-        script.onerror = function () {
-            tip.innerHTML = '地图脚本加载失败，请检查网络连接。';
+        mapScript.onerror = function () {
+            onMapScriptError();
         };
-        document.head.appendChild(script);
+        document.head.appendChild(mapScript);
+    }
+
+    function onMapScriptReady() {
+        var tip = document.getElementById('tip');
+        var args = mapInitArgs || {};
+        tip.style.display = 'none';
+        if (map) {
+            return;
+        }
+        map = new AMap.Map('container', {
+            zoom: 16,
+            center: [args.lng || 108.2913, args.lat || 22.8437],
+            viewMode: '2D'
+        });
+        renderStations();
+        renderBikes();
+        if (pendingTrack && pendingTrack.length) {
+            drawTrack(pendingTrack);
+        }
+    }
+
+    function onMapScriptError() {
+        var tip = document.getElementById('tip');
+        if (mapRetry < MAP_MAX_RETRY) {
+            mapRetry++;
+            tip.style.display = '';
+            tip.innerHTML = '地图加载失败，正在重试（' + mapRetry + '/' + MAP_MAX_RETRY + '）...';
+            setTimeout(loadAmapScript, 1500);
+            return;
+        }
+        tip.style.display = '';
+        tip.innerHTML = '地图脚本加载失败，请检查网络连接。'
+            + '<br><br><span id="mapRetryBtn" style="display:inline-block;padding:8px 22px;'
+            + 'border-radius:18px;background:#16C79A;color:#fff;font-size:14px;">点击重试</span>';
+        var btn = document.getElementById('mapRetryBtn');
+        if (btn) {
+            btn.onclick = function () {
+                mapRetry = 0;
+                tip.innerHTML = '地图加载中...';
+                loadAmapScript();
+            };
+        }
     }
 
     /** 站点打点：颜色按余量区分，点击进入站点详情 */
