@@ -44,6 +44,13 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <WebView
+                android:id="@+id/web_map"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:background="@drawable/bg_card"
+                android:elevation="2dp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

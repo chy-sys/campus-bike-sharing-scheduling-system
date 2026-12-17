@@ -27,12 +27,18 @@ public class RideOrder {
     public static final int APPEAL_PENDING = 1;
     public static final int APPEAL_REFUNDED = 2;
 
+    /** 开锁方式：1扫码 2手选（列表点选） */
+    public static final int UNLOCK_SCAN = 1;
+    public static final int UNLOCK_MANUAL = 2;
+
     @TableId(type = IdType.AUTO)
     private Long id;
     /** 订单号 */
     private String orderNo;
     private Long userId;
     private Long bikeId;
+    /** 开锁方式：1扫码 2手选，用于统计扫码失败率等 */
+    private Integer unlockType;
     private Long startStationId;
     /** 起点经纬度 */
     private BigDecimal startLongitude;

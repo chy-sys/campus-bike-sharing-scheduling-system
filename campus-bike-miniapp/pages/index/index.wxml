@@ -50,6 +50,10 @@
         <view class="grid-icon icon-b">站</view>
         <view class="grid-text">站点监控</view>
       </view>
+      <view class="grid-item" data-key="bike" bindtap="goQuick">
+        <view class="grid-icon icon-e">车</view>
+        <view class="grid-text">车辆运维</view>
+      </view>
       <view class="grid-item" data-key="stats" bindtap="goQuick">
         <view class="grid-icon icon-c">统</view>
         <view class="grid-text">数据统计</view>

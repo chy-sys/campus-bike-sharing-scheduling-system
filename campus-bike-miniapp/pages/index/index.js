@@ -164,6 +164,7 @@ Page({
     const key = e.currentTarget.dataset.key;
     if (key === 'scan') wx.navigateTo({ url: '/pages/scan/scan' });
     else if (key === 'station') wx.navigateTo({ url: '/pages/station/station' });
+    else if (key === 'bike') wx.navigateTo({ url: '/pages/bike/bike' });
     else if (key === 'stats') wx.navigateTo({ url: '/pages/statistics/statistics' });
     else if (key === 'suggest') this.openSuggest();
   },

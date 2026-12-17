@@ -52,8 +52,8 @@ file:
 app:
   mock-location:
     enabled: ${MOCK_LOCATION_ENABLED:false}
-    longitude: 108.2913      # 西校园图书馆站附近（GCJ-02）
-    latitude: 22.8437
+    longitude: 108.29409     # 西校园图书馆站附近（GCJ-02）
+    latitude: 22.84004
 
 # 高德地图（站点电子围栏与路径规划，未配置 key 时相关能力不可用）
 amap:

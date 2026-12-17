@@ -8,9 +8,15 @@ import java.math.BigDecimal;
 public interface RideOrderService {
 
     /**
-     * 开始骑行：校验车辆可用、用户无未结束订单，扣减起始站点车辆数
+     * 开始骑行：校验车辆可用、用户无未结束订单，扣减起始站点车辆数。
+     * <p>unlockType=2（手选）时额外做用户定位与车辆坐标的距离校验，防止远程占车。
+     *
+     * @param unlockType 开锁方式：1扫码 2手选
+     * @param longitude  用户当前定位经度（手选必填）
+     * @param latitude   用户当前定位纬度（手选必填）
      */
-    Long startRide(Long userId, Long bikeId, Long startStationId);
+    Long startRide(Long userId, Long bikeId, Long startStationId,
+                   Integer unlockType, BigDecimal longitude, BigDecimal latitude);
 
     /**
      * 结束骑行：计算时长与费用，更新车辆归属站点，增加目的站点车辆数

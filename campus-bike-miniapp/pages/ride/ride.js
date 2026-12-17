@@ -520,7 +520,7 @@ Page({
               wx.showToast({ title: '该车辆当前不可使用', icon: 'none' });
               return;
             }
-            this.confirmStart(bike);
+            this.confirmStart(bike, 1);
           })
           .catch(() => { });
       },
@@ -540,14 +540,14 @@ Page({
       return;
     }
     const bike = this.data.bikes[idx];
-    this.confirmStart(bike);
+    this.confirmStart(bike, 2);
   },
 
   /**
    * 扫码后、开锁前的确认弹层
    * 用户决定「骑不骑」的那一刻，必须看到价格与余额
    */
-  confirmStart(bike) {
+  confirmStart(bike, unlockType) {
     if (this.data.starting) return;
     const rules = this.data.rules;
     if (!rules) {
@@ -580,26 +580,34 @@ Page({
           wx.navigateTo({ url: '/pages/wallet/wallet' });
           return;
         }
-        this.startRide(bike.id, bike.stationId);
+        this.startRide(bike.id, bike.stationId, unlockType);
       }
     });
   },
 
   /** 开锁用车：POST /api/orders/start */
-  startRide(bikeId, stationId) {
+  startRide(bikeId, stationId, unlockType) {
     if (!stationId) {
       wx.showToast({ title: '该车辆未绑定站点，暂不可租', icon: 'none' });
       return;
     }
     if (this.data.starting) return;
+    const body = { bikeId: bikeId, startStationId: stationId, unlockType: unlockType || 1 };
+    // 手选开锁需上报用户定位，后端据此做距离校验
+    if (this.location) {
+      body.longitude = this.location.longitude;
+      body.latitude = this.location.latitude;
+    }
     this.setData({ starting: true });
-    app.request('/api/orders/start', 'POST', { bikeId: bikeId, startStationId: stationId })
+    app.request('/api/orders/start', 'POST', body)
       .then(() => {
         wx.showToast({ title: '开锁成功', icon: 'success' });
         this.setData({ pickedBikeIndex: -1, pickedBikeLabel: '' });
         this.init();
       })
-      .catch(() => { })
+      .catch((err) => {
+        wx.showToast({ title: (err && err.msg) || '开锁失败', icon: 'none' });
+      })
       .finally(() => this.setData({ starting: false }));
   }
 });

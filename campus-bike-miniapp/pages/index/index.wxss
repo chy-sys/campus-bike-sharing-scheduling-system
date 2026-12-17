@@ -130,7 +130,7 @@
 }
 
 .grid-item {
-  width: 25%;
+  width: 20%;
   text-align: center;
   padding: 16rpx 0;
 }
@@ -152,6 +152,7 @@
 .icon-b { background: linear-gradient(135deg, #4C9AFF, #2563EB); }
 .icon-c { background: linear-gradient(135deg, #FF9A3D, #FF7D00); }
 .icon-d { background: linear-gradient(135deg, #A78BFA, #7C3AED); }
+.icon-e { background: linear-gradient(135deg, #F06B7F, #E53E5E); }
 
 .grid-text {
   font-size: 24rpx;

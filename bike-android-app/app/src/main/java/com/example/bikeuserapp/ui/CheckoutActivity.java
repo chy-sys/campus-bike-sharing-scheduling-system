@@ -4,6 +4,10 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
@@ -11,6 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.example.bikeuserapp.R;
 import com.example.bikeuserapp.service.RideTrackingService;
@@ -53,6 +58,8 @@ public class CheckoutActivity extends AppCompatActivity {
     private boolean hasLocation;
     private boolean bindingSpinner;
     private boolean submitting;
+    private WebView webMap;
+    private boolean webReady;
 
     private TextView tvStation;
     private TextView tvParkingTag;
@@ -92,15 +99,14 @@ public class CheckoutActivity extends AppCompatActivity {
         tvRule = findViewById(R.id.tv_rule);
         spStation = findViewById(R.id.sp_end_station);
         btnConfirm = findViewById(R.id.btn_confirm);
+        webMap = findViewById(R.id.web_map);
 
         findViewById(R.id.tv_back).setOnClickListener(v -> finish());
         findViewById(R.id.btn_relocate).setOnClickListener(v -> locate());
-        findViewById(R.id.btn_nav).setOnClickListener(v -> {
-            if (selected != null) {
-                LocationUtil.navigate(this, selected.lng, selected.lat, selected.name);
-            }
-        });
+        findViewById(R.id.btn_nav).setOnClickListener(v -> navToStation());
         btnConfirm.setOnClickListener(v -> confirm());
+
+        setupMap();
 
         spStation.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -111,6 +117,7 @@ public class CheckoutActivity extends AppCompatActivity {
                 selected = stations.get(position);
                 bindSelected();
                 checkParking();
+                planRoute();
             }
 
             @Override
@@ -226,6 +233,7 @@ public class CheckoutActivity extends AppCompatActivity {
                 myLng = lng;
                 myLat = lat;
                 rebuildSpinner();
+                runJs("setRider(" + lng + "," + lat + ")");
             }
 
             @Override
@@ -273,6 +281,7 @@ public class CheckoutActivity extends AppCompatActivity {
         selected = stations.get(index);
         bindSelected();
         checkParking();
+        planRoute();
     }
 
     private void bindSelected() {
@@ -405,8 +414,7 @@ public class CheckoutActivity extends AppCompatActivity {
             new AlertDialog.Builder(this)
                     .setTitle("还车位置不合规")
                     .setMessage("当前位置不在 " + selected.name + " 的电子围栏内，是否导航到站点？")
-                    .setPositiveButton("导航前往", (dialog, which) ->
-                            LocationUtil.navigate(this, selected.lng, selected.lat, selected.name))
+                    .setPositiveButton("导航前往", (dialog, which) -> navToStation())
                     .setNegativeButton("取消", null)
                     .show();
             return;
@@ -471,6 +479,94 @@ public class CheckoutActivity extends AppCompatActivity {
             stopService(new Intent(this, RideTrackingService.class));
         } catch (Exception ignored) {
         }
+    }
+
+    private void setupMap() {
+        WebSettings settings = webMap.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        webMap.setBackgroundColor(ContextCompat.getColor(this, android.R.color.transparent));
+        webMap.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        webMap.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                webReady = true;
+                double centerLng = selected != null ? selected.lng : 108.2913;
+                double centerLat = selected != null ? selected.lat : 22.8437;
+                view.evaluateJavascript("initMap('" + getString(R.string.amap_js_key) + "','"
+                        + getString(R.string.amap_js_secret) + "',"
+                        + centerLng + "," + centerLat + ")", null);
+                if (hasLocation) {
+                    view.evaluateJavascript("setRider(" + myLng + "," + myLat + ")", null);
+                    planRoute();
+                }
+            }
+        });
+        webMap.loadUrl("file:///android_asset/map.html");
+    }
+
+    private void navToStation() {
+        if (selected == null) {
+            toast("请先选择还车站点");
+            return;
+        }
+        if (!hasLocation) {
+            toast("正在定位，定位后自动规划路线…");
+            locate();
+            return;
+        }
+        planRoute();
+        toast("正在规划到「" + selected.name + "」的路线…");
+    }
+
+    private void planRoute() {
+        if (selected == null || !hasLocation || selected.lng == 0 || selected.lat == 0) {
+            return;
+        }
+        runJs("planRoute(" + myLng + "," + myLat + "," + selected.lng + "," + selected.lat + ")");
+    }
+
+    private void runJs(String js) {
+        if (webMap == null) {
+            return;
+        }
+        if (webReady) {
+            webMap.evaluateJavascript(js, null);
+        }
+    }
+
+    /** WebView 地图回调 */
+    private class Bridge {
+        @JavascriptInterface
+        public void openStation(String id) {
+        }
+
+        @JavascriptInterface
+        public void openBike(String number, String id, String stationId) {
+        }
+
+        @JavascriptInterface
+        public void onRouteResult(boolean ok, int distanceMeters, int durationSeconds, String mode, String message) {
+            runOnUiThread(() -> {
+                if (ok) {
+                    int minutes = Math.max(1, (int) Math.ceil(durationSeconds / 60.0));
+                    String modeText = (mode == null || mode.isEmpty()) ? "" : mode;
+                    toast("已规划" + modeText + "路线：" + TimeUtil.distance(distanceMeters)
+                            + " · 约 " + minutes + " 分钟");
+                } else {
+                    toast((message == null || message.isEmpty()) ? "路线规划失败" : message);
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webMap != null) {
+            webMap.removeJavascriptInterface("AndroidBridge");
+            webMap.destroy();
+        }
+        super.onDestroy();
     }
 
     private void toast(String message) {

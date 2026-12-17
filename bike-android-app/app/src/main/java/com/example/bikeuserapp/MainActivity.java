@@ -84,6 +84,7 @@ public class MainActivity extends AppCompatActivity {
     private double myLng = 108.2913;
     private double myLat = 22.8437;
     private boolean hasLocation;
+    private StationInfo pendingNavStation;
     private boolean webReady;
     private boolean showBikes = true;
     private boolean showBikeTab = true;
@@ -100,7 +101,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                         String number = result.getData().getStringExtra("bikeNumber");
                         if (number != null && !number.isEmpty()) {
-                            openUnlock(number, 0, 0);
+                            openUnlock(number, 0, 0, UnlockActivity.UNLOCK_SCAN);
                         }
                     });
 
@@ -137,7 +138,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onNavigate(StationInfo station) {
-                LocationUtil.navigate(MainActivity.this, station.lng, station.lat, station.name);
+                planRouteToStation(station);
             }
         });
         lvStations.setAdapter(stationAdapter);
@@ -176,6 +177,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btn_locate).setOnClickListener(v -> {
+            runJs("clearRoute()");
             locate();
             if (hasLocation) {
                 runJs("center(" + myLng + "," + myLat + ",17)");
@@ -350,6 +352,11 @@ public class MainActivity extends AppCompatActivity {
                 refreshBikes();
                 runJs("setRider(" + lng + "," + lat + ")");
                 runJs("center(" + lng + "," + lat + ",16)");
+                if (pendingNavStation != null) {
+                    StationInfo target = pendingNavStation;
+                    pendingNavStation = null;
+                    runJs("planRoute(" + myLng + "," + myLat + "," + target.lng + "," + target.lat + ")");
+                }
             }
 
             @Override
@@ -462,7 +469,7 @@ public class MainActivity extends AppCompatActivity {
                 walk.setText("位置未知");
             }
 
-            card.setOnClickListener(v -> openUnlock(bike.number, bike.id, bike.stationId));
+            card.setOnClickListener(v -> openUnlock(bike.number, bike.id, bike.stationId, UnlockActivity.UNLOCK_MANUAL));
             bikesContainer.addView(card);
         }
     }
@@ -540,6 +547,17 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void planRouteToStation(StationInfo station) {
+        if (hasLocation) {
+            runJs("planRoute(" + myLng + "," + myLat + "," + station.lng + "," + station.lat + ")");
+            toast("正在规划到「" + station.name + "」的路线…");
+        } else {
+            pendingNavStation = station;
+            toast("正在定位，定位后自动规划路线…");
+            locate();
+        }
+    }
+
     private void openStation(StationInfo station) {
         Intent intent = new Intent(this, StationDetailActivity.class);
         intent.putExtra("stationId", station.id);
@@ -552,11 +570,12 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    private void openUnlock(String bikeNumber, long bikeId, long stationId) {
+    private void openUnlock(String bikeNumber, long bikeId, long stationId, int unlockType) {
         Intent intent = new Intent(this, UnlockActivity.class);
         intent.putExtra("bikeNumber", bikeNumber);
         intent.putExtra("bikeId", bikeId);
         intent.putExtra("stationId", stationId);
+        intent.putExtra("unlockType", unlockType);
         startActivity(intent);
     }
 
@@ -645,7 +664,21 @@ public class MainActivity extends AppCompatActivity {
                 if (number == null || number.isEmpty()) {
                     return;
                 }
-                openUnlock(number, parseLong(id), parseLong(stationId));
+                openUnlock(number, parseLong(id), parseLong(stationId), UnlockActivity.UNLOCK_MANUAL);
+            });
+        }
+
+        @JavascriptInterface
+        public void onRouteResult(boolean ok, int distanceMeters, int durationSeconds, String mode, String message) {
+            runOnUiThread(() -> {
+                if (ok) {
+                    int minutes = Math.max(1, (int) Math.ceil(durationSeconds / 60.0));
+                    String modeText = (mode == null || mode.isEmpty()) ? "" : mode;
+                    toast("已规划" + modeText + "路线：" + TimeUtil.distance(distanceMeters)
+                            + " · 约 " + minutes + " 分钟");
+                } else {
+                    toast((message == null || message.isEmpty()) ? "路线规划失败" : message);
+                }
             });
         }
     }

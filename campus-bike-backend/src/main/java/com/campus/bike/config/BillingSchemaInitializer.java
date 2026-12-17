@@ -30,6 +30,7 @@ public class BillingSchemaInitializer implements ApplicationRunner {
             createPricingRuleTable();
             seedDefaultRule();
             addOrderBillingColumns();
+            addOrderUnlockColumns();
         } catch (Exception e) {
             log.error("计费规则表初始化失败，请手动执行 src/main/resources/db/upgrade_v3.sql", e);
         }
@@ -72,6 +73,11 @@ public class BillingSchemaInitializer implements ApplicationRunner {
                 "VARCHAR(1000) NULL COMMENT '计费规则快照（JSON），改价后历史账单仍可回溯'");
         addColumnIfMissing("ride_order", "pay_time",
                 "DATETIME NULL COMMENT '支付时间，待支付订单为空'");
+    }
+
+    private void addOrderUnlockColumns() {
+        addColumnIfMissing("ride_order", "unlock_type",
+                "INT NULL COMMENT '开锁方式：1扫码 2手选'");
     }
 
     private void addColumnIfMissing(String table, String column, String definition) {

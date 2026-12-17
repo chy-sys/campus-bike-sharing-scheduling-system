@@ -32,6 +32,10 @@ import java.util.List;
  */
 public class UnlockActivity extends AppCompatActivity {
 
+    /** 开锁方式：1扫码 2手选（列表点选） */
+    public static final int UNLOCK_SCAN = 1;
+    public static final int UNLOCK_MANUAL = 2;
+
     private static final int MAX_RETRY = 2;
 
     private TextView tvTitle;
@@ -48,6 +52,10 @@ public class UnlockActivity extends AppCompatActivity {
     private boolean finished;
     private long stationId;
     private boolean starting;
+    private int unlockType = UNLOCK_SCAN;
+    private boolean hasLocation;
+    private double myLng;
+    private double myLat;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +73,7 @@ public class UnlockActivity extends AppCompatActivity {
         String bikeNumber = getIntent().getStringExtra("bikeNumber");
         long bikeId = getIntent().getLongExtra("bikeId", 0);
         stationId = getIntent().getLongExtra("stationId", 0);
+        unlockType = getIntent().getIntExtra("unlockType", UNLOCK_SCAN);
         tvBike.setText(bikeNumber == null || bikeNumber.isEmpty() ? "车辆校验中" : bikeNumber);
 
         findViewById(R.id.tv_back).setOnClickListener(v -> cancelUnlock());
@@ -146,12 +155,12 @@ public class UnlockActivity extends AppCompatActivity {
             return;
         }
         if (stationId > 0) {
-            startUnlock();
+            ensureLocationThenUnlock();
             return;
         }
         if (info.stationId > 0) {
             stationId = info.stationId;
-            startUnlock();
+            ensureLocationThenUnlock();
             return;
         }
         resolveStation(info);
@@ -177,6 +186,9 @@ public class UnlockActivity extends AppCompatActivity {
                 LocationUtil.locate(UnlockActivity.this, new LocationUtil.Callback() {
                     @Override
                     public void onLocated(double lng, double lat, boolean injected) {
+                        hasLocation = true;
+                        myLng = lng;
+                        myLat = lat;
                         double baseLng = info.validCoordinate() ? info.lng : lng;
                         double baseLat = info.validCoordinate() ? info.lat : lat;
                         StationInfo nearest = stations.get(0);
@@ -189,13 +201,13 @@ public class UnlockActivity extends AppCompatActivity {
                             }
                         }
                         stationId = nearest.id;
-                        startUnlock();
+                        ensureLocationThenUnlock();
                     }
 
                     @Override
                     public void onFailed(String message) {
                         stationId = stations.get(0).id;
-                        startUnlock();
+                        ensureLocationThenUnlock();
                     }
                 });
             }
@@ -207,7 +219,34 @@ public class UnlockActivity extends AppCompatActivity {
         });
     }
 
-    private void startUnlock() {
+    /** 开锁前确保拿到用户定位：手选必须定位（供后端距离校验），扫码定位失败不阻断 */
+    private void ensureLocationThenUnlock() {
+        if (hasLocation) {
+            doUnlock();
+            return;
+        }
+        tvTip.setText("正在定位，请稍候…");
+        LocationUtil.locate(this, new LocationUtil.Callback() {
+            @Override
+            public void onLocated(double lng, double lat, boolean injected) {
+                hasLocation = true;
+                myLng = lng;
+                myLat = lat;
+                doUnlock();
+            }
+
+            @Override
+            public void onFailed(String msg) {
+                if (unlockType == UNLOCK_MANUAL) {
+                    showFailure("请靠近车辆后再开锁（定位不可用）");
+                } else {
+                    doUnlock();
+                }
+            }
+        });
+    }
+
+    private void doUnlock() {
         if (starting || finished) {
             return;
         }
@@ -222,6 +261,11 @@ public class UnlockActivity extends AppCompatActivity {
         try {
             body.put("bikeId", bike.id);
             body.put("startStationId", stationId);
+            body.put("unlockType", unlockType);
+            if (hasLocation) {
+                body.put("longitude", myLng);
+                body.put("latitude", myLat);
+            }
         } catch (Exception e) {
             showFailure("参数无效");
             return;
@@ -241,7 +285,7 @@ public class UnlockActivity extends AppCompatActivity {
                 if (code == -1 && retryCount < MAX_RETRY) {
                     retryCount++;
                     tvTip.setText("网络较弱，正在重试（" + retryCount + "/" + MAX_RETRY + "）");
-                    handler.postDelayed(UnlockActivity.this::startUnlock, 1200);
+                    handler.postDelayed(UnlockActivity.this::doUnlock, 1200);
                     return;
                 }
                 if (message != null && message.contains("未结束的骑行订单")) {
@@ -292,7 +336,7 @@ public class UnlockActivity extends AppCompatActivity {
         retryCount = 0;
         tvError.setVisibility(View.GONE);
         if (bike != null) {
-            startUnlock();
+            doUnlock();
         } else {
             recreate();
         }

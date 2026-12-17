@@ -51,9 +51,15 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <WebView
+                    android:id="@+id/web_map"
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:text="还车点确认"
                     style="@style/Text.CardTitle" />
 

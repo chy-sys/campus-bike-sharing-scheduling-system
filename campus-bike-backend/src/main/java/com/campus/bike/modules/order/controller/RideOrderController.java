@@ -30,7 +30,8 @@ public class RideOrderController {
     @PostMapping("/start")
     public R<Long> start(@Valid @RequestBody StartRideRequest request, HttpServletRequest httpRequest) {
         Long userId = currentUserId(httpRequest);
-        return R.ok("开锁成功", rideOrderService.startRide(userId, request.getBikeId(), request.getStartStationId()));
+        return R.ok("开锁成功", rideOrderService.startRide(userId, request.getBikeId(),
+                request.getStartStationId(), request.getUnlockType(), request.getLongitude(), request.getLatitude()));
     }
 
     @PutMapping("/{id}/end")
@@ -59,7 +60,14 @@ public class RideOrderController {
                                     @RequestParam(defaultValue = "10") long pageSize,
                                     @RequestParam(required = false) Integer status,
                                     HttpServletRequest httpRequest) {
-        return R.ok(rideOrderService.page(pageNum, pageSize, currentUserId(httpRequest), status));
+        Long userId = currentUserId(httpRequest);
+        Object role = httpRequest.getAttribute(Constants.ATTR_ROLE);
+        int roleValue = role == null ? Constants.ROLE_USER : ((Number) role).intValue();
+        // 管理员查全平台订单，其余角色只看自己的订单
+        if (roleValue == Constants.ROLE_ADMIN) {
+            userId = null;
+        }
+        return R.ok(rideOrderService.page(pageNum, pageSize, userId, status));
     }
 
     @GetMapping("/{id}")

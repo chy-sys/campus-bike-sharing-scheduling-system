@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.exception.BizException;
+import com.campus.bike.common.utils.GeoUtils;
+import com.campus.bike.config.MockLocationProperties;
 import com.campus.bike.modules.order.dto.FeeDetail;
 import com.campus.bike.modules.order.entity.RideOrder;
 import com.campus.bike.modules.order.mapper.RideOrderMapper;
@@ -27,7 +29,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 骑行订单业务：开锁 → 骑行中 → 还车计费结算
@@ -40,6 +44,16 @@ public class RideOrderServiceImpl implements RideOrderService {
 
     private static final BigDecimal ZERO = BigDecimal.ZERO;
 
+    /** 手选开锁的距离校验阈值（米）：超过即拒绝，防止从宿舍远程占车 */
+    private static final double UNLOCK_DISTANCE_LIMIT_METER = 100;
+    /** 频控窗口（毫秒）：同一用户 60 秒内最多发起 1 次开锁 */
+    private static final long UNLOCK_RATE_LIMIT_MS = 60_000L;
+
+    /** 单实例内存频控：用户ID → 最近一次开锁时间戳 */
+    private final Map<Long, Long> lastUnlockAttempt = new ConcurrentHashMap<>();
+
+    @Autowired
+    private MockLocationProperties mockLocation;
     @Autowired
     private RideOrderMapper rideOrderMapper;
     @Autowired
@@ -55,10 +69,52 @@ public class RideOrderServiceImpl implements RideOrderService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long startRide(Long userId, Long bikeId, Long startStationId) {
+    public Long startRide(Long userId, Long bikeId, Long startStationId,
+                          Integer unlockType, BigDecimal longitude, BigDecimal latitude) {
+        int type = unlockType == null ? RideOrder.UNLOCK_SCAN : unlockType;
+
+        // 频控：同一用户 60 秒内最多发起 1 次开锁，防止连点刷接口
+        if (userId != null) {
+            long nowMs = System.currentTimeMillis();
+            Long last = lastUnlockAttempt.get(userId);
+            if (last != null && nowMs - last < UNLOCK_RATE_LIMIT_MS) {
+                throw new BizException("操作过于频繁，请稍后再试");
+            }
+            lastUnlockAttempt.put(userId, nowMs);
+        }
+
         Bike bike = bikeMapper.selectById(bikeId);
         if (bike == null) {
             throw new BizException("车辆不存在");
+        }
+
+        // 状态校验：车辆必须为可用状态；并发抢占由下方 tryLock 兜底
+        if (!Integer.valueOf(Constants.BIKE_STATUS_AVAILABLE).equals(bike.getStatus())) {
+            throw new BizException("该车辆当前不可用，请换一辆");
+        }
+
+        // 手选开锁：距离校验，用户定位与车辆坐标超过阈值直接拒绝，防止远程占车
+        if (RideOrder.UNLOCK_MANUAL == type) {
+            BigDecimal usedLng = longitude;
+            BigDecimal usedLat = latitude;
+            // 测试环境位置注入：与围栏判定保持一致，忽略客户端定位
+            if (mockLocation.active()) {
+                usedLng = mockLocation.getLongitude();
+                usedLat = mockLocation.getLatitude();
+            }
+            if (usedLng == null || usedLat == null) {
+                throw new BizException("请靠近车辆后再开锁（定位不可用，请扫码开锁）");
+            }
+            if (bike.getLongitude() == null || bike.getLatitude() == null
+                    || (bike.getLongitude().compareTo(BigDecimal.ZERO) == 0
+                        && bike.getLatitude().compareTo(BigDecimal.ZERO) == 0)) {
+                throw new BizException("该车辆位置未知，请扫码开锁");
+            }
+            double distance = GeoUtils.distanceMeter(usedLng.doubleValue(), usedLat.doubleValue(),
+                    bike.getLongitude().doubleValue(), bike.getLatitude().doubleValue());
+            if (distance > UNLOCK_DISTANCE_LIMIT_METER) {
+                throw new BizException("请靠近车辆后再开锁（当前距离 " + Math.round(distance) + " 米）");
+            }
         }
 
         // 同一用户不能存在未结束的订单
@@ -111,6 +167,7 @@ public class RideOrderServiceImpl implements RideOrderService {
         order.setOrderNo(UUID.randomUUID().toString().replace("-", "").substring(0, 20).toUpperCase());
         order.setUserId(userId);
         order.setBikeId(bikeId);
+        order.setUnlockType(type);
         order.setStartStationId(startStationId);
         order.setStartLongitude(station.getLongitude());
         order.setStartLatitude(station.getLatitude());

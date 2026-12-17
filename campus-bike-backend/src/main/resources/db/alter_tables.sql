@@ -17,7 +17,8 @@ ALTER TABLE ride_order
     ADD COLUMN start_longitude DECIMAL(10, 6) COMMENT '起点经度' AFTER start_station_id,
     ADD COLUMN start_latitude DECIMAL(10, 6) COMMENT '起点纬度' AFTER start_longitude,
     ADD COLUMN end_longitude DECIMAL(10, 6) COMMENT '终点经度' AFTER end_station_id,
-    ADD COLUMN end_latitude DECIMAL(10, 6) COMMENT '终点纬度' AFTER end_longitude;
+    ADD COLUMN end_latitude DECIMAL(10, 6) COMMENT '终点纬度' AFTER end_longitude,
+    ADD COLUMN unlock_type INT NULL COMMENT '开锁方式：1扫码 2手选（列表点选）' AFTER bike_id;
 
 -- 4. 微信 openid：运维小程序授权登录后绑定，用于免密登录
 ALTER TABLE sys_user

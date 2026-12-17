@@ -5,6 +5,10 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.BaseAdapter;
 import android.widget.ListView;
 import android.widget.ProgressBar;
@@ -38,6 +42,8 @@ public class StationDetailActivity extends AppCompatActivity {
     private boolean hasLocation;
     private double myLng;
     private double myLat;
+    private WebView webMap;
+    private boolean webReady;
 
     private TextView tvName;
     private TextView tvArea;
@@ -60,6 +66,7 @@ public class StationDetailActivity extends AppCompatActivity {
                                 Intent intent = new Intent(this, UnlockActivity.class);
                                 intent.putExtra("bikeNumber", number);
                                 intent.putExtra("stationId", stationId);
+                                intent.putExtra("unlockType", UnlockActivity.UNLOCK_SCAN);
                                 startActivity(intent);
                             }
                         }
@@ -96,12 +103,14 @@ public class StationDetailActivity extends AppCompatActivity {
             }
         });
 
+        webMap = findViewById(R.id.web_map);
+
         findViewById(R.id.tv_back).setOnClickListener(v -> finish());
-        findViewById(R.id.btn_nav).setOnClickListener(v ->
-                LocationUtil.navigate(this, station.lng, station.lat, station.name));
+        findViewById(R.id.btn_nav).setOnClickListener(v -> planRoute());
         findViewById(R.id.btn_scan_station).setOnClickListener(v ->
                 scanLauncher.launch(new Intent(this, ScanActivity.class)));
 
+        setupMap();
         bindStation();
         locate();
         loadStation();
@@ -148,6 +157,8 @@ public class StationDetailActivity extends AppCompatActivity {
                 station.distance = station.distanceTo(lng, lat);
                 bindStation();
                 loadBikes();
+                runJs("setRider(" + lng + "," + lat + ")");
+                runJs("planRoute(" + lng + "," + lat + "," + station.lng + "," + station.lat + ")");
             }
 
             @Override
@@ -206,11 +217,96 @@ public class StationDetailActivity extends AppCompatActivity {
         });
     }
 
+    private void setupMap() {
+        WebSettings settings = webMap.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        webMap.setBackgroundColor(ContextCompat.getColor(this, android.R.color.transparent));
+        webMap.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        webMap.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                webReady = true;
+                view.evaluateJavascript("initMap('" + getString(R.string.amap_js_key) + "','"
+                        + getString(R.string.amap_js_secret) + "',"
+                        + station.lng + "," + station.lat + ")", null);
+                if (hasLocation) {
+                    view.evaluateJavascript("setRider(" + myLng + "," + myLat + ")", null);
+                    view.evaluateJavascript("planRoute(" + myLng + "," + myLat + ","
+                            + station.lng + "," + station.lat + ")", null);
+                }
+            }
+        });
+        webMap.loadUrl("file:///android_asset/map.html");
+    }
+
+    private void planRoute() {
+        if (station.lng == 0 || station.lat == 0) {
+            toast("站点位置未知，无法规划路线");
+            return;
+        }
+        if (hasLocation) {
+            runJs("planRoute(" + myLng + "," + myLat + "," + station.lng + "," + station.lat + ")");
+            toast("正在规划到「" + station.name + "」的路线…");
+        } else {
+            toast("正在定位，定位后自动规划路线…");
+            locate();
+        }
+    }
+
+    private void runJs(String js) {
+        if (webMap == null) {
+            return;
+        }
+        if (webReady) {
+            webMap.evaluateJavascript(js, null);
+        }
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    /** WebView 地图回调 */
+    private class Bridge {
+        @JavascriptInterface
+        public void openStation(String id) {
+        }
+
+        @JavascriptInterface
+        public void openBike(String number, String id, String stationId) {
+        }
+
+        @JavascriptInterface
+        public void onRouteResult(boolean ok, int distanceMeters, int durationSeconds, String mode, String message) {
+            runOnUiThread(() -> {
+                if (ok) {
+                    int minutes = Math.max(1, (int) Math.ceil(durationSeconds / 60.0));
+                    String modeText = (mode == null || mode.isEmpty()) ? "" : mode;
+                    toast("已规划" + modeText + "路线：" + TimeUtil.distance(distanceMeters)
+                            + " · 约 " + minutes + " 分钟");
+                } else {
+                    toast((message == null || message.isEmpty()) ? "路线规划失败" : message);
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webMap != null) {
+            webMap.removeJavascriptInterface("AndroidBridge");
+            webMap.destroy();
+        }
+        super.onDestroy();
+    }
+
     private void openUnlock(BikeInfo bike) {
         Intent intent = new Intent(this, UnlockActivity.class);
         intent.putExtra("bikeNumber", bike.number);
         intent.putExtra("bikeId", bike.id);
         intent.putExtra("stationId", stationId);
+        intent.putExtra("unlockType", UnlockActivity.UNLOCK_MANUAL);
         startActivity(intent);
     }
 
