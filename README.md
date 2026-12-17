@@ -6,8 +6,9 @@
 
 ```
 bike-scheduling-parent
-├── campus-bike-backend    # 后端单体服务（Spring Boot，端口 8001）+ Web 管理后台页面
+├── campus-bike-backend    # 后端服务（Spring Boot，端口 8001，纯接口）
 │   └── 详见 campus-bike-backend/README.md
+├── campus-bike-admin      # Web 管理后台（独立前端，原生 HTML/CSS/JS，单独静态部署）
 ├── bike-android-app       # Android 用户端（OkHttp + SharedPreferences）
 └── campus-bike-miniapp   # 微信小程序（运维端 + 用户模式，原生小程序，微信开发者工具导入）
 ```
@@ -18,7 +19,7 @@ bike-scheduling-parent
 
 **客户端**：Android（Java） · OkHttp · SharedPreferences · ZXing（扫码） · 微信小程序（原生，无框架依赖）
 
-**管理后台**：原生 HTML + JavaScript（内嵌于后端 `static/admin`，无需额外部署）
+**管理后台**：原生 HTML + JavaScript（独立前端 `campus-bike-admin`，通过 `js/config.js` 配置后端地址，跨域调用后端接口）
 
 ## 三端与角色
 
@@ -53,9 +54,17 @@ mvn spring-boot:run
 
 启动后访问 `http://localhost:8001/health`，返回 `Bike Service is running!` 即为成功。
 
-### Web 管理后台
+### Web 管理后台（独立前端）
 
-浏览器打开 `http://localhost:8001/admin/index.html`，用管理员账号登录（`sys_user.role = 2`）。
+管理后台与后端分离部署，后端不再托管后台静态页面。后端地址在 `campus-bike-admin/js/config.js` 中配置（默认 `http://localhost:8001`），修改为实际后端地址后启动任意静态服务器即可：
+
+```bash
+cd campus-bike-admin
+python -m http.server 8080
+# 或 npx serve -l 8080
+```
+
+浏览器打开 `http://localhost:8080/index.html`，用管理员账号登录（`sys_user.role = 2`）。
 
 ### Android 客户端（学生端）
 
@@ -163,7 +172,7 @@ MOCK_LOCATION_ENABLED=true mvn spring-boot:run
 
 ## 接口约定
 
-- 除 `/auth/**`、`/health`、`/uploads/**`、`/admin/**` 外均需携带 `Authorization: Bearer {token}`
+- 除 `/auth/**`、`/health`、`/uploads/**`、`/api/pricing/rules` 外均需携带 `Authorization: Bearer {token}`
 - 小程序登录：`POST /auth/wechat/login` 传 `code`，已绑定返回 token，未绑定返回 `{needBind: true, openid}`；再调 `POST /auth/wechat/bind` 绑定手机号
 - 统一响应结构：`{ code, msg, data }`，`code = 200` 表示成功
 - 角色：`0` 普通用户、`1` 运维人员、`2` 管理员，登录接口返回 `role`

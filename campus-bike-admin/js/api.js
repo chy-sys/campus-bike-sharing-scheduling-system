@@ -4,6 +4,25 @@
 var TOKEN_KEY = 'bike_admin_token';
 var USER_KEY = 'bike_admin_user';
 
+/**
+ * 后端接口基础地址，由 js/config.js 提供
+ */
+var API_BASE = (window.API_BASE || 'http://localhost:8001').replace(/\/+$/, '');
+
+/** 拼接后端接口/资源完整地址 */
+function apiUrl(path) {
+    if (!path) return API_BASE;
+    if (/^(https?:)?\/\//.test(path)) return path;
+    return API_BASE + (path.charAt(0) === '/' ? path : '/' + path);
+}
+
+/** 解析后端返回的相对资源地址（如 /uploads/xxx.jpg） */
+function resolveUrl(url) {
+    if (!url) return url;
+    if (/^(https?:)?\/\//.test(url) || /^data:/.test(url)) return url;
+    return apiUrl(url);
+}
+
 function getToken() {
     return localStorage.getItem(TOKEN_KEY) || '';
 }
@@ -41,7 +60,7 @@ function api(path, method, body) {
     if (body) {
         headers['Content-Type'] = 'application/json';
     }
-    return fetch(path, {
+    return fetch(apiUrl(path), {
         method: method,
         headers: headers,
         body: body ? JSON.stringify(body) : undefined

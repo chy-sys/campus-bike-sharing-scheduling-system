@@ -31,9 +31,11 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+                // 启用跨域（使用 CorsConfig 提供的 CorsConfigurationSource），预检请求放行
+                .cors().and()
                 .authorizeHttpRequests(auth -> auth
                         // 无需登录即可访问（含上传的图片等静态资源）
-                        .antMatchers("/health", "/auth/**", "/uploads/**", "/admin/**", "/api/pricing/rules")
+                        .antMatchers("/health", "/auth/**", "/uploads/**", "/api/pricing/rules")
                         .permitAll()
                         .anyRequest().authenticated()
                 )

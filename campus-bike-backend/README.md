@@ -36,8 +36,7 @@ campus-bike-backend
 │           ├── application.yml
 │           ├── db                 // 数据库增量变更脚本
 │           ├── mapper             // MyBatis XML 映射文件
-│           └── static
-│               └── admin          // Web 管理后台页面
+│           └── (Web 管理后台已独立为 campus-bike-admin，后端不再托管静态页面)
 ├── pom.xml
 ├── .gitignore
 └── README.md
@@ -173,7 +172,7 @@ mvn spring-boot:run
 
 ## 接口总览
 
-除 `/auth/**`、`/health`、`/uploads/**`、`/admin/**` 外，其余接口需携带 `Authorization: Bearer {token}`。
+除 `/auth/**`、`/health`、`/uploads/**`、`/api/pricing/rules` 外，其余接口需携带 `Authorization: Bearer {token}`。
 
 **角色**：`0` 普通用户（师生）、`1` 运维人员、`2` 管理员。登录接口返回的 `role` 字段即为角色，部分接口按角色鉴权。
 
@@ -285,11 +284,19 @@ file:
 | --- | --- | --- |
 | GET | `/health` | 健康检查 |
 
-## Web 管理后台
+## Web 管理后台（独立前端）
 
-启动后浏览器访问：`http://localhost:8001/admin/index.html`
+管理后台已拆分为独立前端项目，位于仓库根目录 `campus-bike-admin/`，后端仅提供 JSON 接口并已开启跨域（`CorsConfig` 允许任意来源），不再内置后台静态页面。
 
-需使用**管理员账号**（`role = 2`）登录。若账号还不是管理员，先在数据库提升：
+1. 修改 `campus-bike-admin/js/config.js` 中的 `API_BASE` 为后端地址（默认 `http://localhost:8001`）。
+2. 在 `campus-bike-admin/` 目录启动静态服务器，例如：
+
+```bash
+cd campus-bike-admin
+python -m http.server 8080
+```
+
+3. 浏览器访问 `http://localhost:8080/index.html`，使用**管理员账号**（`role = 2`）登录。若账号还不是管理员，先在数据库提升：
 
 ```sql
 UPDATE sys_user SET role = 2 WHERE phone = '你的手机号';
@@ -302,12 +309,13 @@ UPDATE sys_user SET role = 2 WHERE phone = '你的手机号';
 页面采用**单页入口 + 模块化脚本**结构，全部为原生 HTML/CSS/JS，不依赖任何 CDN，可离线使用：
 
 ```
-static/admin/
+campus-bike-admin/
 ├── index.html        主框架（菜单 + 内容区，登录后进入）
 ├── login.html        登录页（独立，登录后跳转 index.html）
 ├── css/admin.css     全局样式
 └── js/
-    ├── api.js        接口封装：JWT 注入、错误提示、登录过期跳转
+    ├── config.js     后端地址配置（API_BASE，默认 http://localhost:8001）
+    ├── api.js        接口封装：地址拼接、JWT 注入、错误提示、登录过期跳转
     ├── common.js     公共函数：菜单渲染、模块切换、表格与转义
     ├── dashboard.js  数据看板
     ├── user.js       账号管理
@@ -318,9 +326,9 @@ static/admin/
     └── repair.js     运维工单
 ```
 
-各业务模块通过在 `window.views` 上注册渲染函数接入，`common.js` 按当前菜单键调用对应模块；登录态存于 `localStorage`，401 时自动回登录页。
+各业务模块通过在 `window.views` 上注册渲染函数接入，`common.js` 按当前菜单键调用对应模块；登录态存于 `localStorage`，401 时自动回登录页。上传图片（`/uploads/...`）会自动拼接后端地址访问。
 
-> 修改静态资源后需执行 `mvn compile`（运行时读取的是 `target/classes/static` 下的副本），调试时按 `Ctrl+F5` 避免浏览器缓存旧脚本。
+> 修改前端静态资源后直接刷新页面（建议 `Ctrl+F5`）即可，无需重新编译或重启后端。
 
 ## 设计要点
 

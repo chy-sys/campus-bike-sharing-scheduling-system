@@ -131,7 +131,7 @@ function buildAppealDetailHtml(appeal, order, stations) {
 
     var imageHtml = '';
     if (appeal.image) {
-        var src = /^https?:\/\//.test(appeal.image) ? appeal.image : appeal.image;
+        var src = resolveUrl(appeal.image);
         imageHtml = '<div style="margin-top:8px"><div style="color:#64748b;margin-bottom:4px">用户上传照片</div>'
             + '<a href="' + esc(src) + '" target="_blank"><img src="' + esc(src)
             + '" style="max-width:260px;border-radius:6px;border:1px solid #e2e8f0"></a></div>';
