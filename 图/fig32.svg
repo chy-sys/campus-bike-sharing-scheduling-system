@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">
+<rect width="1200" height="640" fill="#ffffff"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="black"/></marker></defs>
+<text x="600" y="40" text-anchor="middle" font-size="26" font-weight="bold" font-family="SimSun, Microsoft YaHei" fill="black">图3-2  运维人员用例图</text>
+<circle cx="600" cy="80" r="14" fill="none" stroke="black" stroke-width="2.5"/>
+<line x1="600" y1="94" x2="600" y2="130" stroke="black" stroke-width="2.5"/>
+<line x1="575" y1="108" x2="625" y2="108" stroke="black" stroke-width="2.5"/>
+<line x1="600" y1="130" x2="579" y2="156" stroke="black" stroke-width="2.5"/>
+<line x1="600" y1="130" x2="621" y2="156" stroke="black" stroke-width="2.5"/>
+<text x="600" y="178" text-anchor="middle" font-size="22" font-family="SimSun, Microsoft YaHei" fill="black">运维人员</text>
+<rect x="50" y="220" width="1100" height="350" fill="none" stroke="black" stroke-width="2.5"/>
+<text x="600" y="554" text-anchor="middle" font-size="22" font-family="SimSun, Microsoft YaHei" fill="black">校园共享单车调度系统</text>
+<line x1="600" y1="166" x2="600" y2="196" stroke="black" stroke-width="2"/>
+<line x1="600" y1="196" x2="140" y2="278" stroke="black" stroke-width="2"/>
+<line x1="600" y1="196" x2="324" y2="278" stroke="black" stroke-width="2"/>
+<line x1="600" y1="196" x2="508" y2="278" stroke="black" stroke-width="2"/>
+<line x1="600" y1="196" x2="692" y2="278" stroke="black" stroke-width="2"/>
+<line x1="600" y1="196" x2="876" y2="278" stroke="black" stroke-width="2"/>
+<line x1="600" y1="196" x2="1060" y2="278" stroke="black" stroke-width="2"/>
+<ellipse cx="140" cy="330" rx="78" ry="52" fill="none" stroke="black" stroke-width="2"/>
+<text x="140" y="336" text-anchor="middle" font-size="18" font-family="SimSun, Microsoft YaHei" fill="black">站点监控</text>
+<ellipse cx="324" cy="330" rx="78" ry="52" fill="none" stroke="black" stroke-width="2"/>
+<text x="324" y="336" text-anchor="middle" font-size="18" font-family="SimSun, Microsoft YaHei" fill="black">工单受理与办结</text>
+<ellipse cx="508" cy="330" rx="78" ry="52" fill="none" stroke="black" stroke-width="2"/>
+<text x="508" y="336" text-anchor="middle" font-size="18" font-family="SimSun, Microsoft YaHei" fill="black">车辆运维</text>
+<ellipse cx="692" cy="330" rx="78" ry="52" fill="none" stroke="black" stroke-width="2"/>
+<text x="692" y="336" text-anchor="middle" font-size="18" font-family="SimSun, Microsoft YaHei" fill="black">调度建议查看</text>
+<ellipse cx="876" cy="330" rx="78" ry="52" fill="none" stroke="black" stroke-width="2"/>
+<text x="876" y="336" text-anchor="middle" font-size="18" font-family="SimSun, Microsoft YaHei" fill="black">调度任务执行</text>
+<ellipse cx="1060" cy="330" rx="78" ry="52" fill="none" stroke="black" stroke-width="2"/>
+<text x="1060" y="336" text-anchor="middle" font-size="18" font-family="SimSun, Microsoft YaHei" fill="black">运营统计查看</text>
+<ellipse cx="600" cy="480" rx="92" ry="50" fill="none" stroke="black" stroke-width="2"/>
+<text x="600" y="486" text-anchor="middle" font-size="18" font-family="SimSun, Microsoft YaHei" fill="black">登录认证</text>
+<line x1="531" y1="430" x2="324" y2="382" stroke="black" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#arrow)"/>
+<text x="427.5" y="400" text-anchor="middle" font-size="15" font-family="SimSun, Microsoft YaHei" fill="black">«include»</text>
+<line x1="669" y1="430" x2="876" y2="382" stroke="black" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#arrow)"/>
+<text x="772.5" y="400" text-anchor="middle" font-size="15" font-family="SimSun, Microsoft YaHei" fill="black">«include»</text>
+</svg>

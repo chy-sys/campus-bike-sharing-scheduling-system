@@ -1,0 +1,682 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1152pt" height="720pt" viewBox="0 0 1152 720" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-18T21:00:23.592846</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 720 
+L 1152 720 
+L 1152 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 30.8736 640.944 
+L 360.8064 640.944 
+Q 374.6304 640.944 374.6304 632.304 
+L 374.6304 66.096 
+Q 374.6304 57.456 360.8064 57.456 
+L 30.8736 57.456 
+Q 17.0496 57.456 17.0496 66.096 
+L 17.0496 632.304 
+Q 17.0496 640.944 30.8736 640.944 
+z
+" clip-path="url(#pde638680d1)" style="fill: #ffffff; stroke: #94a3b8; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 411.0336 640.944 
+L 740.9664 640.944 
+Q 754.7904 640.944 754.7904 632.304 
+L 754.7904 66.096 
+Q 754.7904 57.456 740.9664 57.456 
+L 411.0336 57.456 
+Q 397.2096 57.456 397.2096 66.096 
+L 397.2096 632.304 
+Q 397.2096 640.944 411.0336 640.944 
+z
+" clip-path="url(#pde638680d1)" style="fill: #ffffff; stroke: #94a3b8; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 791.1936 640.944 
+L 1121.1264 640.944 
+Q 1134.9504 640.944 1134.9504 632.304 
+L 1134.9504 66.096 
+Q 1134.9504 57.456 1121.1264 57.456 
+L 791.1936 57.456 
+Q 777.3696 57.456 777.3696 66.096 
+L 777.3696 632.304 
+Q 777.3696 640.944 791.1936 640.944 
+z
+" clip-path="url(#pde638680d1)" style="fill: #ffffff; stroke: #94a3b8; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #23364d; font: 700 11px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: start" x="34.56" y="75.160781" transform="rotate(-0 34.56 75.160781)">骑行订单 ride_order</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #23364d; font: 700 11px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: start" x="414.72" y="75.160781" transform="rotate(-0 414.72 75.160781)">报修工单 repair_order</text>
+   </g>
+   <g id="text_3">
+    <text style="fill: #23364d; font: 700 11px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: start" x="794.88" y="75.165938" transform="rotate(-0 794.88 75.165938)">调度任务 dispatch_task</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 195.84 123.901172 
+Q 195.84 136.799135 195.84 148.299556 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 198.24 143.499556 
+L 195.84 148.299556 
+L 193.44 143.499556 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 160.524844 195.697925 
+Q 138.239345 234.001126 116.656662 271.096363 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 121.144987 268.154435 
+L 116.656662 271.096363 
+L 116.996115 265.740546 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 231.155156 195.697925 
+Q 253.440655 234.001126 275.023338 271.096363 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 274.683885 265.740546 
+L 275.023338 271.096363 
+L 270.535013 268.154435 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 240.521469 317.334638 
+Q 196.886927 333.801218 152.592808 324.59532 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 156.804011 327.921845 
+L 152.592808 324.59532 
+L 157.780749 323.222273 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 195.84 195.899634 
+Q 195.84 302.39866 195.84 407.500143 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 198.24 402.700143 
+L 195.84 407.500143 
+L 193.44 402.700143 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 58.5216 576.144 
+L 333.1584 576.144 
+Q 340.0704 576.144 340.0704 571.824 
+L 340.0704 508.176 
+Q 340.0704 503.856 333.1584 503.856 
+L 58.5216 503.856 
+Q 51.6096 503.856 51.6096 508.176 
+L 51.6096 571.824 
+Q 51.6096 576.144 58.5216 576.144 
+z
+" clip-path="url(#pde638680d1)" style="fill: #f4f6f8; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #94a3b8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 576 123.901172 
+Q 576 136.799135 576 148.299556 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 578.4 143.499556 
+L 576 148.299556 
+L 573.6 143.499556 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 576 195.900293 
+Q 576 216.0006 576 234.703365 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 578.4 229.903365 
+L 576 234.703365 
+L 573.6 229.903365 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 540.684844 282.097925 
+Q 518.399345 320.401126 496.816662 357.496363 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 501.304987 354.554435 
+L 496.816662 357.496363 
+L 497.156115 352.140546 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 611.315156 282.097925 
+Q 633.600655 320.401126 655.183338 357.496363 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 654.843885 352.140546 
+L 655.183338 357.496363 
+L 650.695013 354.554435 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 517.396232 195.517337 
+Q 454.603019 265.858991 471.779257 357.151473 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #b47726; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 473.250349 351.990477 
+L 471.779257 357.151473 
+L 468.533115 352.878001 
+z
+" clip-path="url(#pde638680d1)" style="fill: #b47726; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #b47726; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 438.6816 543.744 
+L 713.3184 543.744 
+Q 720.2304 543.744 720.2304 539.424 
+L 720.2304 482.976 
+Q 720.2304 478.656 713.3184 478.656 
+L 438.6816 478.656 
+Q 431.7696 478.656 431.7696 482.976 
+L 431.7696 539.424 
+Q 431.7696 543.744 438.6816 543.744 
+z
+" clip-path="url(#pde638680d1)" style="fill: #f4f6f8; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #94a3b8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 956.16 123.901172 
+Q 956.16 136.799135 956.16 148.299556 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 958.56 143.499556 
+L 956.16 148.299556 
+L 953.76 143.499556 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 956.16 195.900293 
+Q 956.16 216.0006 956.16 234.703365 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 958.56 229.903365 
+L 956.16 234.703365 
+L 953.76 229.903365 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 944.08207 282.194824 
+Q 927.359647 324.000882 911.156258 364.509355 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 915.167277 360.944004 
+L 911.156258 364.509355 
+L 910.710589 359.161329 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 1014.288825 195.804973 
+Q 1063.526048 327.096177 1048.632851 465.117527 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 1051.533954 460.602707 
+L 1048.632851 465.117527 
+L 1046.761657 460.087753 
+z
+" clip-path="url(#pde638680d1)" style="fill: #52657a; stroke: #52657a; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 909.24182 195.643457 
+Q 856.020705 275.12799 886.110694 364.455731 
+" clip-path="url(#pde638680d1)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #b47726; stroke-width: 1.25; stroke-linecap: round"/>
+    <path d="M 886.852843 359.140732 
+L 886.110694 364.455731 
+L 882.303984 360.673012 
+z
+" clip-path="url(#pde638680d1)" style="fill: #b47726; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #b47726; stroke-width: 1.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 790.0416 608.544 
+L 1053.1584 608.544 
+Q 1060.0704 608.544 1060.0704 604.224 
+L 1060.0704 547.776 
+Q 1060.0704 543.456 1053.1584 543.456 
+L 790.0416 543.456 
+Q 783.1296 543.456 783.1296 547.776 
+L 783.1296 604.224 
+Q 783.1296 608.544 790.0416 608.544 
+z
+" clip-path="url(#pde638680d1)" style="fill: #f4f6f8; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #94a3b8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 41.2416 691.344 
+L 1110.7584 691.344 
+Q 1117.6704 691.344 1117.6704 687.024 
+L 1117.6704 644.976 
+Q 1117.6704 640.656 1110.7584 640.656 
+L 41.2416 640.656 
+Q 34.3296 640.656 34.3296 644.976 
+L 34.3296 687.024 
+Q 34.3296 691.344 41.2416 691.344 
+z
+" clip-path="url(#pde638680d1)" style="fill: #f4f6f8; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #94a3b8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_4">
+    <text style="fill: #23364d; font: 700 15px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="21.6" transform="rotate(-0 576 21.6)">三类业务状态独立解释，实线为主流程，虚线为实现旁路或辅助规则</text>
+   </g>
+   <g id="patch_24">
+    <path d="M 126.4896 194.544 
+L 265.1904 194.544 
+Q 276.7104 194.544 276.7104 187.344 
+L 276.7104 158.256 
+Q 276.7104 151.056 265.1904 151.056 
+L 126.4896 151.056 
+Q 114.9696 151.056 114.9696 158.256 
+L 114.9696 187.344 
+Q 114.9696 194.544 126.4896 194.544 
+z
+" clip-path="url(#pde638680d1)" style="fill: #eaf2fb; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 45.8496 316.944 
+L 173.0304 316.944 
+Q 184.5504 316.944 184.5504 309.744 
+L 184.5504 280.656 
+Q 184.5504 273.456 173.0304 273.456 
+L 45.8496 273.456 
+Q 34.3296 273.456 34.3296 280.656 
+L 34.3296 309.744 
+Q 34.3296 316.944 45.8496 316.944 
+z
+" clip-path="url(#pde638680d1)" style="fill: #eaf7f0; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 218.6496 316.944 
+L 345.8304 316.944 
+Q 357.3504 316.944 357.3504 309.744 
+L 357.3504 280.656 
+Q 357.3504 273.456 345.8304 273.456 
+L 218.6496 273.456 
+Q 207.1296 273.456 207.1296 280.656 
+L 207.1296 309.744 
+Q 207.1296 316.944 218.6496 316.944 
+z
+" clip-path="url(#pde638680d1)" style="fill: #fff3e2; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 126.4896 453.744 
+L 265.1904 453.744 
+Q 276.7104 453.744 276.7104 446.544 
+L 276.7104 417.456 
+Q 276.7104 410.256 265.1904 410.256 
+L 126.4896 410.256 
+Q 114.9696 410.256 114.9696 417.456 
+L 114.9696 446.544 
+Q 114.9696 453.744 126.4896 453.744 
+z
+" clip-path="url(#pde638680d1)" style="fill: #f4f6f8; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_5">
+    <text style="fill: #64748b; font: 8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(130.41375 536.73225)">每 5 分钟检查一次；骑行超过 4 小时</text>
+    <text style="fill: #64748b; font: 8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(131.5975 547.674)">系统按起始站兜底还车，进入 1 或 3</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #64748b; font: 8.2px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="195.84" y="604.8" transform="rotate(-0 195.84 604.8)">1、2 为终止状态；3 可补缴至 1</text>
+   </g>
+   <g id="patch_28">
+    <path d="M 506.6496 194.544 
+L 645.3504 194.544 
+Q 656.8704 194.544 656.8704 187.344 
+L 656.8704 158.256 
+Q 656.8704 151.056 645.3504 151.056 
+L 506.6496 151.056 
+Q 495.1296 151.056 495.1296 158.256 
+L 495.1296 187.344 
+Q 495.1296 194.544 506.6496 194.544 
+z
+" clip-path="url(#pde638680d1)" style="fill: #eaf2fb; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 506.6496 280.944 
+L 645.3504 280.944 
+Q 656.8704 280.944 656.8704 273.744 
+L 656.8704 244.656 
+Q 656.8704 237.456 645.3504 237.456 
+L 506.6496 237.456 
+Q 495.1296 237.456 495.1296 244.656 
+L 495.1296 273.744 
+Q 495.1296 280.944 506.6496 280.944 
+z
+" clip-path="url(#pde638680d1)" style="fill: #fff3e2; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 420.2496 403.344 
+L 547.4304 403.344 
+Q 558.9504 403.344 558.9504 396.144 
+L 558.9504 367.056 
+Q 558.9504 359.856 547.4304 359.856 
+L 420.2496 359.856 
+Q 408.7296 359.856 408.7296 367.056 
+L 408.7296 396.144 
+Q 408.7296 403.344 420.2496 403.344 
+z
+" clip-path="url(#pde638680d1)" style="fill: #eaf7f0; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 604.5696 403.344 
+L 731.7504 403.344 
+Q 743.2704 403.344 743.2704 396.144 
+L 743.2704 367.056 
+Q 743.2704 359.856 731.7504 359.856 
+L 604.5696 359.856 
+Q 593.0496 359.856 593.0496 367.056 
+L 593.0496 396.144 
+Q 593.0496 403.344 604.5696 403.344 
+z
+" clip-path="url(#pde638680d1)" style="fill: #fdecec; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_7">
+    <text style="fill: #64748b; font: 8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(518.125 507.93225)">办结后报修人可评价（1～5 分）</text>
+    <text style="fill: #64748b; font: 8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(540 518.874)">评价不改变工单状态</text>
+   </g>
+   <g id="text_8">
+    <text style="fill: #64748b; font: 8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="597.6" transform="rotate(-0 576 597.6)">超时升级仅提高优先级，不改变状态</text>
+   </g>
+   <g id="patch_32">
+    <path d="M 886.8096 194.544 
+L 1025.5104 194.544 
+Q 1037.0304 194.544 1037.0304 187.344 
+L 1037.0304 158.256 
+Q 1037.0304 151.056 1025.5104 151.056 
+L 886.8096 151.056 
+Q 875.2896 151.056 875.2896 158.256 
+L 875.2896 187.344 
+Q 875.2896 194.544 886.8096 194.544 
+z
+" clip-path="url(#pde638680d1)" style="fill: #eaf2fb; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 886.8096 280.944 
+L 1025.5104 280.944 
+Q 1037.0304 280.944 1037.0304 273.744 
+L 1037.0304 244.656 
+Q 1037.0304 237.456 1025.5104 237.456 
+L 886.8096 237.456 
+Q 875.2896 237.456 875.2896 244.656 
+L 875.2896 273.744 
+Q 875.2896 280.944 886.8096 280.944 
+z
+" clip-path="url(#pde638680d1)" style="fill: #fff3e2; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 834.9696 410.544 
+L 962.1504 410.544 
+Q 973.6704 410.544 973.6704 403.344 
+L 973.6704 374.256 
+Q 973.6704 367.056 962.1504 367.056 
+L 834.9696 367.056 
+Q 823.4496 367.056 823.4496 374.256 
+L 823.4496 403.344 
+Q 823.4496 410.544 834.9696 410.544 
+z
+" clip-path="url(#pde638680d1)" style="fill: #eaf7f0; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 973.2096 511.344 
+L 1100.3904 511.344 
+Q 1111.9104 511.344 1111.9104 504.144 
+L 1111.9104 475.056 
+Q 1111.9104 467.856 1100.3904 467.856 
+L 973.2096 467.856 
+Q 961.6896 467.856 961.6896 475.056 
+L 961.6896 504.144 
+Q 961.6896 511.344 973.2096 511.344 
+z
+" clip-path="url(#pde638680d1)" style="fill: #f4f6f8; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_9">
+    <text style="fill: #64748b; font: 7.8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(853.721109 572.813944)">完成时迁移 N 辆可用车、更新站点归属</text>
+    <text style="fill: #64748b; font: 7.8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(859.2 583.48215)">并重新对账；可用车不足则事务回滚</text>
+   </g>
+   <g id="text_10">
+    <text style="fill: #64748b; font: 8.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="668.34082" transform="rotate(-0 576 668.34082)">车辆联动：开锁 1可用→2使用中；还车/取消→1可用；报修→0故障；修复→1可用；调度只迁移可用车辆，不改变车辆状态。</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #111827; font: 700 12.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="714.802383" transform="rotate(-0 576 714.802383)">图4-4  骑行、报修与调度状态流转图</text>
+   </g>
+   <g id="patch_36">
+    <path d="M 195.84 121.68 
+C 198.589626 121.68 201.227004 120.997226 203.171283 119.782052 
+C 205.115562 118.566878 206.208 116.918516 206.208 115.2 
+C 206.208 113.481484 205.115562 111.833122 203.171283 110.617948 
+C 201.227004 109.402774 198.589626 108.72 195.84 108.72 
+C 193.090374 108.72 190.452996 109.402774 188.508717 110.617948 
+C 186.564438 111.833122 185.472 113.481484 185.472 115.2 
+C 185.472 116.918516 186.564438 118.566878 188.508717 119.782052 
+C 190.452996 120.997226 193.090374 121.68 195.84 121.68 
+z
+" clip-path="url(#pde638680d1)" style="fill: #23364d; stroke: #23364d; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 576 121.68 
+C 578.749626 121.68 581.387004 120.997226 583.331283 119.782052 
+C 585.275562 118.566878 586.368 116.918516 586.368 115.2 
+C 586.368 113.481484 585.275562 111.833122 583.331283 110.617948 
+C 581.387004 109.402774 578.749626 108.72 576 108.72 
+C 573.250374 108.72 570.612996 109.402774 568.668717 110.617948 
+C 566.724438 111.833122 565.632 113.481484 565.632 115.2 
+C 565.632 116.918516 566.724438 118.566878 568.668717 119.782052 
+C 570.612996 120.997226 573.250374 121.68 576 121.68 
+z
+" clip-path="url(#pde638680d1)" style="fill: #23364d; stroke: #23364d; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 956.16 121.68 
+C 958.909626 121.68 961.547004 120.997226 963.491283 119.782052 
+C 965.435562 118.566878 966.528 116.918516 966.528 115.2 
+C 966.528 113.481484 965.435562 111.833122 963.491283 110.617948 
+C 961.547004 109.402774 958.909626 108.72 956.16 108.72 
+C 953.410374 108.72 950.772996 109.402774 948.828717 110.617948 
+C 946.884438 111.833122 945.792 113.481484 945.792 115.2 
+C 945.792 116.918516 946.884438 118.566878 948.828717 119.782052 
+C 950.772996 120.997226 953.410374 121.68 956.16 121.68 
+z
+" clip-path="url(#pde638680d1)" style="fill: #23364d; stroke: #23364d; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_12">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="195.84" y="175.553906" transform="rotate(-0 195.84 175.553906)">0  骑行中</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="109.44" y="297.953906" transform="rotate(-0 109.44 297.953906)">1  已完成</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="282.24" y="297.953906" transform="rotate(-0 282.24 297.953906)">3  待支付</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="195.84" y="434.753906" transform="rotate(-0 195.84 434.753906)">2  已取消</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="175.553906" transform="rotate(-0 576 175.553906)">0  待处理</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="261.953906" transform="rotate(-0 576 261.953906)">1  处理中</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="483.84" y="384.353906" transform="rotate(-0 483.84 384.353906)">2  已修复</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="668.16" y="384.216211" transform="rotate(-0 668.16 384.216211)">3  无法修复</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="956.16" y="175.553906" transform="rotate(-0 956.16 175.553906)">0  待调度</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="956.16" y="261.953906" transform="rotate(-0 956.16 261.953906)">1  进行中</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="898.56" y="391.553906" transform="rotate(-0 898.56 391.553906)">2  已完成</text>
+   </g>
+   <g id="text_23">
+    <text style="fill: #23364d; font: 700 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1036.8" y="492.353906" transform="rotate(-0 1036.8 492.353906)">3  已取消</text>
+   </g>
+   <g id="text_24">
+    <g id="patch_39">
+     <path d="M 88.708 231.269484 
+L 141.692 231.269484 
+L 141.692 222.330516 
+L 88.708 222.330516 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 7.4px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="115.2" y="228.837891" transform="rotate(-0 115.2 228.837891)">还车且余额充足</text>
+   </g>
+   <g id="text_25">
+    <g id="patch_40">
+     <path d="M 261.508 231.269484 
+L 314.492 231.269484 
+L 314.492 222.330516 
+L 261.508 222.330516 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 7.4px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="288" y="228.837891" transform="rotate(-0 288 228.837891)">还车但余额不足</text>
+   </g>
+   <g id="text_26">
+    <g id="patch_41">
+     <path d="M 179.616 332.311078 
+L 212.064 332.311078 
+L 212.064 322.888922 
+L 179.616 322.888922 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 7.8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="195.84" y="329.748047" transform="rotate(-0 195.84 329.748047)">补缴成功</text>
+   </g>
+   <g id="text_27">
+    <g id="patch_42">
+     <path d="M 122.016 364.711078 
+L 154.464 364.711078 
+L 154.464 355.288922 
+L 122.016 355.288922 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 7.8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="138.24" y="362.148047" transform="rotate(-0 138.24 362.148047)">取消骑行</text>
+   </g>
+   <g id="text_28">
+    <g id="patch_43">
+     <path d="M 559.44 213.551875 
+L 592.56 213.551875 
+L 592.56 204.048125 
+L 559.44 204.048125 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="211.003125" transform="rotate(-0 576 211.003125)">运维受理</text>
+   </g>
+   <g id="text_29">
+    <g id="patch_44">
+     <path d="M 498.792 322.380088 
+L 538.008 322.380088 
+L 538.008 304.019912 
+L 498.792 304.019912 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 7.6px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(507 310.703162)">已修复</text>
+    <text style="fill: #52657a; font: 7.6px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(499.4 319.882775)">车辆→可用</text>
+   </g>
+   <g id="text_30">
+    <g id="patch_45">
+     <path d="M 610.808 322.138506 
+L 656.392 322.138506 
+L 656.392 304.261494 
+L 610.808 304.261494 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 7.4px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(618.8 310.768869)">无法修复</text>
+    <text style="fill: #52657a; font: 7.4px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(611.4 319.706912)">车辆保持故障</text>
+   </g>
+   <g id="text_31">
+    <g id="patch_46">
+     <path d="M 465.984 278.696925 
+L 524.736 278.696925 
+L 524.736 261.303075 
+L 465.984 261.303075 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #b47726; font: 7.2px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(466.56 267.634575)">实现允许直接办结</text>
+    <text style="fill: #b47726; font: 7.2px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(477.36 276.33105)">（待加固）</text>
+   </g>
+   <g id="text_32">
+    <g id="patch_47">
+     <path d="M 939.6 213.551875 
+L 972.72 213.551875 
+L 972.72 204.048125 
+L 939.6 204.048125 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="956.16" y="211.003125" transform="rotate(-0 956.16 211.003125)">开始任务</text>
+   </g>
+   <g id="text_33">
+    <g id="patch_48">
+     <path d="M 918.8 321.551875 
+L 935.92 321.551875 
+L 935.92 312.048125 
+L 918.8 312.048125 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 8px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="927.36" y="319.003125" transform="rotate(-0 927.36 319.003125)">完成</text>
+   </g>
+   <g id="text_34">
+    <g id="patch_49">
+     <path d="M 1030.606766 328.409086 
+L 1100.593234 328.409086 
+L 1100.593234 319.590914 
+L 1030.606766 319.590914 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #52657a; font: 7.3px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1065.6" y="326.010352" transform="rotate(-0 1065.6 326.010352)">待调度/进行中可取消</text>
+   </g>
+   <g id="text_35">
+    <g id="patch_50">
+     <path d="M 865.584 277.948688 
+L 931.536 277.948688 
+L 931.536 269.251312 
+L 865.584 269.251312 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #b47726; font: 7.2px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="898.56" y="275.582812" transform="rotate(-0 898.56 275.582812)">服务层允许直接完成</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pde638680d1">
+   <rect x="0" y="0" width="1152" height="720"/>
+  </clipPath>
+ </defs>
+</svg>
