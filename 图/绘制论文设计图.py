@@ -573,6 +573,69 @@ def fig_5_10():
     save(fig, "图5-10_调度任务状态与车辆同步流程图")
 
 
+# ================= 用例图（图3-1/3-2/3-3，高清、无内嵌图注） =================
+
+def _uc_actor(ax, x, y, label, fs=13):
+    r = 2.4
+    ax.add_patch(Circle((x, y), r, facecolor="none", edgecolor=NAVY, linewidth=1.6, zorder=5))
+    ax.plot([x, x], [y - r, y - r - 8], color=NAVY, linewidth=1.6, zorder=5)
+    ax.plot([x - 5, x + 5], [y - r - 3, y - r - 3], color=NAVY, linewidth=1.6, zorder=5)
+    ax.plot([x, x - 4], [y - r - 8, y - r - 15], color=NAVY, linewidth=1.6, zorder=5)
+    ax.plot([x, x + 4], [y - r - 8, y - r - 15], color=NAVY, linewidth=1.6, zorder=5)
+    ax.text(x, y - r - 19, label, ha="center", va="center", fontsize=fs, color=NAVY, fontweight="bold", zorder=5)
+
+
+def _uc_ellipse(ax, x, y, label, w=17, fs=10):
+    h = 7.5
+    ax.add_patch(Ellipse((x, y), w, h, facecolor="none", edgecolor=NAVY, linewidth=1.4, zorder=4))
+    ax.text(x, y, label, ha="center", va="center", fontsize=fs, color=NAVY, linespacing=1.3, zorder=5)
+
+
+def _uc_positions(n):
+    if n == 1:
+        return [50.0]
+    first, last = 13.0, 87.0
+    return [first + (last - first) * i / (n - 1) for i in range(n)]
+
+
+def _uc_fig(stem, actor_label, row1, row2):
+    fig, ax = canvas((18, 9.5))
+    _uc_actor(ax, 50, 93, actor_label)
+    panel(ax, 50, 42, 92, 52, "校园共享单车调度管理系统", fc="#FFFFFF", ec="#64748B")
+    xs1 = _uc_positions(len(row1))
+    xs2 = _uc_positions(len(row2)) if row2 else []
+    for x, label in zip(xs1, row1):
+        _uc_ellipse(ax, x, 51, label)
+    for x, label in zip(xs2, row2):
+        _uc_ellipse(ax, x, 29, label)
+    fy = 93 - 2.4 - 15
+    for x in xs1:
+        ax.plot([50, x], [fy, 51 + 3.75], color=LINE, linewidth=1.0, zorder=2)
+    for x in xs2:
+        ax.plot([50, x], [fy, 29 + 3.75], color=LINE, linewidth=1.0, zorder=2)
+    fig.savefig(OUT / f"{stem}.png", dpi=220, facecolor="white")
+    fig.savefig(OUT / f"{stem}.svg", format="svg", facecolor="white")
+    plt.close(fig)
+
+
+def fig_use_1():
+    _uc_fig("fig31", "普通用户",
+            ["注册登录", "地图找车", "扫码选车开锁", "骑行计费", "还车结算"],
+            ["钱包充值与账单", "故障报修", "订单申诉", "个人资料管理"])
+
+
+def fig_use_2():
+    _uc_fig("fig32", "运维人员",
+            ["站点监控", "工单受理与办结", "车辆运维"],
+            ["调度建议查看", "调度任务执行", "运营统计查看"])
+
+
+def fig_use_3():
+    _uc_fig("fig33", "管理员",
+            ["用户与角色管理", "车辆信息管理", "站点信息管理", "禁停区管理"],
+            ["订单与申诉处理", "运营数据统计", "运维人员管理"])
+
+
 def main():
     global BODY
     figures = [fig_3_3, fig_4_1, fig_4_2, fig_4_3, fig_4_4, fig_4_5,
