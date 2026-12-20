@@ -337,7 +337,7 @@ public class RideOrderServiceImpl implements RideOrderService {
             walletService.pay(order.getUserId(), rideAmount, orderId, "骑行费用（补缴）");
         }
         if (dispatch.compareTo(ZERO) > 0) {
-            walletService.fine(order.getUserId(), dispatch, orderId, "围栏外还车调度费（补缴）");
+            walletService.fine(order.getUserId(), dispatch, orderId, "禁停区还车调度费（补缴）");
         }
         return rideOrderMapper.selectById(orderId);
     }

@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS bike_pricing_rule (
     base_minutes INT NOT NULL DEFAULT 30 COMMENT '起步价包含分钟数',
     unit_price DECIMAL(10,2) NOT NULL DEFAULT 1.00 COMMENT '超出后每单位加价（元）',
     unit_minutes INT NOT NULL DEFAULT 15 COMMENT '每单位分钟数',
-    dispatch_fee DECIMAL(10,2) NOT NULL DEFAULT 5.00 COMMENT '围栏外还车调度费（元）',
+    dispatch_fee DECIMAL(10,2) NOT NULL DEFAULT 5.00 COMMENT '禁停区还车调度费（元）',
     cap_price DECIMAL(10,2) NOT NULL DEFAULT 20.00 COMMENT '单次骑行费封顶价（元）',
     active TINYINT NOT NULL DEFAULT 1 COMMENT '是否生效 0否 1是',
     remark VARCHAR(255) NULL,

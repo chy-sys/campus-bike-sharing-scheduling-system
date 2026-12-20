@@ -130,7 +130,7 @@ public class SummaryActivity extends AppCompatActivity {
         }
         bill.append("骑行费 ¥").append(TimeUtil.money(amount)).append("\n");
         if (dispatch > 0) {
-            bill.append("围栏外调度费 ¥").append(TimeUtil.money(dispatch)).append("\n");
+            bill.append("禁停区调度费 ¥").append(TimeUtil.money(dispatch)).append("\n");
         }
         bill.append("合计 ¥").append(TimeUtil.money(total));
         tvBill.setText(bill.toString());

@@ -56,7 +56,7 @@ public class SettingsActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("用户协议与隐私政策")
                 .setMessage("1. 仅限本校师生骑行，需完成学号认证后使用。\n"
-                        + "2. 骑行结束后须将车辆停入校园电子围栏内的站点，围栏外还车将收取调度费。\n"
+                        + "2. 骑行结束后须将车辆停入校园电子围栏内的站点；在禁停区还车将另收调度费。\n"
                         + "3. 费用按起步价 + 超时计费，单次封顶，明细可在订单详情查看。\n"
                         + "4. 报修与申诉请通过「我的报修」提交，处理结果可在工单详情查看。")
                 .setPositiveButton("我知道了", null)

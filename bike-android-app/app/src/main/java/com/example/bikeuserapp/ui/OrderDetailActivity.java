@@ -205,7 +205,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         }
         lines.append("骑行费 ¥").append(TimeUtil.money(amount));
         if (dispatch > 0) {
-            lines.append("\n围栏外调度费 ¥").append(TimeUtil.money(dispatch));
+            lines.append("\n禁停区调度费 ¥").append(TimeUtil.money(dispatch));
         }
         tvFeeLines.setText(lines.toString());
         tvTotal.setText("¥" + TimeUtil.money(total));

@@ -128,39 +128,41 @@ def end_node(ax, x, y, r=1.0):
 
 def fig_3_3():
     fig, ax = canvas((14, 10))
-    ax.text(50, 97, "需求视图：三端入口、六个核心模块与跨模块支撑", ha="center", fontsize=15,
+    ax.text(50, 97, "需求视图：三端入口、七个业务模块与跨模块支撑", ha="center", fontsize=15,
             color=NAVY, fontweight="bold")
     clients = [(18, "Android 用户端\n注册登录 · 地图骑行"), (50, "微信小程序\n用户模式 · 运维工作台"),
                (82, "Web 管理后台\n后台数据维护")]
     for x, text in clients:
-        box(ax, x, 89, 26, 8, text, fc=GRAY, fs=10)
-        arrow(ax, x, 85, 50, 81, color="#7A8CA0")
-    box(ax, 50, 78, 42, 7, "校园共享单车调度系统", fc=NAVY, ec=NAVY, fs=14,
+        box(ax, x, 90, 26, 7, text, fc=GRAY, fs=10)
+        arrow(ax, x, 86.5, 50, 83, color="#7A8CA0")
+    box(ax, 50, 80, 42, 6, "校园共享单车调度系统", fc=NAVY, ec=NAVY, fs=14,
         weight="bold", color=WHITE)
-    modules = [
-        (18, 59, "用户与认证", "注册登录 · JWT 鉴权\n资料密码 · 角色分配"),
-        (50, 59, "车辆与站点", "车辆状态 · 站点库存\n容量围栏 · 增删改查"),
-        (82, 59, "骑行订单", "扫码/手选开锁 · 还车\n计费快照 · 待支付补缴"),
-        (18, 39, "故障报修", "故障提交 · 优先级时限\n受理办结 · 用户评价"),
-        (50, 39, "车辆调度", "负荷建议 · 任务执行\n车辆迁移 · 站点对账"),
-        (82, 39, "运营统计", "运营总览 · 七日趋势\n个人工作量 · 状态分布"),
-    ]
-    panel(ax, 50, 49, 94, 40, "六个核心模块", fc="#FFFFFF", ec="#A9B7C6")
-    arrow(ax, 50, 74.5, 50, 69.5, color="#7A8CA0", zorder=1)
-    for x, y, title, detail in modules:
-        module(ax, x, y, 27, 13, title, detail, BLUE if y > 50 else GREEN)
-    panel(ax, 50, 15.5, 94, 18, "跨模块支撑能力（不作为核心模块主干）", fc="#FCFDFE", linestyle="--")
-    supports = [(16, "钱包\n订单结算与流水"), (39, "订单申诉\n裁决与退款"),
-                (62, "电子围栏/禁停区\n还车位置校验"), (84, "文件上传\n报修图片")]
+    panel(ax, 50, 53, 94, 46, "七个业务模块", fc="#FFFFFF", ec="#A9B7C6")
+    arrow(ax, 50, 77, 50, 76, color="#7A8CA0", zorder=1)
+    top = [(13, "用户与认证", "注册登录 · JWT 鉴权\n资料密码 · 角色分配"),
+           (38, "车辆", "车辆状态 · 电量\n增删改查 · 状态流转"),
+           (63, "站点", "站点库存 · 容量围栏\n增删改查 · 启停"),
+           (88, "骑行订单", "扫码/手选开锁 · 还车\n计费快照 · 待支付补缴")]
+    for x, title, detail in top:
+        module(ax, x, 63, 20, 13, title, detail, BLUE)
+    bottom = [(20, "故障报修", "故障提交 · 优先级时限\n受理办结 · 用户评价"),
+              (50, "车辆调度", "负荷建议 · 任务执行\n车辆迁移 · 站点对账"),
+              (80, "运营统计", "运营总览 · 七日趋势\n个人工作量 · 状态分布")]
+    for x, title, detail in bottom:
+        module(ax, x, 44, 24, 14, title, detail, GREEN)
+    panel(ax, 50, 15, 94, 17, "跨模块支撑能力（不作为业务模块主干）", fc="#FCFDFE", linestyle="--")
+    supports = [(9, "钱包\n订单结算与流水"), (25.5, "订单申诉\n裁决与退款"),
+                (42, "计费规则\n结算快照"), (58.5, "电子围栏/禁停区\n还车位置校验"),
+                (75, "文件上传\n报修图片"), (91, "消息聚合\n运维通知")]
     for x, text in supports:
-        box(ax, x, 13, 20, 7, text, fc=PURPLE, fs=9.2)
-    caption(ax, "图3-3  系统功能模块图")
+        box(ax, x, 12.5, 14.5, 7.5, text, fc=PURPLE, fs=8.8)
+    caption(ax, "图3-4  系统功能模块图")
     save(fig, "图3-3_系统功能模块图")
 
 
 def fig_4_1():
     fig, ax = canvas((14, 10))
-    ax.text(50, 97, "逻辑视图：业务对象职责与一致性关系", ha="center", fontsize=15,
+    ax.text(50, 97, "业务对象职责与支撑模块：七个业务模块及横切支撑能力", ha="center", fontsize=15,
             color=NAVY, fontweight="bold")
     panel(ax, 50, 63.5, 96, 61, "七个业务模块")
     top = [(13, "用户", "身份 / 角色 / 资料"), (38, "车辆", "编号 / 状态 / 电量"),
@@ -179,12 +181,12 @@ def fig_4_1():
             color=MID, linespacing=1.4)
     panel(ax, 50, 20, 96, 23, "支撑模块（虚线边界表示横切能力）", fc="#FCFDFE", linestyle="--")
     supports = [(9, "钱包\n订单结算"), (25.5, "订单申诉\n订单与退款"),
-                (42, "计费规则\n结算快照"), (58.5, "电子围栏\n还车校验"),
+                (42, "计费规则\n结算快照"), (58.5, "电子围栏/禁停区\n还车位置校验"),
                 (75, "文件上传\n报修图片"), (91, "消息聚合\n运维通知")]
     for x, text in supports:
         box(ax, x, 16.5, 14.5, 8, text, fc=PURPLE, fs=8.8)
     arrow(ax, 50, 31.5, 50, 39, "支撑业务规则与数据一致性", dashed=True, color="#7C6AAE", text_dx=10)
-    caption(ax, "图4-1  系统功能模块图（逻辑视图）")
+    caption(ax, "图4-1  业务对象职责与支撑模块图")
     save(fig, "图4-1_系统功能模块图_逻辑视图")
 
 
@@ -254,7 +256,7 @@ def fig_4_3():
     note(ax, 50, 11, 88, 7,
          "说明：Web 管理后台独立静态部署，不由 Spring Boot 托管；模拟器使用 10.0.2.2，真机使用局域网 IP。",
          fc=GRAY, fs=8.8)
-    caption(ax, "图4-3  系统部署图")
+    caption(ax, "图4-4  系统部署图")
     save(fig, "图4-3_系统部署图")
 
 
@@ -304,7 +306,7 @@ def fig_4_4():
     note(ax, 50, 7.5, 94, 7,
          "车辆联动：开锁 1可用→2使用中；还车/取消→1可用；报修→0故障；修复→1可用；调度只迁移可用车辆，不改变车辆状态。",
          fc=GRAY, fs=8.5)
-    caption(ax, "图4-4  骑行、报修与调度状态流转图", y=1.2)
+    caption(ax, "图4-5  骑行、报修与调度状态流转图", y=1.2)
     save(fig, "图4-4_骑行报修与调度状态流转图")
 
 
@@ -342,22 +344,22 @@ def fig_4_5():
     fig, ax = canvas((16, 11))
     ax.text(50, 97, "核心六实体为实线；扩展实体与概念读取关系使用虚线", ha="center", fontsize=15,
             color=NAVY, fontweight="bold")
-    entity(ax, 15, 77, 25, 19, "用户  sys_user", "PK  user_id\n     user_name / phone\n     role / status / balance")
-    entity(ax, 50, 77, 25, 19, "车辆  bike", "PK  bike_id\n     bike_no / status / battery\n     station_id（逻辑关联）")
-    entity(ax, 85, 77, 25, 19, "站点  station", "PK  station_id\n     name / longitude / latitude\n     capacity / current_count")
-    entity(ax, 15, 51, 25, 21, "骑行订单  ride_order", "PK  order_id\n     user_id / bike_id\n     start_station_id / end_station_id\n     status / amount / billing_rule")
-    entity(ax, 50, 51, 25, 21, "报修工单  repair_order", "PK  repair_id\n     bike_id / reporter_id / handler_id\n     status / priority_level\n     deadline_at / finish_time")
-    entity(ax, 85, 51, 25, 21, "调度任务  dispatch_task", "PK  task_id\n     from_station_id / to_station_id\n     operator_id / bike_count\n     status / source")
+    entity(ax, 15, 77, 25, 19, "用户  sys_user", "PK  id\n     username / phone\n     role / status / balance")
+    entity(ax, 50, 77, 25, 19, "车辆  bike", "PK  id\n     bikenumber / status / battery\n     station_id（逻辑关联）")
+    entity(ax, 85, 77, 25, 19, "站点  station", "PK  id\n     name / longitude / latitude\n     capacity / current_count")
+    entity(ax, 15, 51, 25, 21, "骑行订单  ride_order", "PK  id\n     user_id / bike_id\n     start_station_id / end_station_id\n     status / amount / billing_rule")
+    entity(ax, 50, 51, 25, 21, "报修工单  repair_order", "PK  id\n     bike_id / reporter_id / handler_id\n     status / priority_level\n     deadline_at / finish_time")
+    entity(ax, 85, 51, 25, 21, "调度任务  dispatch_task", "PK  id\n     from_station_id / to_station_id\n     operator_id / bike_count\n     status / source")
     relation(ax, 15, 67.5, 15, 61.5, "用户拥有订单")
     relation(ax, 50, 67.5, 50, 61.5, "车辆产生报修")
     relation(ax, 85, 67.5, 85, 61.5, "站点调出/调入")
     relation(ax, 72.5, 80, 62.5, 80, "站点当前归属", card1="1", card2="N", label_dy=2)
     relation(ax, 40, 72, 25, 60, "车辆对应骑行订单", rad=0.05, label_dx=-1)
 
-    entity(ax, 15, 24, 24, 15, "钱包流水  wallet_transaction", "user_id / order_id（可空）\nbiz_no（唯一）/ type / amount", core=False)
-    entity(ax, 40, 24, 22, 15, "订单申诉  order_appeal", "order_id / user_id / handler_id\nstatus / refund_amount", core=False)
-    entity(ax, 65, 24, 22, 15, "计费规则  bike_pricing_rule", "base_minutes / unit_price\ncap_price / dispatch_fee", core=False)
-    entity(ax, 88, 24, 20, 15, "禁停区  no_parking_zone", "中心坐标 / radius / enabled\n还车时按位置读取", core=False)
+    entity(ax, 15, 24, 24, 15, "钱包流水  wallet_transaction", "PK  id\n     user_id / order_id（可空）\n     biz_no（唯一）/ type / amount", core=False)
+    entity(ax, 40, 24, 22, 15, "订单申诉  order_appeal", "PK  id\n     order_id / user_id / handler_id\n     status / refund_amount", core=False)
+    entity(ax, 65, 24, 22, 15, "计费规则  bike_pricing_rule", "PK  id\n     base_price / base_minutes\n     unit_price / unit_minutes\n     dispatch_fee / cap_price", core=False)
+    entity(ax, 88, 24, 20, 15, "禁停区  no_parking_zone", "PK  id\n     name / longitude / latitude\n     radius / fine_amount / enabled", core=False)
     relation(ax, 12, 40.5, 12, 31.5, "订单产生流水", card1="1", card2="0..N", dashed=True)
     relation(ax, 22, 40.5, 34, 31.5, "订单对应申诉", card1="1", card2="0..N", dashed=True)
     relation(ax, 58, 31.5, 23, 43, "结算读取并写快照", card1="1", card2="N", dashed=True, rad=-0.08)
@@ -366,7 +368,7 @@ def fig_4_5():
          "数据库未声明物理外键，关联由应用层维护；计费规则与禁停区为概念读取，钱包和申诉通过逻辑字段关联用户/订单。\n"
          "其他逻辑关联：订单 start/end_station_id→站点；工单 reporter_id/handler_id→用户；任务 operator_id→用户。",
          fc=GRAY, fs=8.3)
-    caption(ax, "图4-5  核心实体 E-R 图", y=1.2)
+    caption(ax, "图4-3  核心实体 E-R 图", y=1.2)
     save(fig, "图4-5_核心实体E-R图")
 
 

@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-18T21:00:24.108830</dc:date>
+    <dc:date>2026-12-20T21:23:39.325005</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,47 +32,47 @@ z
    <g id="patch_2">
     <path d="M 172.8 259.398369 
 Q 172.8 281.160343 172.8 302.922316 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_3">
     <path d="M 576 259.398369 
 Q 576 281.160343 576 302.922316 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_4">
     <path d="M 979.2 259.398369 
 Q 979.2 281.160343 979.2 302.922316 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_5">
     <path d="M 833.199609 158.4 
 Q 777.599905 158.4 722.000201 158.4 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_6">
     <path d="M 458.962238 222.54605 
 Q 369.744631 260.811783 289.651104 315.666752 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke: #52657a; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_7">
     <path d="M 138.24 473.236919 
 Q 138.24 506.878371 138.24 540.519823 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke-dasharray: 4.255,1.84; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke-dasharray: 4.255,1.84; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_8">
     <path d="M 255.216094 472.155798 
 Q 322.558916 506.879441 389.901738 541.603084 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke-dasharray: 4.255,1.84; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke-dasharray: 4.255,1.84; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_9">
     <path d="M 666.161863 542.391432 
 Q 459.34137 528.92877 266.81639 452.181625 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke-dasharray: 4.255,1.84; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke-dasharray: 4.255,1.84; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_10">
     <path d="M 942.88363 553.440071 
 Q 634.74791 385.392835 289.965591 451.063771 
-" clip-path="url(#pe57ecc645c)" style="fill: none; stroke-dasharray: 4.255,1.84; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.15; stroke-linecap: round"/>
+" clip-path="url(#p04ddd841fa)" style="fill: none; stroke-dasharray: 4.255,1.84; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.15; stroke-linecap: round"/>
    </g>
    <g id="patch_11">
     <path d="M 41.2416 756.5184 
@@ -85,7 +85,7 @@ Q 34.3296 684.9216 34.3296 689.6736
 L 34.3296 751.7664 
 Q 34.3296 756.5184 41.2416 756.5184 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #f4f6f8; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #94a3b8; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #f4f6f8; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #94a3b8; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <text style="fill: #23364d; font: 700 15px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="23.76" transform="rotate(-0 576 23.76)">核心六实体为实线；扩展实体与概念读取关系使用虚线</text>
@@ -101,7 +101,7 @@ Q 28.5696 106.7616 28.5696 110.7216
 L 28.5696 253.5984 
 Q 28.5696 257.5584 34.3296 257.5584 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 437.5296 257.5584 
@@ -114,7 +114,7 @@ Q 431.7696 106.7616 431.7696 110.7216
 L 431.7696 253.5984 
 Q 431.7696 257.5584 437.5296 257.5584 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 840.7296 257.5584 
@@ -127,7 +127,7 @@ Q 834.9696 106.7616 834.9696 110.7216
 L 834.9696 253.5984 
 Q 834.9696 257.5584 840.7296 257.5584 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
     <path d="M 34.3296 471.3984 
@@ -140,7 +140,7 @@ Q 28.5696 304.7616 28.5696 308.7216
 L 28.5696 467.4384 
 Q 28.5696 471.3984 34.3296 471.3984 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
     <path d="M 437.5296 471.3984 
@@ -153,7 +153,7 @@ Q 431.7696 304.7616 431.7696 308.7216
 L 431.7696 467.4384 
 Q 431.7696 471.3984 437.5296 471.3984 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
     <path d="M 840.7296 471.3984 
@@ -166,7 +166,7 @@ Q 834.9696 304.7616 834.9696 308.7216
 L 834.9696 467.4384 
 Q 834.9696 471.3984 840.7296 471.3984 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #ffffff; stroke: #23364d; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="text_2">
     <g id="patch_18">
@@ -344,7 +344,7 @@ Q 34.3296 542.3616 34.3296 546.3216
 L 34.3296 657.5184 
 Q 34.3296 661.4784 40.0896 661.4784 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #fcfaff; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #fcfaff; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="patch_34">
     <path d="M 339.6096 661.4784 
@@ -357,7 +357,7 @@ Q 333.8496 542.3616 333.8496 546.3216
 L 333.8496 657.5184 
 Q 333.8496 661.4784 339.6096 661.4784 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #fcfaff; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #fcfaff; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="patch_35">
     <path d="M 627.6096 661.4784 
@@ -370,7 +370,7 @@ Q 621.8496 542.3616 621.8496 546.3216
 L 621.8496 657.5184 
 Q 621.8496 661.4784 627.6096 661.4784 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #fcfaff; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #fcfaff; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="patch_36">
     <path d="M 904.0896 661.4784 
@@ -383,7 +383,7 @@ Q 898.3296 542.3616 898.3296 546.3216
 L 898.3296 657.5184 
 Q 898.3296 661.4784 904.0896 661.4784 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #fcfaff; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.25; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #fcfaff; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="text_17">
     <g id="patch_37">
@@ -522,7 +522,7 @@ z
     <text style="fill: #64748b; font: 8.3px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(361.790617 728.903541)">其他逻辑关联：订单 start/end_station_id→站点；工单 reporter_id/handler_id→用户；任务 operator_id→用户。</text>
    </g>
    <g id="text_30">
-    <text style="fill: #111827; font: 700 12.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="785.938383" transform="rotate(-0 576 785.938383)">图4-5  核心实体 E-R 图</text>
+    <text style="fill: #111827; font: 700 12.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="785.938383" transform="rotate(-0 576 785.938383)">图4-3  核心实体 E-R 图</text>
    </g>
    <g id="patch_49">
     <path d="M 28.8 140.184 
@@ -530,7 +530,7 @@ L 316.8 140.184
 L 316.8 106.92 
 L 28.8 106.92 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
    </g>
    <g id="patch_50">
     <path d="M 432 140.184 
@@ -538,7 +538,7 @@ L 720 140.184
 L 720 106.92 
 L 432 106.92 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
    </g>
    <g id="patch_51">
     <path d="M 835.2 140.184 
@@ -546,7 +546,7 @@ L 1123.2 140.184
 L 1123.2 106.92 
 L 835.2 106.92 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
    </g>
    <g id="patch_52">
     <path d="M 28.8 338.184 
@@ -554,7 +554,7 @@ L 316.8 338.184
 L 316.8 304.92 
 L 28.8 304.92 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
    </g>
    <g id="patch_53">
     <path d="M 432 338.184 
@@ -562,7 +562,7 @@ L 720 338.184
 L 720 304.92 
 L 432 304.92 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
    </g>
    <g id="patch_54">
     <path d="M 835.2 338.184 
@@ -570,7 +570,7 @@ L 1123.2 338.184
 L 1123.2 304.92 
 L 835.2 304.92 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #d8e9f8; stroke: #23364d; stroke-linejoin: miter"/>
    </g>
    <g id="patch_55">
     <path d="M 34.56 575.784 
@@ -578,7 +578,7 @@ L 311.04 575.784
 L 311.04 542.52 
 L 34.56 542.52 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #f1ecfa; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #f1ecfa; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_56">
     <path d="M 334.08 575.784 
@@ -586,7 +586,7 @@ L 587.52 575.784
 L 587.52 542.52 
 L 334.08 542.52 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #f1ecfa; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #f1ecfa; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_57">
     <path d="M 622.08 575.784 
@@ -594,7 +594,7 @@ L 875.52 575.784
 L 875.52 542.52 
 L 622.08 542.52 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #f1ecfa; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #f1ecfa; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_58">
     <path d="M 898.56 575.784 
@@ -602,91 +602,96 @@ L 1128.96 575.784
 L 1128.96 542.52 
 L 898.56 542.52 
 z
-" clip-path="url(#pe57ecc645c)" style="fill: #f1ecfa; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-linejoin: miter"/>
+" clip-path="url(#p04ddd841fa)" style="fill: #f1ecfa; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8b7aa8; stroke-linejoin: miter"/>
    </g>
    <g id="text_31">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="172.8" y="126.272859" transform="rotate(-0 172.8 126.272859)">用户  sys_user</text>
    </g>
    <g id="text_32">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 154.099312)">PK  user_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 164.707359)">     user_name / phone</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 175.315406)">     role / status / balance</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 154.099312)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 164.656969)">     username / phone</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 175.214625)">     role / status / balance</text>
    </g>
    <g id="text_33">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="126.168211" transform="rotate(-0 576 126.168211)">车辆  bike</text>
    </g>
    <g id="text_34">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 154.099312)">PK  bike_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 164.707359)">     bike_no / status / battery</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 175.707926)">     station_id（逻辑关联）</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 154.099312)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 164.656969)">     bikenumber / status / battery</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 175.650504)">     station_id（逻辑关联）</text>
    </g>
    <g id="text_35">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="979.2" y="126.168211" transform="rotate(-0 979.2 126.168211)">站点  station</text>
    </g>
    <g id="text_36">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 154.099312)">PK  station_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 164.707359)">     name / longitude / latitude</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 175.308375)">     capacity / current_count</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 154.099312)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 164.656969)">     name / longitude / latitude</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 175.257984)">     capacity / current_count</text>
    </g>
    <g id="text_37">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="172.8" y="324.281766" transform="rotate(-0 172.8 324.281766)">骑行订单  ride_order</text>
    </g>
    <g id="text_38">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 352.099313)">PK  order_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 362.707359)">     user_id / bike_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 373.315406)">     start_station_id / end_station_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 383.923453)">     status / amount / billing_rule</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 352.099313)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 362.656969)">     user_id / bike_id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 373.265016)">     start_station_id / end_station_id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(42.624 383.873063)">     status / amount / billing_rule</text>
    </g>
    <g id="text_39">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="576" y="324.281766" transform="rotate(-0 576 324.281766)">报修工单  repair_order</text>
    </g>
    <g id="text_40">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 352.099313)">PK  repair_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 362.707359)">     bike_id / reporter_id / handler_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 373.315406)">     status / priority_level</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 384.050895)">     deadline_at / finish_time</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 352.099313)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 362.656969)">     bike_id / reporter_id / handler_id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 373.265016)">     status / priority_level</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(445.824 384.000504)">     deadline_at / finish_time</text>
    </g>
    <g id="text_41">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="979.2" y="324.286219" transform="rotate(-0 979.2 324.286219)">调度任务  dispatch_task</text>
    </g>
    <g id="text_42">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 352.099313)">PK  task_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 362.834801)">     from_station_id / to_station_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 373.442848)">     operator_id / bike_count</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 384.050895)">     status / source</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 352.099313)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 362.78441)">     from_station_id / to_station_id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 373.392457)">     operator_id / bike_count</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(849.024 384.000504)">     status / source</text>
    </g>
    <g id="text_43">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="172.8" y="561.877313" transform="rotate(-0 172.8 561.877313)">钱包流水  wallet_transaction</text>
    </g>
    <g id="text_44">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(48.384 589.992281)">user_id / order_id（可空）</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(48.384 600.960563)">biz_no（唯一）/ type / amount</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(48.384 589.699313)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(48.384 600.681773)">     user_id / order_id（可空）</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(48.384 611.650055)">     biz_no（唯一）/ type / amount</text>
    </g>
    <g id="text_45">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="460.8" y="561.881766" transform="rotate(-0 460.8 561.881766)">订单申诉  order_appeal</text>
    </g>
    <g id="text_46">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(347.904 589.699313)">order_id / user_id / handler_id</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(347.904 600.434801)">status / refund_amount</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(347.904 589.699313)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(347.904 600.256969)">     order_id / user_id / handler_id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(347.904 610.992457)">     status / refund_amount</text>
    </g>
    <g id="text_47">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="748.8" y="561.872859" transform="rotate(-0 748.8 561.872859)">计费规则  bike_pricing_rule</text>
    </g>
    <g id="text_48">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(635.904 589.699313)">base_minutes / unit_price</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(635.904 600.434801)">cap_price / dispatch_fee</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(635.904 589.699313)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(635.904 600.256969)">     base_price / base_minutes</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(635.904 610.865016)">     unit_price / unit_minutes</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(635.904 621.600504)">     dispatch_fee / cap_price</text>
    </g>
    <g id="text_49">
     <text style="fill: #23364d; font: 700 9.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1013.76" y="561.867664" transform="rotate(-0 1013.76 561.867664)">禁停区  no_parking_zone</text>
    </g>
    <g id="text_50">
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(912.384 589.699313)">中心坐标 / radius / enabled</text>
-    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(912.384 600.256969)">还车时按位置读取</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(912.384 589.699313)">PK  id</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(912.384 600.256969)">     name / longitude / latitude</text>
+    <text style="fill: #40536a; font: 7.5px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif" transform="translate(912.384 610.985426)">     radius / fine_amount / enabled</text>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pe57ecc645c">
+  <clipPath id="p04ddd841fa">
    <rect x="0" y="0" width="1152" height="792"/>
   </clipPath>
  </defs>

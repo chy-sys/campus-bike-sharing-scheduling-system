@@ -108,7 +108,7 @@ public class WalletActivity extends AppCompatActivity {
                 }
                 double dispatch = data.optDouble("dispatchFee", 0);
                 if (dispatch > 0) {
-                    rule += String.format(Locale.CHINA, "；围栏外还车另收调度费 %.2f 元", dispatch);
+                    rule += String.format(Locale.CHINA, "；禁停区还车另收调度费 %.2f 元", dispatch);
                 }
                 tvRule.setText(rule);
             }

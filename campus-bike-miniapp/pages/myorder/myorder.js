@@ -257,12 +257,12 @@ Page({
         lines.push({ label: '封顶减免', value: '-¥' + money(billing.capDiscount) });
       }
       if (num(billing.dispatchAmount, 0) > 0) {
-        lines.push({ label: '围栏外调度费', value: '¥' + money(billing.dispatchAmount) });
+        lines.push({ label: '禁停区调度费', value: '¥' + money(billing.dispatchAmount) });
       }
     } else {
       lines.push({ label: '骑行费用', value: '¥' + money(item.amount) });
       if (num(item.dispatchAmount, 0) > 0) {
-        lines.push({ label: '围栏外调度费', value: '¥' + money(item.dispatchAmount) });
+        lines.push({ label: '禁停区调度费', value: '¥' + money(item.dispatchAmount) });
       }
     }
     const total = num(item.amount, 0) + num(item.dispatchAmount, 0);

@@ -433,7 +433,7 @@ Page({
       lines.push('封顶减免 -¥' + money(detail.capDiscount));
     }
     if (dispatch > 0) {
-      lines.push('围栏外调度费 ¥' + money(dispatch));
+      lines.push('禁停区调度费 ¥' + money(dispatch));
     }
     lines.push('合计 ¥' + money(total));
     lines.push('当前余额 ¥' + money(balance));
@@ -560,7 +560,7 @@ Page({
     const lines = [
       '车辆 ' + (bike.bikenumber || bike.id),
       '计费：' + rules.ruleText,
-      '围栏外还车另收调度费 ' + money(rules.dispatchFee) + ' 元',
+      '禁停区还车另收调度费 ' + money(rules.dispatchFee) + ' 元',
       '当前余额 ¥' + money(balance)
     ];
     if (!enough) {

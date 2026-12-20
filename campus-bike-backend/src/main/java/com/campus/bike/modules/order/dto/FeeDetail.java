@@ -35,7 +35,7 @@ public class FeeDetail {
     private BigDecimal capDiscount;
     /** 是否触发封顶 */
     private boolean capped;
-    /** 围栏外还车调度费 */
+    /** 禁停区还车调度费 */
     private BigDecimal dispatchAmount;
     /** 应付合计 = 骑行费 + 调度费 */
     private BigDecimal totalAmount;

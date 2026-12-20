@@ -59,7 +59,7 @@ public class RideOrder {
     private BigDecimal extraAmount;
     /** 计费明细：封顶减免 */
     private BigDecimal capDiscount;
-    /** 计费明细：围栏外调度费 */
+    /** 计费明细：禁停区调度费 */
     private BigDecimal dispatchAmount;
     /** 计费规则快照（JSON），保证改价后历史账单可回溯 */
     private String billingRule;

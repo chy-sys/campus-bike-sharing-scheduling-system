@@ -29,7 +29,7 @@ public class PricingRule {
     private BigDecimal unitPrice;
     /** 每单位分钟数 */
     private Integer unitMinutes;
-    /** 围栏外还车调度费（元） */
+    /** 禁停区还车调度费（元） */
     private BigDecimal dispatchFee;
     /** 单次骑行费封顶价（元），0 或空表示不封顶 */
     private BigDecimal capPrice;

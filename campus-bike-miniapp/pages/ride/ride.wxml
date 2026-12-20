@@ -119,7 +119,7 @@
     <view class="tips">
       <view class="tips-title">用车须知</view>
       <view class="tips-item">· 骑行前请检查刹车、车铃与车胎状况</view>
-      <view class="tips-item">· 请在电子围栏内还车，围栏外还车将加收调度费</view>
+      <view class="tips-item">· 请在电子围栏内还车，在禁停区还车将加收调度费</view>
       <view class="tips-item">· 余额不足时账单会转入待支付，充值后可在订单中补缴</view>
     </view>
   </block>

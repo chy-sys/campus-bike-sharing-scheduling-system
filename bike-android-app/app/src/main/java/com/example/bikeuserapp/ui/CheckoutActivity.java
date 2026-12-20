@@ -380,7 +380,7 @@ public class CheckoutActivity extends AppCompatActivity {
             }
         }
         if (dispatch) {
-            lines.append("围栏外调度费 ¥").append(TimeUtil.money(dispatchFee)).append("\n");
+            lines.append("禁停区调度费 ¥").append(TimeUtil.money(dispatchFee)).append("\n");
         }
         tvFeeLines.setText(lines.toString().trim());
 

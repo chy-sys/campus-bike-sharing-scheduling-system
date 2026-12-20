@@ -72,7 +72,7 @@ public class PricingRuleServiceImpl implements PricingRuleService {
         sb.append("；超出后每 ").append(rule.getUnitMinutes()).append(" 分钟加收 ")
                 .append(money(rule.getUnitPrice())).append(" 元，不足一个计费单元按一个计");
         if (positive(rule.getDispatchFee())) {
-            sb.append("；围栏外还车另收调度费 ").append(money(rule.getDispatchFee())).append(" 元");
+            sb.append("；禁停区还车另收调度费 ").append(money(rule.getDispatchFee())).append(" 元");
         }
         if (positive(rule.getCapPrice())) {
             sb.append("；单次骑行费封顶 ").append(money(rule.getCapPrice())).append(" 元");
