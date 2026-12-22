@@ -206,7 +206,7 @@ Page({
       fromStationId: item.fromStationId,
       toStationId: item.toStationId,
       bikeCount: item.bikeCount,
-      remark: '智能建议一键创建'
+      remark: '规则建议一键创建'
     })
       .then(() => {
         wx.showToast({ title: '调度任务已创建' });

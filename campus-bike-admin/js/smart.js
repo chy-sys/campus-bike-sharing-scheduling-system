@@ -21,7 +21,7 @@ window.views.smart = function () {
             return '<option value="' + s.id + '">' + esc(s.name) + '</option>';
         }).join('');
 
-        var actions = '<div class="card"><h3>智能调度操作</h3>'
+        var actions = '<div class="card"><h3>调度建议操作</h3>'
             + '<div class="form-grid">'
             + '<div><label>预案名称</label><input id="spName" value="早高峰宿舍区预置"></div>'
             + '<div><label>时段</label><input id="spWindow" value="07:30-09:00"></div>'

@@ -55,7 +55,6 @@ window.views.dashboard = function () {
         });
 
         return cards
-            + caseReferenceHtml()
             + stationMapHtml(stations, amap)
             + '<div class="card"><h3>车辆状态分布</h3>' + donut + '</div>'
             + '<div class="card"><h3>站点负荷率</h3>' + barChart(bars) + '</div>';

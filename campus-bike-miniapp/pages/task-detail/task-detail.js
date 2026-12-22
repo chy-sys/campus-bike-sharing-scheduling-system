@@ -44,7 +44,7 @@ Page({
           task,
           statusText: app.dispatchStatusText(task.status),
           statusClass: STATUS_CLASS[task.status] || 'tag-gray',
-          priorityText: isAi(task.source) ? '高（智能调度）' : '普通',
+          priorityText: isAi(task.source) ? '高（规则建议）' : '普通',
           dispatchTime: app.fmtDateTime(task.createTime),
           realCount: task.bikeCount || 1,
           timeline: this.buildTimeline(task)

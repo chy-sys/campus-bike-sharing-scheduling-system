@@ -356,14 +356,14 @@ def fig_4_5():
     relation(ax, 72.5, 80, 62.5, 80, "站点当前归属", card1="1", card2="N", label_dy=2)
     relation(ax, 40, 72, 25, 60, "车辆对应骑行订单", rad=0.05, label_dx=-1)
 
-    entity(ax, 15, 24, 24, 15, "钱包流水  wallet_transaction", "PK  id\n     user_id / order_id（可空）\n     biz_no（唯一）/ type / amount", core=False)
-    entity(ax, 40, 24, 22, 15, "订单申诉  order_appeal", "PK  id\n     order_id / user_id / handler_id\n     status / refund_amount", core=False)
-    entity(ax, 65, 24, 22, 15, "计费规则  bike_pricing_rule", "PK  id\n     base_price / base_minutes\n     unit_price / unit_minutes\n     dispatch_fee / cap_price", core=False)
-    entity(ax, 88, 24, 20, 15, "禁停区  no_parking_zone", "PK  id\n     name / longitude / latitude\n     radius / fine_amount / enabled", core=False)
-    relation(ax, 12, 40.5, 12, 31.5, "订单产生流水", card1="1", card2="0..N", dashed=True)
-    relation(ax, 22, 40.5, 34, 31.5, "订单对应申诉", card1="1", card2="0..N", dashed=True)
-    relation(ax, 58, 31.5, 23, 43, "结算读取并写快照", card1="1", card2="N", dashed=True, rad=-0.08)
-    relation(ax, 82, 30, 25, 43, "还车位置判定", card1="0..N", card2="N", dashed=True, rad=0.18, label_dy=-1)
+    entity(ax, 10, 24, 22, 15, "计费规则  bike_pricing_rule", "PK  id\n     base_price / base_minutes\n     unit_price / unit_minutes\n     dispatch_fee / cap_price", core=False)
+    entity(ax, 27, 24, 20, 15, "禁停区  no_parking_zone", "PK  id\n     name / longitude / latitude\n     radius / fine_amount / enabled", core=False)
+    entity(ax, 44, 24, 24, 15, "钱包流水  wallet_transaction", "PK  id\n     user_id / order_id（可空）\n     biz_no（唯一）/ type / amount", core=False)
+    entity(ax, 63, 24, 22, 15, "订单申诉  order_appeal", "PK  id\n     order_id / user_id / handler_id\n     status / refund_amount", core=False)
+    relation(ax, 10, 31.5, 14, 40.5, "结算读取并写快照", card1="1", card2="N", dashed=True, rad=-0.08)
+    relation(ax, 27, 31.5, 20, 40.5, "还车位置判定", card1="0..N", card2="N", dashed=True, rad=0.12, label_dy=-1)
+    relation(ax, 21, 40.5, 44, 31.5, "订单产生流水", card1="1", card2="0..N", dashed=True)
+    relation(ax, 24, 40.5, 63, 31.5, "订单对应申诉", card1="1", card2="0..N", dashed=True, rad=0.05)
     note(ax, 50, 9, 94, 9,
          "数据库未声明物理外键，关联由应用层维护；计费规则与禁停区为概念读取，钱包和申诉通过逻辑字段关联用户/订单。\n"
          "其他逻辑关联：订单 start/end_station_id→站点；工单 reporter_id/handler_id→用户；任务 operator_id→用户。",

@@ -99,7 +99,7 @@
 <view wx:if="{{showSuggest}}" class="mask" bindtap="closeSuggest"></view>
 <view class="sheet {{showSuggest ? 'show' : ''}}">
   <view class="sheet-head">
-    <text class="sheet-title">智能调度建议</text>
+    <text class="sheet-title">调度建议</text>
     <text class="sheet-close" bindtap="closeSuggest">✕</text>
   </view>
   <view class="sheet-body">

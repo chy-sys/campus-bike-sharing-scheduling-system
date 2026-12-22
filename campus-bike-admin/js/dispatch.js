@@ -51,7 +51,7 @@ window.views.dispatch = function () {
             + '<div><button onclick="createDispatchManually()">创建任务</button></div>'
             + '</div></div>';
 
-        return '<div class="card"><h3>智能调度建议</h3>'
+        return '<div class="card"><h3>调度建议</h3>'
             + (suggestRows.length
                 ? tableHtml(['调出站点', '负荷率', '调入站点', '负荷率', '建议数量', '操作'], suggestRows)
                 : '<div class="empty">当前各站点负荷均衡，无需调度</div>')

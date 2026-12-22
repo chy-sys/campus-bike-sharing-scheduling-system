@@ -20,7 +20,7 @@ var TABS = [
     { key: 'appeals', name: '订单申诉' },
     { key: 'wallet', name: '钱包流水' },
     { key: 'dispatch', name: '调度任务' },
-    { key: 'smart', name: '智能调度' },
+    { key: 'smart', name: '调度建议' },
     { key: 'parking', name: '电子围栏' },
     { key: 'repairs', name: '运维工单' }
 ];
