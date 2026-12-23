@@ -43,7 +43,7 @@ z
 " clip-path="url(#p56dcc606de)" style="fill: #ffffff; stroke: #64748b; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="fill: #23364d; font: 700 11px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: start" x="71.28" y="235.589297" transform="rotate(-0 71.28 235.589297)">校园共享单车调度管理系统</text>
+    <text style="fill: #23364d; font: 700 20px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: start" x="71.28" y="235.589297" transform="rotate(-0 71.28 235.589297)">校园共享单车调度管理系统</text>
    </g>
    <g id="line2d_1">
     <path d="M 648 166.896 
@@ -194,25 +194,25 @@ L 699.84 166.896
 " clip-path="url(#p56dcc606de)" style="fill: none; stroke: #23364d; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="text_2">
-    <text style="fill: #23364d; font: 700 13px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="197.836078" transform="rotate(-0 648 197.836078)">运维人员</text>
+    <text style="fill: #23364d; font: 700 32px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="197.836078" transform="rotate(-0 648 197.836078)">运维人员</text>
    </g>
    <g id="text_3">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="168.48" y="337.913906" transform="rotate(-0 168.48 337.913906)">站点监控</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="168.48" y="337.913906" transform="rotate(-0 168.48 337.913906)">站点监控</text>
    </g>
    <g id="text_4">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="337.913906" transform="rotate(-0 648 337.913906)">工单受理与办结</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="337.913906" transform="rotate(-0 648 337.913906)">工单受理与办结</text>
    </g>
    <g id="text_5">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1127.52" y="337.913906" transform="rotate(-0 1127.52 337.913906)">车辆运维</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1127.52" y="337.913906" transform="rotate(-0 1127.52 337.913906)">车辆运维</text>
    </g>
    <g id="text_6">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="168.48" y="488.393906" transform="rotate(-0 168.48 488.393906)">调度建议查看</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="168.48" y="488.393906" transform="rotate(-0 168.48 488.393906)">调度建议查看</text>
    </g>
    <g id="text_7">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="488.393906" transform="rotate(-0 648 488.393906)">调度任务执行</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="488.393906" transform="rotate(-0 648 488.393906)">调度任务执行</text>
    </g>
    <g id="text_8">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1127.52" y="488.393906" transform="rotate(-0 1127.52 488.393906)">运营统计查看</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1127.52" y="488.393906" transform="rotate(-0 1127.52 488.393906)">运营统计查看</text>
    </g>
   </g>
  </g>

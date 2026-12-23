@@ -52,6 +52,7 @@ public class OrderDetailActivity extends AppCompatActivity {
     private TextView tvRule;
     private TextView tvTrackEmpty;
     private TextView btnPay;
+    private TextView btnAppeal;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +73,8 @@ public class OrderDetailActivity extends AppCompatActivity {
         findViewById(R.id.tv_back).setOnClickListener(v -> finish());
         findViewById(R.id.btn_play_track).setOnClickListener(v -> runJs("playTrack()"));
         findViewById(R.id.btn_repair).setOnClickListener(v -> openRepair());
+        btnAppeal = findViewById(R.id.btn_appeal);
+        btnAppeal.setOnClickListener(v -> openAppeal());
         tvTrackEmpty.setOnClickListener(v -> Toast.makeText(this,
                 "轨迹仅保存在本机，换机后无法回放", Toast.LENGTH_SHORT).show());
 
@@ -170,6 +173,7 @@ public class OrderDetailActivity extends AppCompatActivity {
 
                 btnPay.setVisibility(status == 3 ? View.VISIBLE : View.GONE);
                 btnPay.setOnClickListener(v -> pay());
+                btnAppeal.setVisibility(status == 1 ? View.VISIBLE : View.GONE);
 
                 loadBikeName(bikeId);
             }
@@ -293,6 +297,16 @@ public class OrderDetailActivity extends AppCompatActivity {
         Intent intent = new Intent(this, RepairActivity.class);
         intent.putExtra("bikeId", order.optLong("bikeId", 0));
         intent.putExtra("bikeNumber", bikeNumber);
+        startActivity(intent);
+    }
+
+    private void openAppeal() {
+        if (order == null) {
+            return;
+        }
+        Intent intent = new Intent(this, AppealActivity.class);
+        intent.putExtra("orderId", order.optLong("id", 0));
+        intent.putExtra("orderNo", order.optString("orderNo", ""));
         startActivity(intent);
     }
 

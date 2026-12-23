@@ -96,6 +96,10 @@
         <activity
             android:name=".ui.OrderDetailActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.AppealActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- 报修 -->
         <activity

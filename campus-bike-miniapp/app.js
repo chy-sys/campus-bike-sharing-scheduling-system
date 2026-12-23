@@ -4,8 +4,8 @@
  */
 App({
   globalData: {
-    // 后端地址：真机调试填电脑局域网 IP，与手机在同一 WiFi 下
-    baseUrl: 'http://10.99.79.228:8001',
+    // 后端地址：开发者工具模拟器用 localhost；真机调试改用电脑局域网 IP（当前为 10.220.176.169）
+    baseUrl: 'http://localhost:8001',
     token: '',
     userInfo: null,
     // 计费规则缓存：页面展示与后端结算共用 /api/pricing/rules 这一份数据

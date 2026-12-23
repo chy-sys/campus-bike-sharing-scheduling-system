@@ -148,7 +148,11 @@ Page({
       .then(([stations, bikePage, ridePage, rules, profile]) => {
         const stationList = stations || [];
         const nameMap = {};
-        stationList.forEach((s) => { nameMap[s.id] = s.name; });
+        stationList.forEach((s) => {
+          nameMap[s.id] = s.name;
+          const remain = Math.max(0, (s.capacity || 0) - (s.currentCount || 0));
+          s.pickLabel = s.name + ' · 余位 ' + remain;
+        });
 
         const records = (bikePage && bikePage.records) || [];
         const ride = ridePage && ridePage.records && ridePage.records[0];
@@ -230,22 +234,27 @@ Page({
     });
   },
 
-  /** 后端位置注入配置（开发调试/答辩演示用），只请求一次 */
+  /** 后端位置注入配置（开发调试/答辩演示用），每次现取，避免后端重启后拿到旧值 */
   mockConfig() {
-    if (!this.mockPromise) {
-      this.mockPromise = app.request('/api/config/location', 'GET', {}, true).catch(() => null);
-    }
-    return this.mockPromise;
+    return app.request('/api/config/location', 'GET', {}, true).catch(() => null);
   },
 
-  /** 取本机定位，失败返回 null 由调用方兜底 */
+  /** 取本机定位，失败返回 null 由调用方兜底；带超时避免 wx.getLocation 不回调卡住流程 */
   currentPosition() {
     return new Promise((resolve) => {
+      let done = false;
+      const finish = (pos) => {
+        if (!done) {
+          done = true;
+          resolve(pos);
+        }
+      };
       wx.getLocation({
         type: 'gcj02',
-        success: (res) => resolve({ longitude: res.longitude, latitude: res.latitude }),
-        fail: () => resolve(null)
+        success: (res) => finish({ longitude: res.longitude, latitude: res.latitude }),
+        fail: () => finish(null)
       });
+      setTimeout(() => finish(null), 3000);
     });
   },
 
@@ -367,7 +376,8 @@ Page({
 
   onEndStation(e) {
     const idx = Number(e.detail.value);
-    this.setData({ endStationIndex: idx, endStationLabel: this.data.stations[idx].name });
+    const s = this.data.stations[idx];
+    this.setData({ endStationIndex: idx, endStationLabel: s.pickLabel || s.name });
   },
 
   /** 余额行点击：去「我的」充值 */
@@ -379,32 +389,57 @@ Page({
   endRide() {
     const riding = this.data.riding;
     if (!riding || this.data.ending) return;
-    const finish = (longitude, latitude) => {
-      let stationId = this.data.endStationIndex >= 0
-        ? this.data.stations[this.data.endStationIndex].id
-        : null;
-      if (stationId == null && this.data.parking && this.data.parking.allowed && this.data.nearbyStation) {
-        stationId = this.data.nearbyStation.id;
-      }
+    this.setData({ ending: true });
+
+    const settle = (stationId, longitude, latitude) => {
       if (stationId == null) {
-        wx.showToast({ title: '不在停车区，请导航到站点或手动选择还车点', icon: 'none' });
+        wx.showModal({
+          title: '请先选择还车站点',
+          content: '定位未能识别到可用停车区，请在上方选择你实际所在的还车站点。',
+          showCancel: false,
+          confirmText: '知道了',
+          confirmColor: '#10C9AE'
+        });
         return;
       }
       this.confirmSettle(stationId, longitude, latitude);
     };
 
-    if (this.location) {
-      finish(this.location.longitude, this.location.latitude);
-    } else {
-      // 定位尚未完成：同样走位置注入优先的解析，避免注入模式下误用真实 GPS
-      this.resolvePosition().then(({ pos }) => {
-        if (pos) {
-          finish(pos.longitude, pos.latitude);
-        } else {
-          finish();
+    // 每次都重新解析定位（后端位置注入优先），避免使用骑行开始时缓存的旧坐标
+    this.resolvePosition()
+      .then(({ pos }) => {
+        const lng = pos ? pos.longitude : null;
+        const lat = pos ? pos.latitude : null;
+
+        let stationId = this.data.endStationIndex >= 0
+          ? this.data.stations[this.data.endStationIndex].id
+          : null;
+
+        if (stationId == null && this.data.parking && this.data.parking.allowed && this.data.nearbyStation) {
+          stationId = this.data.nearbyStation.id;
         }
+
+        // 兜底：按最新定位找最近站点（位置注入/演示模式下会落到站点围栏内）
+        if (stationId == null && pos) {
+          let nearest = null;
+          let min = Infinity;
+          this.data.stations.forEach((s) => {
+            if (s.longitude == null || s.latitude == null) return;
+            const d = distanceMeter(pos.longitude, pos.latitude, Number(s.longitude), Number(s.latitude));
+            if (d < min) { min = d; nearest = s; }
+          });
+          if (nearest && min <= (nearest.fenceRadius || 100)) {
+            stationId = nearest.id;
+          }
+        }
+
+        this.setData({ ending: false });
+        settle(stationId, lng, lat);
+      })
+      .catch(() => {
+        this.setData({ ending: false });
+        wx.showToast({ title: '定位解析失败，请重试', icon: 'none' });
       });
-    }
   },
 
   /** 付款前最后一次确认：时长、起步价、超出单元、调度费逐项列明 */
@@ -422,30 +457,30 @@ Page({
     const enough = balance >= total;
 
     const lines = [
-      '骑行时长 ' + minutes + ' 分钟',
-      '起步价（含前 ' + detail.baseMinutes + ' 分钟） ¥' + money(detail.basePrice)
+      '骑行时长：' + minutes + ' 分钟',
+      '计费规则：' + detail.baseMinutes + ' 分钟内 ¥' + money(detail.basePrice)
     ];
     if (detail.extraUnits > 0) {
-      lines.push('超出 ' + detail.extraUnits + ' 个计费单元 × ¥' + money(detail.unitPrice)
+      lines.push('超出计费：' + detail.extraUnits + ' 个计费单元 × ¥' + money(detail.unitPrice)
         + ' = ¥' + money(detail.extraAmount));
     }
     if (detail.capped) {
-      lines.push('封顶减免 -¥' + money(detail.capDiscount));
+      lines.push('封顶减免：-¥' + money(detail.capDiscount));
     }
     if (dispatch > 0) {
-      lines.push('禁停区调度费 ¥' + money(dispatch));
+      lines.push('调度费：¥' + money(dispatch));
     }
-    lines.push('合计 ¥' + money(total));
-    lines.push('当前余额 ¥' + money(balance));
+    lines.push('应付金额：¥' + money(total));
+    lines.push('当前余额：¥' + money(balance));
     if (!enough) {
       lines.push('余额不足，还车后将生成待支付账单');
     }
 
     wx.showModal({
-      title: '还车结算确认',
+      title: '确认还车',
       content: lines.join('\n'),
-      confirmText: enough ? '确认支付' : '确认还车',
-      cancelText: '再骑一会',
+      confirmText: enough ? '确认还车并支付' : '确认还车',
+      cancelText: '继续骑行',
       confirmColor: '#10C9AE',
       success: (res) => {
         if (res.confirm) {

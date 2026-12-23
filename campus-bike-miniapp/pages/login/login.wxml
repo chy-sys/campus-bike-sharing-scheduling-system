@@ -12,8 +12,8 @@
 
     <!-- 主入口 -->
     <block wx:if="{{mode === 'main'}}">
-      <button class="btn wechat-btn {{shake ? 'shake' : ''}}" bindtap="wechatLogin">微信一键登录</button>
-      <view class="wechat-tip">学生账号可自助注册，运维账号由学校统一开通</view>
+      <button class="btn wechat-btn" disabled>微信一键登录（暂未开放）</button>
+      <view class="wechat-tip">暂未开放，请使用「账号密码登录」或「学生注册」</view>
       <view class="link-row">
         <text class="link" data-mode="account" bindtap="switchMode">账号密码登录</text>
         <text class="link-sep">|</text>

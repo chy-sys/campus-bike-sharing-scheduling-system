@@ -210,6 +210,19 @@
                 android:textAllCaps="false"
                 android:textColor="@color/primary_dark"
                 android:textSize="14sp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_appeal"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_btn_outline"
+                android:stateListAnimator="@null"
+                android:text="申诉此订单"
+                android:textAllCaps="false"
+                android:textColor="@color/primary_dark"
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

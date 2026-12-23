@@ -43,7 +43,7 @@ z
 " clip-path="url(#p6dd25c6db4)" style="fill: #ffffff; stroke: #64748b; stroke-width: 1.25; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="fill: #23364d; font: 700 11px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: start" x="71.28" y="235.589297" transform="rotate(-0 71.28 235.589297)">校园共享单车调度管理系统</text>
+    <text style="fill: #23364d; font: 700 20px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: start" x="71.28" y="235.589297" transform="rotate(-0 71.28 235.589297)">校园共享单车调度管理系统</text>
    </g>
    <g id="line2d_1">
     <path d="M 648 166.896 
@@ -251,34 +251,34 @@ L 699.84 166.896
 " clip-path="url(#p6dd25c6db4)" style="fill: none; stroke: #23364d; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="text_2">
-    <text style="fill: #23364d; font: 700 13px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="197.836078" transform="rotate(-0 648 197.836078)">普通用户</text>
+    <text style="fill: #23364d; font: 700 32px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="197.836078" transform="rotate(-0 648 197.836078)">普通用户</text>
    </g>
    <g id="text_3">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="168.48" y="337.913906" transform="rotate(-0 168.48 337.913906)">注册登录</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="168.48" y="337.913906" transform="rotate(-0 168.48 337.913906)">注册登录</text>
    </g>
    <g id="text_4">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="408.24" y="337.913906" transform="rotate(-0 408.24 337.913906)">地图找车</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="408.24" y="337.913906" transform="rotate(-0 408.24 337.913906)">地图找车</text>
    </g>
    <g id="text_5">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="337.913906" transform="rotate(-0 648 337.913906)">扫码选车开锁</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="648" y="337.913906" transform="rotate(-0 648 337.913906)">扫码选车开锁</text>
    </g>
    <g id="text_6">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="887.76" y="337.913906" transform="rotate(-0 887.76 337.913906)">骑行计费</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="887.76" y="337.913906" transform="rotate(-0 887.76 337.913906)">骑行计费</text>
    </g>
    <g id="text_7">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1127.52" y="337.913906" transform="rotate(-0 1127.52 337.913906)">还车结算</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1127.52" y="337.913906" transform="rotate(-0 1127.52 337.913906)">还车结算</text>
    </g>
    <g id="text_8">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="168.48" y="488.393906" transform="rotate(-0 168.48 488.393906)">钱包充值与账单</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="168.48" y="488.393906" transform="rotate(-0 168.48 488.393906)">钱包充值与账单</text>
    </g>
    <g id="text_9">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="488.16" y="488.393906" transform="rotate(-0 488.16 488.393906)">故障报修</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="488.16" y="488.393906" transform="rotate(-0 488.16 488.393906)">故障报修</text>
    </g>
    <g id="text_10">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="807.84" y="488.393906" transform="rotate(-0 807.84 488.393906)">订单申诉</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="807.84" y="488.393906" transform="rotate(-0 807.84 488.393906)">订单申诉</text>
    </g>
    <g id="text_11">
-    <text style="fill: #23364d; font: 10px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1127.52" y="488.393906" transform="rotate(-0 1127.52 488.393906)">个人资料管理</text>
+    <text style="fill: #23364d; font: 27px 'Microsoft YaHei', 'SimHei', 'Noto Sans CJK SC', 'Arial Unicode MS', sans-serif; text-anchor: middle" x="1127.52" y="488.393906" transform="rotate(-0 1127.52 488.393906)">个人资料管理</text>
    </g>
   </g>
  </g>

@@ -15,6 +15,17 @@ function toMs(value) {
   return isNaN(d.getTime()) ? null : d.getTime();
 }
 
+/** 分钟数 → 人类可读时长：19 小时 41 分 / 1 天 2 小时 */
+function fmtDur(totalMinutes) {
+  const m = Math.max(0, Math.floor(totalMinutes));
+  const days = Math.floor(m / 1440);
+  const hours = Math.floor((m % 1440) / 60);
+  const mins = m % 60;
+  if (days > 0) return days + ' 天 ' + hours + ' 小时';
+  if (hours > 0) return hours + ' 小时 ' + mins + ' 分';
+  return m + ' 分钟';
+}
+
 Page({
   data: {
     seg: 'pending',
@@ -117,12 +128,18 @@ Page({
       const created = toMs(r.createTime);
       const deadline = toMs(r.deadlineAt);
       const overdue = (r.status === 0 || r.status === 1) && deadline != null && now > deadline;
+      const overdueMinutes = overdue ? Math.floor((now - deadline) / 60000) : 0;
       let waitText = '';
       if (overdue) {
-        waitText = '已超时 ' + Math.floor((now - deadline) / 60000) + ' 分钟';
-      } else if (created != null) {
-        const m = Math.floor((now - created) / 60000);
+        waitText = '已超时 ' + fmtDur(overdueMinutes);
+      } else if (r.status === 0) {
+        const m = created != null ? Math.floor((now - created) / 60000) : 0;
         waitText = '已等待 ' + (m < 1 ? '不足1' : m) + ' 分钟';
+      } else if (r.status === 1) {
+        const m = created != null ? Math.floor((now - created) / 60000) : 0;
+        waitText = '处理中 ' + (m < 1 ? '不足1' : m) + ' 分钟';
+      } else {
+        waitText = r.finishTime ? '办结时间 ' + app.fmtDateTime(r.finishTime) : '';
       }
       const images = r.images ? String(r.images).split(',') : [];
       return {
@@ -131,10 +148,18 @@ Page({
         statusClass: STATUS_CLASS[r.status] || 'tag-gray',
         faultName: app.faultName(r.faultType),
         overdue,
+        overdueMinutes,
         waitText,
         timeText: app.fmtDateTime(r.createTime),
         firstImg: images[0] ? (app.globalData.baseUrl + images[0]) : ''
       };
+    });
+    // 超时工单优先，且超时越久越靠前；其余按 id 倒序（新单在前）
+    base.sort((a, b) => {
+      if (a.overdue && !b.overdue) return -1;
+      if (!a.overdue && b.overdue) return 1;
+      if (a.overdue && b.overdue) return b.overdueMinutes - a.overdueMinutes;
+      return (b.id || 0) - (a.id || 0);
     });
     const list = this.data.overdueOnly ? base.filter((r) => r.overdue) : base;
     this.setData({ viewList: list });

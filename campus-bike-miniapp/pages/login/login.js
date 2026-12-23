@@ -48,29 +48,9 @@ Page({
     this.setData({ mode: e.currentTarget.dataset.mode, errMsg: '' });
   },
 
-  /** 微信一键登录 */
+  /** 微信一键登录：凭证未接通，暂未开放 */
   wechatLogin() {
-    if (!this.requireAgree()) return;
-    wx.login({
-      success: (res) => {
-        if (!res.code) {
-          wx.showToast({ title: '获取微信凭证失败', icon: 'none' });
-          return;
-        }
-        app.request('/auth/wechat/login', 'POST', { code: res.code }, true)
-          .then((data) => {
-            if (data && data.needBind) {
-              this.setData({ mode: 'bind', openid: data.openid });
-              return;
-            }
-            this.afterLogin(data);
-          })
-          .catch((err) => {
-            this.setData({ errMsg: (err && err.msg) || '微信登录失败' });
-          });
-      },
-      fail: () => wx.showToast({ title: 'wx.login 调用失败', icon: 'none' })
-    });
+    wx.showToast({ title: '微信登录暂未开放，请使用账号密码登录', icon: 'none' });
   },
 
   /** 微信绑定已有账号 */
@@ -82,7 +62,7 @@ Page({
     }
     app.request('/auth/wechat/bind', 'POST', { openid, phone, password }, true)
       .then((data) => this.afterLogin(data))
-      .catch((err) => this.setData({ errMsg: (err && err.msg) || '绑定失败' }));
+      .catch((err) => this.setData({ errMsg: (err && (err.msg || err.errMsg)) || '绑定失败' }));
   },
 
   /** 账号密码登录 */
@@ -95,7 +75,7 @@ Page({
     }
     app.request('/auth/login', 'POST', { phone, password }, true)
       .then((data) => this.afterLogin(data))
-      .catch((err) => this.setData({ errMsg: (err && err.msg) || '手机号或密码错误' }));
+      .catch((err) => this.setData({ errMsg: (err && (err.msg || err.errMsg)) || '手机号或密码错误' }));
   },
 
   /** 注册：手机号 + 用户名 + 密码 + 验证码 */
@@ -111,7 +91,7 @@ Page({
         wx.showToast({ title: '注册成功，请使用手机号登录', icon: 'none' });
         this.setData({ mode: 'account', errMsg: '', verifyCode: '' });
       })
-      .catch((err) => this.setData({ errMsg: (err && err.msg) || '注册失败' }));
+      .catch((err) => this.setData({ errMsg: (err && (err.msg || err.errMsg)) || '注册失败' }));
   },
 
   /** 登录/绑定成功后的统一处理 */

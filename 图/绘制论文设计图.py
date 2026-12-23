@@ -575,7 +575,7 @@ def fig_5_10():
 
 # ================= 用例图（图3-1/3-2/3-3，高清、无内嵌图注） =================
 
-def _uc_actor(ax, x, y, label, fs=13):
+def _uc_actor(ax, x, y, label, fs=32):
     r = 2.4
     ax.add_patch(Circle((x, y), r, facecolor="none", edgecolor=NAVY, linewidth=1.6, zorder=5))
     ax.plot([x, x], [y - r, y - r - 8], color=NAVY, linewidth=1.6, zorder=5)
@@ -585,8 +585,8 @@ def _uc_actor(ax, x, y, label, fs=13):
     ax.text(x, y - r - 19, label, ha="center", va="center", fontsize=fs, color=NAVY, fontweight="bold", zorder=5)
 
 
-def _uc_ellipse(ax, x, y, label, w=17, fs=10):
-    h = 7.5
+def _uc_ellipse(ax, x, y, label, w=17, fs=27):
+    h = 9
     ax.add_patch(Ellipse((x, y), w, h, facecolor="none", edgecolor=NAVY, linewidth=1.4, zorder=4))
     ax.text(x, y, label, ha="center", va="center", fontsize=fs, color=NAVY, linespacing=1.3, zorder=5)
 
@@ -601,7 +601,7 @@ def _uc_positions(n):
 def _uc_fig(stem, actor_label, row1, row2):
     fig, ax = canvas((18, 9.5))
     _uc_actor(ax, 50, 93, actor_label)
-    panel(ax, 50, 42, 92, 52, "校园共享单车调度管理系统", fc="#FFFFFF", ec="#64748B")
+    panel(ax, 50, 42, 92, 52, "校园共享单车调度管理系统", fc="#FFFFFF", ec="#64748B", fs=20)
     xs1 = _uc_positions(len(row1))
     xs2 = _uc_positions(len(row2)) if row2 else []
     for x, label in zip(xs1, row1):

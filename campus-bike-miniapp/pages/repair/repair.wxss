@@ -120,7 +120,13 @@
 }
 
 .rc-action {
-  position: absolute;
-  right: 24rpx;
-  bottom: 24rpx;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+}
+
+.rc-arrow {
+  font-size: 32rpx;
+  line-height: 1;
+  color: #C9CDD4;
 }

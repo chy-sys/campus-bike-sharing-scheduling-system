@@ -1,6 +1,7 @@
 package com.example.bikeuserapp;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -34,6 +35,7 @@ import com.example.bikeuserapp.ui.ScanActivity;
 import com.example.bikeuserapp.ui.StationDetailActivity;
 import com.example.bikeuserapp.ui.StationAdapter;
 import com.example.bikeuserapp.ui.UnlockActivity;
+import com.example.bikeuserapp.ui.WalletActivity;
 import com.example.bikeuserapp.util.Api;
 import com.example.bikeuserapp.util.BikeInfo;
 import com.example.bikeuserapp.util.LocationUtil;
@@ -571,6 +573,71 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openUnlock(String bikeNumber, long bikeId, long stationId, int unlockType) {
+        // 开锁前确认：展示车辆编号、计费规则与当前余额，用户确认后才真正开锁
+        Api.get("/api/pricing/rules", new Api.Resp() {
+            @Override
+            public void onOk(JSONObject res, String msg) {
+                JSONObject rule = res.optJSONObject("data");
+                if (rule == null) {
+                    doStartUnlock(bikeNumber, bikeId, stationId, unlockType);
+                    return;
+                }
+                Api.get("/api/users/profile", new Api.Resp() {
+                    @Override
+                    public void onOk(JSONObject res2, String msg2) {
+                        JSONObject profile = res2.optJSONObject("data");
+                        double balance = profile == null ? 0 : profile.optDouble("balance", 0);
+                        showUnlockConfirm(bikeNumber, bikeId, stationId, unlockType, rule, balance);
+                    }
+
+                    @Override
+                    public void onFail(String msg2, int code) {
+                        showUnlockConfirm(bikeNumber, bikeId, stationId, unlockType, rule, 0);
+                    }
+                });
+            }
+
+            @Override
+            public void onFail(String msg, int code) {
+                // 计费规则加载失败时直接开锁，避免阻断正常用车
+                doStartUnlock(bikeNumber, bikeId, stationId, unlockType);
+            }
+        });
+    }
+
+    private void showUnlockConfirm(String bikeNumber, long bikeId, long stationId, int unlockType,
+                                   JSONObject rule, double balance) {
+        String display = bikeNumber == null || bikeNumber.isEmpty() ? "车辆 #" + bikeId : bikeNumber;
+        double basePrice = rule.optDouble("basePrice", 0);
+        double dispatchFee = rule.optDouble("dispatchFee", 0);
+        String ruleText = rule.optString("ruleText", "");
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("车辆 ").append(display);
+        if (!ruleText.isEmpty()) {
+            sb.append("\n计费：").append(ruleText);
+        }
+        if (dispatchFee > 0) {
+            sb.append("\n禁停区还车另收调度费 ").append(TimeUtil.money(dispatchFee)).append(" 元");
+        }
+        sb.append("\n当前余额 ¥").append(TimeUtil.money(balance));
+
+        boolean enough = balance >= basePrice;
+        new AlertDialog.Builder(this)
+                .setTitle(enough ? "确认开锁" : "余额不足")
+                .setMessage(sb.toString())
+                .setPositiveButton(enough ? "确认开锁" : "去充值", (dialog, which) -> {
+                    if (enough) {
+                        doStartUnlock(bikeNumber, bikeId, stationId, unlockType);
+                    } else {
+                        startActivity(new Intent(this, WalletActivity.class));
+                    }
+                })
+                .setNegativeButton("再想想", null)
+                .show();
+    }
+
+    private void doStartUnlock(String bikeNumber, long bikeId, long stationId, int unlockType) {
         Intent intent = new Intent(this, UnlockActivity.class);
         intent.putExtra("bikeNumber", bikeNumber);
         intent.putExtra("bikeId", bikeId);

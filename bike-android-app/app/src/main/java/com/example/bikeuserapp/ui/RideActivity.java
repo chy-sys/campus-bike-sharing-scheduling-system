@@ -55,9 +55,7 @@ public class RideActivity extends AppCompatActivity {
     private WebView webMap;
     private TextView tvElapsed;
     private TextView tvRidingFee;
-    private TextView tvDataDuration;
     private TextView tvDataDistance;
-    private TextView tvDataFee;
     private TextView tvBikeInfo;
     private TextView tvRideRule;
     private TextView tvManualStation;
@@ -81,14 +79,15 @@ public class RideActivity extends AppCompatActivity {
 
         tvElapsed = findViewById(R.id.tv_elapsed);
         tvRidingFee = findViewById(R.id.tv_riding_fee);
-        tvDataDuration = findViewById(R.id.tv_data_duration);
         tvDataDistance = findViewById(R.id.tv_data_distance);
-        tvDataFee = findViewById(R.id.tv_data_fee);
         tvBikeInfo = findViewById(R.id.tv_bike_info);
         tvRideRule = findViewById(R.id.tv_ride_rule);
         tvManualStation = findViewById(R.id.tv_manual_station);
         btnEnd = findViewById(R.id.btn_end);
         webMap = findViewById(R.id.web_map);
+
+        findViewById(R.id.tv_back).setOnClickListener(v -> finish());
+        tvRideRule.setOnClickListener(v -> showRuleDetail());
 
         setupMap();
         setupEndButton();
@@ -158,9 +157,9 @@ public class RideActivity extends AppCompatActivity {
                         countDown = null;
                     }
                     if (!ending) {
-                        btnEnd.setText("长按 2 秒结束骑行");
+                        btnEnd.setText("长按 2 秒还车");
                         if (System.currentTimeMillis() - pressStart < 2000) {
-                            toast("长按 2 秒结束骑行");
+                            toast("长按 2 秒还车");
                         }
                     }
                     return true;
@@ -274,6 +273,7 @@ public class RideActivity extends AppCompatActivity {
                         break;
                     }
                 }
+                pushStations();
                 updateInfoLine();
             }
 
@@ -288,7 +288,7 @@ public class RideActivity extends AppCompatActivity {
             @Override
             public void onOk(JSONObject res, String msg) {
                 fee = Fee.from(res.optJSONObject("data"));
-                tvRideRule.setText(fee.detailText.isEmpty() ? fee.ruleText : fee.detailText);
+                tvRideRule.setText(shortRuleText());
                 tick();
             }
 
@@ -330,11 +330,9 @@ public class RideActivity extends AppCompatActivity {
         long elapsed = Math.max(0, System.currentTimeMillis() - startMs);
         int minutes = Math.max(1, (int) (elapsed / 60000));
         tvElapsed.setText(TimeUtil.clock(elapsed));
-        tvDataDuration.setText(String.valueOf(minutes));
         double amount = fee == null ? 0 : fee.rideFee(minutes);
         tvRidingFee.setText("¥" + TimeUtil.money(amount));
-        tvDataFee.setText(TimeUtil.money(amount));
-        tvDataDistance.setText(TimeUtil.km(distanceMeters));
+        tvDataDistance.setText("已骑行 " + TimeUtil.km(distanceMeters) + " 公里");
         updateInfoLine();
     }
 
@@ -352,6 +350,48 @@ public class RideActivity extends AppCompatActivity {
             builder.append(" · 开始 ").append(TimeUtil.dateTime(startMs));
         }
         tvBikeInfo.setText(builder.toString());
+    }
+
+    private String shortRuleText() {
+        if (fee == null) {
+            return "计费规则加载中…";
+        }
+        return fee.baseMinutes + " 分钟内 ¥" + TimeUtil.money(fee.basePrice)
+                + "，超出后按计费规则收费  ·  计费规则 ›";
+    }
+
+    private void showRuleDetail() {
+        if (fee == null) {
+            toast("计费规则加载中，请稍后");
+            return;
+        }
+        String detail = fee.detailText.isEmpty() ? fee.ruleText : fee.detailText;
+        new AlertDialog.Builder(this)
+                .setTitle("计费规则")
+                .setMessage(detail)
+                .setPositiveButton("知道了", null)
+                .show();
+    }
+
+    private void pushStations() {
+        JSONArray array = new JSONArray();
+        for (StationInfo station : stations) {
+            if (!station.validCoordinate()) {
+                continue;
+            }
+            JSONObject json = new JSONObject();
+            try {
+                json.put("id", station.id);
+                json.put("name", station.name);
+                json.put("lng", station.lng);
+                json.put("lat", station.lat);
+                json.put("capacity", station.capacity);
+                json.put("currentCount", station.current);
+            } catch (Exception ignored) {
+            }
+            array.put(json);
+        }
+        runJs("setStations(" + array + ")");
     }
 
     private void refreshTrack(boolean forceCenter) {
@@ -381,20 +421,7 @@ public class RideActivity extends AppCompatActivity {
             runJs("center(" + centerLng() + "," + centerLat() + ",16)");
         }
 
-        double speed = 0;
-        if (last != null) {
-            speed = last.optDouble("speed", 0) * 3.6;
-        }
-        double avg = 0;
-        if (startMs > 0 && distanceMeters > 0) {
-            double hours = Math.max(1.0 / 60, (System.currentTimeMillis() - startMs) / 3600000.0);
-            avg = (distanceMeters / 1000.0) / hours;
-        }
-        tvDataDistance.setText(TimeUtil.km(distanceMeters));
-        if (speed > 0.5) {
-            tvRideRule.setText("实时 " + String.format(Locale.CHINA, "%.1f", speed)
-                    + " km/h · 均速 " + String.format(Locale.CHINA, "%.1f", avg) + " km/h");
-        }
+        tvDataDistance.setText("已骑行 " + TimeUtil.km(distanceMeters) + " 公里");
     }
 
     private double centerLng() {

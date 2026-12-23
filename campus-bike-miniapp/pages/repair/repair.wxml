@@ -14,7 +14,7 @@
       >{{item === 'pending' ? '待接' : (item === 'doing' ? '处理中' : '已办结')}}</view>
     </view>
     <view class="overdue-toggle" bindtap="onOverdueToggle">
-      <text>超时</text>
+      <text>仅看超时</text>
       <view class="switch {{overdueOnly ? 'on' : ''}}"><view class="knob"></view></view>
     </view>
   </view>
@@ -27,6 +27,7 @@
           <text class="tag tag-primary">{{item.faultName}}</text>
           <text class="rc-bike">车辆 #{{item.bikeId}}</text>
           <text class="tag {{item.statusClass}}">{{item.statusText}}</text>
+          <text class="rc-arrow">›</text>
         </view>
         <view class="rc-desc ellipsis-2">{{item.description || '无描述'}}</view>
         <view class="rc-foot">
@@ -35,8 +36,10 @@
           <text class="rc-meta">报修人 #{{item.reporterId || '-'}} · {{item.timeText}}</text>
           <text class="rc-wait {{item.overdue ? 'danger' : ''}}">{{item.waitText}}</text>
         </view>
-        <view class="rc-action" wx:if="{{item.status === 0}}">
-          <text class="btn-sm" data-id="{{item.id}}" catchtap="assign">受理</text>
+        <view class="rc-action">
+          <text class="btn-sm" wx:if="{{item.status === 0}}" data-id="{{item.id}}" catchtap="assign">立即接单</text>
+          <text class="btn-sm ghost" wx:elif="{{item.status === 1}}" data-id="{{item.id}}" catchtap="goDetail">填写处理结果</text>
+          <text class="btn-sm plain" wx:else data-id="{{item.id}}" catchtap="goDetail">查看详情</text>
         </view>
       </view>
     </block>

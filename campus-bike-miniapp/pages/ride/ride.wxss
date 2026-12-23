@@ -213,12 +213,22 @@ page {
   font-variant-numeric: tabular-nums;
 }
 
-/* 定位失败兜底：不显眼的小链接 */
+/* 定位失败兜底：手动选择还车站点（加深，避免被忽略） */
 .manual-fallback {
   text-align: right;
-  font-size: 24rpx;
-  color: var(--primary);
   padding: 16rpx 12rpx 0;
+}
+
+.manual-prompt {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #0f766e;
+}
+
+.manual-selected {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1D2129;
 }
 
 /* 底部固定还车按钮 */
@@ -234,15 +244,42 @@ page {
 }
 
 /* ---------- 未骑行：主次分明的两个入口 ---------- */
+/* 快速用车小标题 */
+.quick-header {
+  padding: 0 8rpx;
+  margin-bottom: 28rpx;
+}
+
+.quick-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1D2129;
+}
+
+.quick-desc {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #64748b;
+}
+
 .hero-card {
   border: 2rpx solid #d7f5ef;
   box-shadow: 0 8rpx 24rpx rgba(16, 201, 174, 0.12);
+}
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
 }
 
 .hero-title {
   font-size: 36rpx;
   font-weight: 700;
   color: #1D2129;
+}
+
+.hero-tag {
+  margin-left: 16rpx;
 }
 
 .hero-desc {
@@ -288,10 +325,14 @@ page {
 }
 
 .hero-btn {
-  margin-top: 32rpx;
+  margin-top: 48rpx;
 }
 
-/* 备选入口弱化：浅色标题 + 描边按钮 */
+/* 备选入口：浅色标题 + 描边按钮，选车与按钮拉开距离 */
+.sub-card {
+  padding-bottom: 40rpx;
+}
+
 .sub-title {
   font-size: 30rpx;
   font-weight: 600;
@@ -304,21 +345,27 @@ page {
   color: #94a3b8;
 }
 
-.tips {
-  padding: 8rpx 8rpx 0;
+.sub-btn {
+  margin-top: 56rpx;
 }
 
-.tips-title {
+/* 用车须知：独立浅色卡片，文字加深 */
+.notice-card {
+  background: #F0FBF8;
+  border: 2rpx solid #E0F4EF;
+}
+
+.notice-title {
   margin-bottom: 12rpx;
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: 600;
-  color: #94a3b8;
+  color: #1D2129;
 }
 
-.tips-item {
-  font-size: 22rpx;
+.notice-item {
+  font-size: 24rpx;
   line-height: 1.9;
-  color: #94a3b8;
+  color: #475569;
 }
 
 /* ---------- 未骑行：选车输入框 ---------- */
