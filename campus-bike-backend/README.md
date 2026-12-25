@@ -213,7 +213,7 @@ mvn spring-boot:run
 | PUT | `/api/orders/{id}/end` | 还车结算：计算时长与费用 |
 | GET | `/api/orders` | 我的订单分页 |
 | GET | `/api/orders/{id}` | 订单详情 |
-| PUT | `/api/orders/{id}/cancel` | 取消订单，车辆归还起始站点 |
+| PUT | `/api/orders/{id}/cancel` | 取消订单：仅刚开锁（默认 60 秒内）可免费取消，车辆归还起始站点 |
 
 计费规则可在 `application.yml` 配置：
 

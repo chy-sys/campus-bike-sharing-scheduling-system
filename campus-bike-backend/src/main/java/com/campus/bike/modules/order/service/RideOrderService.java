@@ -40,7 +40,7 @@ public interface RideOrderService {
     RideOrder pay(Long orderId, Long userId);
 
     /**
-     * 取消订单：车辆归还起始站点
+     * 取消订单：仅刚开锁（默认 60 秒内）且属于本人的骑行订单可免费取消，车辆归还起始站点
      */
     void cancel(Long orderId, Long userId);
 

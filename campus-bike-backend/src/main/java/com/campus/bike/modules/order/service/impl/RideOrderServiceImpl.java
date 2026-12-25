@@ -8,6 +8,7 @@ import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.exception.BizException;
 import com.campus.bike.common.utils.GeoUtils;
 import com.campus.bike.config.MockLocationProperties;
+import com.campus.bike.config.OrderPolicyProperties;
 import com.campus.bike.modules.order.dto.FeeDetail;
 import com.campus.bike.modules.order.entity.RideOrder;
 import com.campus.bike.modules.order.mapper.RideOrderMapper;
@@ -54,6 +55,8 @@ public class RideOrderServiceImpl implements RideOrderService {
 
     @Autowired
     private MockLocationProperties mockLocation;
+    @Autowired
+    private OrderPolicyProperties orderPolicy;
     @Autowired
     private RideOrderMapper rideOrderMapper;
     @Autowired
@@ -351,6 +354,18 @@ public class RideOrderServiceImpl implements RideOrderService {
         }
         if (userId != null && !userId.equals(order.getUserId())) {
             throw new BizException("只能取消本人的订单");
+        }
+
+        // 仅允许刚开锁的订单免费取消：当前没有可靠的实时位移数据，
+        // 以服务端记录的 startTime 作为时间窗口依据，避免骑走后免费取消并把车辆虚归原站。
+        if (order.getStartTime() == null) {
+            throw new BizException("订单开始时间缺失，无法取消，请通过还车完成结算");
+        }
+        long windowSeconds = orderPolicy == null ? 60L : Math.max(1L, orderPolicy.getCancelWindowSeconds());
+        long elapsedSeconds = (System.currentTimeMillis() - order.getStartTime().getTime()) / 1000L;
+        if (elapsedSeconds > windowSeconds) {
+            throw new BizException("已开锁超过 " + windowSeconds + " 秒，无法取消；请通过「还车」完成结算，"
+                    + "车辆故障请提交报修或联系运维处理");
         }
 
         // 车辆归还起始站点

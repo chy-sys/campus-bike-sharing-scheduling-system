@@ -37,11 +37,16 @@
     var mapScript = null;
     var mapInitArgs = null;
     var mapRetry = 0;
+    var mapLoadTimer = null;
+    var mapRetryTimer = null;
     var MAP_MAX_RETRY = 3;
+    var MAP_LOAD_TIMEOUT = 10000;
 
     /** 初始化地图：key 为空时给出提示，不加载地图脚本 */
     function initMap(key, secret, lng, lat) {
         var tip = document.getElementById('tip');
+        key = (key || '').trim();
+        secret = (secret || '').trim();
         if (!key || key.indexOf('REPLACE') === 0) {
             tip.innerHTML = '未配置高德地图 Key。<br>请在 res/values/strings.xml 的 amap_js_key 填入 Web 端 Key 后重新编译。<br><br>下方列表仍可按距离查看站点与车辆。';
             return;
@@ -59,20 +64,43 @@
         loadAmapScript();
     }
 
-    /** 加载高德地图脚本：失败自动重试，重试耗尽后提供手动重试 */
+    /** 加载高德地图脚本：超时或失败后自动重试，重试耗尽后提供手动重试 */
     function loadAmapScript() {
-        var tip = document.getElementById('tip');
         if (window.AMap && window.AMap.Map) {
             onMapScriptReady();
             return;
         }
-        if (mapScript && mapScript.parentNode) {
-            mapScript.parentNode.removeChild(mapScript);
+        if (mapLoadTimer) {
+            clearTimeout(mapLoadTimer);
+            mapLoadTimer = null;
+        }
+        if (mapRetryTimer) {
+            clearTimeout(mapRetryTimer);
+            mapRetryTimer = null;
+        }
+        if (mapScript) {
+            mapScript.onload = null;
+            mapScript.onerror = null;
+            if (mapScript.parentNode) {
+                mapScript.parentNode.removeChild(mapScript);
+            }
         }
         var args = mapInitArgs || {};
+        var settled = false;
         mapScript = document.createElement('script');
-        mapScript.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(args.key || '') + '&_t=' + Date.now();
+        mapScript.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(args.key || '')
+            + '&plugin=AMap.Riding,AMap.Walking';
+        mapLoadTimer = setTimeout(function () {
+            if (!settled) {
+                settled = true;
+                onMapScriptError();
+            }
+        }, MAP_LOAD_TIMEOUT);
         mapScript.onload = function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(mapLoadTimer);
+            mapLoadTimer = null;
             if (window.AMap && window.AMap.Map) {
                 onMapScriptReady();
             } else {
@@ -80,6 +108,10 @@
             }
         };
         mapScript.onerror = function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(mapLoadTimer);
+            mapLoadTimer = null;
             onMapScriptError();
         };
         document.head.appendChild(mapScript);
@@ -88,33 +120,54 @@
     function onMapScriptReady() {
         var tip = document.getElementById('tip');
         var args = mapInitArgs || {};
-        tip.style.display = 'none';
         if (map) {
+            tip.style.display = 'none';
             return;
         }
-        map = new AMap.Map('container', {
-            zoom: 16,
-            center: [args.lng || 108.2913, args.lat || 22.8437],
-            viewMode: '2D'
-        });
+        try {
+            map = new AMap.Map('container', {
+                zoom: 16,
+                center: [args.lng || 108.2913, args.lat || 22.8437],
+                viewMode: '2D'
+            });
+        } catch (e) {
+            map = null;
+            onMapScriptError();
+            return;
+        }
+        tip.style.display = 'none';
         renderStations();
         renderBikes();
+        if (pendingRider) {
+            setRider(pendingRider.lng, pendingRider.lat);
+        }
+        if (pendingCenter) {
+            center(pendingCenter.lng, pendingCenter.lat, pendingCenter.zoom);
+        }
         if (pendingTrack && pendingTrack.length) {
             drawTrack(pendingTrack);
+        }
+        if (pendingRoute) {
+            var route = pendingRoute;
+            planRoute(route.startLng, route.startLat, route.endLng, route.endLat);
         }
     }
 
     function onMapScriptError() {
         var tip = document.getElementById('tip');
+        if (mapLoadTimer) {
+            clearTimeout(mapLoadTimer);
+            mapLoadTimer = null;
+        }
         if (mapRetry < MAP_MAX_RETRY) {
             mapRetry++;
             tip.style.display = '';
-            tip.innerHTML = '地图加载失败，正在重试（' + mapRetry + '/' + MAP_MAX_RETRY + '）...';
-            setTimeout(loadAmapScript, 1500);
+            tip.innerHTML = '地图加载失败或超时，正在重试（' + mapRetry + '/' + MAP_MAX_RETRY + '）...';
+            mapRetryTimer = setTimeout(loadAmapScript, 1500);
             return;
         }
         tip.style.display = '';
-        tip.innerHTML = '地图脚本加载失败，请检查网络连接。'
+        tip.innerHTML = '地图加载失败，请检查网络、Web 端 Key 及安全密钥。'
             + '<br><br><span id="mapRetryBtn" style="display:inline-block;padding:8px 22px;'
             + 'border-radius:18px;background:#16C79A;color:#fff;font-size:14px;">点击重试</span>';
         var btn = document.getElementById('mapRetryBtn');
@@ -192,8 +245,164 @@
         renderBikes();
     }
 
-    /** 当前位置：蓝点 + 精度圈 */
+    var routeLine = null;
+    var routeMarkers = [];
+    var pendingRoute = null;
+    var routeRequest = 0;
+    var routeSearchTimer = null;
+
+    /** 路线规划：优先骑行，失败后步行；地图未就绪时保留最后一次请求 */
+    function planRoute(startLng, startLat, endLng, endLat) {
+        var args = {
+            startLng: Number(startLng), startLat: Number(startLat),
+            endLng: Number(endLng), endLat: Number(endLat)
+        };
+        if (!isFinite(args.startLng) || !isFinite(args.startLat)
+            || !isFinite(args.endLng) || !isFinite(args.endLat)) {
+            notifyRoute(false, 0, 0, '', '路线坐标无效');
+            return;
+        }
+        pendingRoute = args;
+        routeRequest++;
+        clearRouteOverlays();
+        if (!map) return;
+        var requestId = routeRequest;
+        pendingRoute = null;
+        searchRoute('riding', args, requestId);
+    }
+
+    function searchRoute(mode, args, requestId) {
+        if (requestId !== routeRequest) return;
+        var RouteService = mode === 'riding' ? window.AMap.Riding : window.AMap.Walking;
+        if (!RouteService) {
+            routeFailed(mode, args, requestId);
+            return;
+        }
+        var settled = false;
+        if (routeSearchTimer) clearTimeout(routeSearchTimer);
+        routeSearchTimer = setTimeout(function () {
+            if (!settled && requestId === routeRequest) {
+                settled = true;
+                routeFailed(mode, args, requestId);
+            }
+        }, 12000);
+        try {
+            var service = new RouteService({ hideMarkers: true });
+            service.search([args.startLng, args.startLat], [args.endLng, args.endLat],
+                function (status, result) {
+                    if (settled || requestId !== routeRequest) return;
+                    settled = true;
+                    clearTimeout(routeSearchTimer);
+                    routeSearchTimer = null;
+                    var route = status === 'complete' && result && result.routes && result.routes.length
+                        ? result.routes[0] : null;
+                    var path = route ? extractRoutePath(route) : [];
+                    if (!route || path.length < 2) {
+                        routeFailed(mode, args, requestId);
+                        return;
+                    }
+                    var distance = Math.round(Number(route.distance || result.distance || 0));
+                    var duration = Math.round(Number(route.time || result.time || 0));
+                    drawRoute(path, [args.startLng, args.startLat], [args.endLng, args.endLat]);
+                    notifyRoute(true, distance, duration, mode === 'riding' ? '骑行' : '步行', '');
+                });
+        } catch (e) {
+            if (!settled && requestId === routeRequest) {
+                settled = true;
+                clearTimeout(routeSearchTimer);
+                routeSearchTimer = null;
+                routeFailed(mode, args, requestId);
+            }
+        }
+    }
+
+    function extractRoutePath(route) {
+        var path = [];
+        var steps = route.steps || [];
+        for (var i = 0; i < steps.length; i++) {
+            if (steps[i] && steps[i].path && steps[i].path.length) {
+                path = path.concat(steps[i].path);
+            }
+        }
+        if (path.length < 2 && route.path && route.path.length) {
+            path = path.concat(route.path);
+        }
+        return path;
+    }
+
+    function routeFailed(mode, args, requestId) {
+        if (requestId !== routeRequest) return;
+        if (routeSearchTimer) {
+            clearTimeout(routeSearchTimer);
+            routeSearchTimer = null;
+        }
+        if (mode === 'riding') {
+            searchRoute('walking', args, requestId);
+        } else {
+            notifyRoute(false, 0, 0, '', '骑行和步行路线均不可用，请检查网络或地图 Key 后重试');
+        }
+    }
+
+    function drawRoute(path, start, end) {
+        clearRouteOverlays();
+        routeLine = new AMap.Polyline({
+            path: path,
+            strokeColor: '#1677FF',
+            strokeWeight: 6,
+            strokeOpacity: 0.9,
+            showDir: true,
+            lineJoin: 'round'
+        });
+        map.add(routeLine);
+        routeMarkers.push(new AMap.Marker({
+            position: start,
+            content: '<div style="width:14px;height:14px;border-radius:50%;background:#00B578;border:3px solid #fff"></div>',
+            offset: new AMap.Pixel(-7, -7),
+            zIndex: 260
+        }));
+        routeMarkers.push(new AMap.Marker({
+            position: end,
+            content: '<div style="width:14px;height:14px;border-radius:50%;background:#F53F3F;border:3px solid #fff"></div>',
+            offset: new AMap.Pixel(-7, -7),
+            zIndex: 260
+        }));
+        routeMarkers.forEach(function (marker) { map.add(marker); });
+        map.setFitView([routeLine].concat(routeMarkers), false, [60, 40, 60, 40], 18);
+    }
+
+    function clearRouteOverlays() {
+        if (routeSearchTimer) {
+            clearTimeout(routeSearchTimer);
+            routeSearchTimer = null;
+        }
+        if (map && routeLine) {
+            map.remove(routeLine);
+        }
+        routeLine = null;
+        if (map) {
+            routeMarkers.forEach(function (marker) { map.remove(marker); });
+        }
+        routeMarkers = [];
+    }
+
+    function clearRoute() {
+        pendingRoute = null;
+        routeRequest++;
+        clearRouteOverlays();
+    }
+
+    function notifyRoute(ok, distance, duration, mode, message) {
+        if (window.AndroidBridge && window.AndroidBridge.onRouteResult) {
+            window.AndroidBridge.onRouteResult(!!ok, distance || 0, duration || 0, mode || '', message || '');
+        }
+    }
+
+    var pendingRider = null;
+    var pendingCenter = null;
+
+    /** 当前位置：蓝点 + 精度圈；地图未就绪时保留最后一次请求 */
     function setRider(lng, lat) {
+        pendingRider = { lng: lng, lat: lat };
         if (!map) return;
         if (!riderMarker) {
             riderMarker = new AMap.Marker({
@@ -223,6 +432,7 @@
     }
 
     function center(lng, lat, zoom) {
+        pendingCenter = { lng: lng, lat: lat, zoom: zoom || 16 };
         if (!map) return;
         map.setZoomAndCenter(zoom || 16, [lng, lat]);
     }

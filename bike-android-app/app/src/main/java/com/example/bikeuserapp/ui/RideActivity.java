@@ -1,7 +1,9 @@
 package com.example.bikeuserapp.ui;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
@@ -14,6 +16,7 @@ import android.webkit.WebViewClient;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -21,6 +24,7 @@ import com.example.bikeuserapp.R;
 import com.example.bikeuserapp.service.RideTrackingService;
 import com.example.bikeuserapp.util.Api;
 import com.example.bikeuserapp.util.Fee;
+import com.example.bikeuserapp.util.LocationUtil;
 import com.example.bikeuserapp.util.Session;
 import com.example.bikeuserapp.util.SpUtil;
 import com.example.bikeuserapp.util.StationInfo;
@@ -60,6 +64,7 @@ public class RideActivity extends AppCompatActivity {
     private TextView tvRideRule;
     private TextView tvManualStation;
     private androidx.appcompat.widget.AppCompatButton btnEnd;
+    private androidx.appcompat.widget.AppCompatButton btnCancel;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable ticker;
@@ -69,6 +74,7 @@ public class RideActivity extends AppCompatActivity {
     private boolean webReady;
     private boolean centered;
     private final List<String> pendingJs = new ArrayList<>();
+    private static final int REQ_LOCATION = 2003;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,6 +90,7 @@ public class RideActivity extends AppCompatActivity {
         tvRideRule = findViewById(R.id.tv_ride_rule);
         tvManualStation = findViewById(R.id.tv_manual_station);
         btnEnd = findViewById(R.id.btn_end);
+        btnCancel = findViewById(R.id.btn_cancel);
         webMap = findViewById(R.id.web_map);
 
         findViewById(R.id.tv_back).setOnClickListener(v -> finish());
@@ -91,6 +98,7 @@ public class RideActivity extends AppCompatActivity {
 
         setupMap();
         setupEndButton();
+        btnCancel.setOnClickListener(v -> confirmCancelRide());
         tvManualStation.setOnClickListener(v -> chooseStation());
 
         orderId = getIntent().getLongExtra("orderId", 0);
@@ -488,7 +496,64 @@ public class RideActivity extends AppCompatActivity {
         finish();
     }
 
+    private void confirmCancelRide() {
+        if (ending) {
+            return;
+        }
+        if (orderId <= 0) {
+            toast("订单信息加载中，请稍后再试");
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("取消本次骑行？")
+                .setMessage("仅刚开锁且尚未实际骑行时可免费取消，车辆将归还起始站；"
+                        + "若已骑行请通过「长按还车」完成结算。")
+                .setPositiveButton("确认取消", (dialog, which) -> cancelRide())
+                .setNegativeButton("继续骑行", null)
+                .show();
+    }
+
+    private void cancelRide() {
+        if (ending) {
+            return;
+        }
+        ending = true;
+        btnCancel.setEnabled(false);
+        btnCancel.setText("正在取消…");
+        Api.put("/api/orders/" + orderId + "/cancel", new JSONObject(), new Api.Resp() {
+            @Override
+            public void onOk(JSONObject res, String msg) {
+                stopService();
+                stopTicker();
+                toast(msg);
+                finish();
+            }
+
+            @Override
+            public void onFail(String message, int code) {
+                ending = false;
+                btnCancel.setEnabled(true);
+                btnCancel.setText("误开锁？取消本次骑行");
+                if (code == 401) {
+                    Session.logout(RideActivity.this);
+                    return;
+                }
+                new AlertDialog.Builder(RideActivity.this)
+                        .setTitle("无法取消骑行")
+                        .setMessage(message)
+                        .setPositiveButton("正常还车", (dialog, which) -> openCheckout())
+                        .setNegativeButton("留在此页", null)
+                        .show();
+            }
+        });
+    }
+
     private void startTrackingService() {
+        if (!LocationUtil.hasPermission(this)) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+            return;
+        }
         try {
             Intent intent = new Intent(this, RideTrackingService.class);
             intent.putExtra(RideTrackingService.EXTRA_ORDER_ID, orderId);
@@ -519,6 +584,24 @@ public class RideActivity extends AppCompatActivity {
 
     private void toast(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_LOCATION) {
+            return;
+        }
+        for (int result : grantResults) {
+            if (result == PackageManager.PERMISSION_GRANTED) {
+                if (orderId > 0 && startMs > 0) {
+                    startTrackingService();
+                }
+                return;
+            }
+        }
+        toast("未授予定位权限，本次骑行将无法采集轨迹和里程");
     }
 
     @Override

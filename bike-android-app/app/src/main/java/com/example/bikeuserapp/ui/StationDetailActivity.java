@@ -1,6 +1,8 @@
 package com.example.bikeuserapp.ui;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
@@ -15,6 +17,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -44,6 +47,8 @@ public class StationDetailActivity extends AppCompatActivity {
     private double myLat;
     private WebView webMap;
     private boolean webReady;
+    private final List<String> pendingJs = new ArrayList<>();
+    private static final int REQ_LOCATION = 2002;
 
     private TextView tvName;
     private TextView tvArea;
@@ -146,6 +151,8 @@ public class StationDetailActivity extends AppCompatActivity {
 
     private void locate() {
         if (!LocationUtil.hasPermission(this)) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
             return;
         }
         LocationUtil.locate(this, new LocationUtil.Callback() {
@@ -163,8 +170,27 @@ public class StationDetailActivity extends AppCompatActivity {
 
             @Override
             public void onFailed(String msg) {
+                hasLocation = false;
+                bindStation();
+                toast(msg + "，暂时无法规划路线");
             }
         });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_LOCATION) {
+            return;
+        }
+        for (int result : grantResults) {
+            if (result == PackageManager.PERMISSION_GRANTED) {
+                locate();
+                return;
+            }
+        }
+        toast("未授予定位权限，无法显示距离和规划路线");
     }
 
     private void loadStation() {
@@ -230,6 +256,10 @@ public class StationDetailActivity extends AppCompatActivity {
                 view.evaluateJavascript("initMap('" + getString(R.string.amap_js_key) + "','"
                         + getString(R.string.amap_js_secret) + "',"
                         + station.lng + "," + station.lat + ")", null);
+                for (String js : pendingJs) {
+                    view.evaluateJavascript(js, null);
+                }
+                pendingJs.clear();
                 if (hasLocation) {
                     view.evaluateJavascript("setRider(" + myLng + "," + myLat + ")", null);
                     view.evaluateJavascript("planRoute(" + myLng + "," + myLat + ","
@@ -260,6 +290,8 @@ public class StationDetailActivity extends AppCompatActivity {
         }
         if (webReady) {
             webMap.evaluateJavascript(js, null);
+        } else {
+            pendingJs.add(js);
         }
     }
 

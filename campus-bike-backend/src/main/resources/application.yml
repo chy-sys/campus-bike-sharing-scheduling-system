@@ -50,6 +50,9 @@ file:
 # 测试环境位置注入：开启后后端忽略客户端上报的定位，围栏判定统一使用下列坐标
 # 仅用于开发调试与答辩演示（本机 GPS 常与校园站点不在同一城市），生产环境保持 false
 app:
+  # 骑行订单规则：刚开锁允许免费取消的时长（秒），避免骑走后免费取消并把车辆虚归原站
+  order:
+    cancel-window-seconds: ${ORDER_CANCEL_WINDOW_SECONDS:60}
   mock-location:
     enabled: ${MOCK_LOCATION_ENABLED:false}
     longitude: 108.29409     # 西校园图书馆站附近（GCJ-02）

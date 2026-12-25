@@ -1,7 +1,9 @@
 package com.example.bikeuserapp.ui;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -14,6 +16,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -60,6 +63,8 @@ public class CheckoutActivity extends AppCompatActivity {
     private boolean submitting;
     private WebView webMap;
     private boolean webReady;
+    private final List<String> pendingJs = new ArrayList<>();
+    private static final int REQ_LOCATION = 2001;
 
     private TextView tvStation;
     private TextView tvParkingTag;
@@ -224,6 +229,8 @@ public class CheckoutActivity extends AppCompatActivity {
 
     private void locate() {
         if (!LocationUtil.hasPermission(this)) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
             return;
         }
         LocationUtil.locate(this, new LocationUtil.Callback() {
@@ -238,9 +245,28 @@ public class CheckoutActivity extends AppCompatActivity {
 
             @Override
             public void onFailed(String msg) {
+                hasLocation = false;
                 tvParkingReason.setText("定位不可用，请手动选择还车站点");
+                toast(msg);
             }
         });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_LOCATION) {
+            return;
+        }
+        for (int result : grantResults) {
+            if (result == PackageManager.PERMISSION_GRANTED) {
+                locate();
+                return;
+            }
+        }
+        tvParkingReason.setText("未授予定位权限，可手动选择还车站点；路线规划不可用");
+        toast("未授予定位权限，无法按当前位置规划路线");
     }
 
     private void rebuildSpinner() {
@@ -496,6 +522,10 @@ public class CheckoutActivity extends AppCompatActivity {
                 view.evaluateJavascript("initMap('" + getString(R.string.amap_js_key) + "','"
                         + getString(R.string.amap_js_secret) + "',"
                         + centerLng + "," + centerLat + ")", null);
+                for (String js : pendingJs) {
+                    view.evaluateJavascript(js, null);
+                }
+                pendingJs.clear();
                 if (hasLocation) {
                     view.evaluateJavascript("setRider(" + myLng + "," + myLat + ")", null);
                     planRoute();
@@ -532,6 +562,8 @@ public class CheckoutActivity extends AppCompatActivity {
         }
         if (webReady) {
             webMap.evaluateJavascript(js, null);
+        } else {
+            pendingJs.add(js);
         }
     }
 

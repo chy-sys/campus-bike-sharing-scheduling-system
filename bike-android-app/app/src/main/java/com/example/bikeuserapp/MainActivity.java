@@ -363,15 +363,14 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onFailed(String msg) {
+                hasLocation = false;
                 if (!stations.isEmpty()) {
                     StationInfo first = stations.get(0);
                     if (first.validCoordinate()) {
-                        myLng = first.lng;
-                        myLat = first.lat;
-                        hasLocation = true;
-                        runJs("center(" + myLng + "," + myLat + ",15)");
+                        runJs("center(" + first.lng + "," + first.lat + ",15)");
                     }
                 }
+                toast(msg + "，站点距离和路线暂不可用");
             }
         });
     }
