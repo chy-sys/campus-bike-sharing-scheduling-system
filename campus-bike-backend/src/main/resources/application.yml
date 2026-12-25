@@ -54,17 +54,21 @@ app:
   order:
     cancel-window-seconds: ${ORDER_CANCEL_WINDOW_SECONDS:60}
   mock-location:
-    enabled: ${MOCK_LOCATION_ENABLED:false}
+    enabled: ${MOCK_LOCATION_ENABLED:true}
     longitude: 108.29409     # 西校园图书馆站附近（GCJ-02）
     latitude: 22.84004
 
 # 高德地图（站点电子围栏与路径规划，未配置 key 时相关能力不可用）
+# 默认值取自用户提供的高德 Web 端(JS API) Key 与配套安全密钥，仍可用同名环境变量覆盖
 amap:
-  key: ${AMAP_KEY:}
-  security-code: ${AMAP_SECURITY_CODE:}
+  key: ${AMAP_KEY:ba14a2a85e0c51e7722d9926d455bc08}
+  security-code: ${AMAP_SECURITY_CODE:aed15f9956aa4516f989fc45ed49871a}
+  # Web 服务 Key 需在高德控制台另行申请（与 JS API Key 不是同一个），当前服务端代码暂未调用
   web-service-key: ${AMAP_WEB_KEY:}
 
 # 微信小程序（运维小程序登录用；未配置 appid/secret 时微信登录不可用，可用手机号密码登录）
 wx:
-  appid: ${WX_APPID:}
+  # appid 取自小程序 project.config.json
+  appid: ${WX_APPID:wx125b728a9db52873}
+  # AppSecret 尚未提供，请从微信公众平台「开发管理 → 开发设置」获取后填入或设置 WX_SECRET 环境变量
   secret: ${WX_SECRET:}
