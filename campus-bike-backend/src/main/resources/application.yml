@@ -70,5 +70,5 @@ amap:
 wx:
   # appid 取自小程序 project.config.json
   appid: ${WX_APPID:wx125b728a9db52873}
-  # AppSecret 尚未提供，请从微信公众平台「开发管理 → 开发设置」获取后填入或设置 WX_SECRET 环境变量
-  secret: ${WX_SECRET:}
+  # 微信小程序 AppSecret（取自微信公众平台「开发管理 → 开发设置」），可用 WX_SECRET 环境变量覆盖
+  secret: ${WX_SECRET:5532957b1986dca2e69400480ef84383}
