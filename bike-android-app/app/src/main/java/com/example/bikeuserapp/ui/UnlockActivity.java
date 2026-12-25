@@ -1,7 +1,9 @@
 package com.example.bikeuserapp.ui;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -10,6 +12,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.bikeuserapp.R;
@@ -37,6 +40,7 @@ public class UnlockActivity extends AppCompatActivity {
     public static final int UNLOCK_MANUAL = 2;
 
     private static final int MAX_RETRY = 2;
+    private static final int REQ_LOCATION = 2004;
 
     private TextView tvTitle;
     private TextView tvBike;
@@ -225,6 +229,11 @@ public class UnlockActivity extends AppCompatActivity {
             doUnlock();
             return;
         }
+        if (!LocationUtil.hasPermission(this)) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+            return;
+        }
         tvTip.setText("正在定位，请稍候…");
         LocationUtil.locate(this, new LocationUtil.Callback() {
             @Override
@@ -238,12 +247,32 @@ public class UnlockActivity extends AppCompatActivity {
             @Override
             public void onFailed(String msg) {
                 if (unlockType == UNLOCK_MANUAL) {
-                    showFailure("请靠近车辆后再开锁（定位不可用）");
+                    showFailure("请靠近车辆后再开锁（" + msg + "）");
                 } else {
                     doUnlock();
                 }
             }
         });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_LOCATION) {
+            return;
+        }
+        for (int result : grantResults) {
+            if (result == PackageManager.PERMISSION_GRANTED) {
+                ensureLocationThenUnlock();
+                return;
+            }
+        }
+        if (unlockType == UNLOCK_MANUAL) {
+            showFailure("请授予定位权限后再开锁（手选开锁需在车辆100米内）");
+        } else {
+            doUnlock();
+        }
     }
 
     private void doUnlock() {
