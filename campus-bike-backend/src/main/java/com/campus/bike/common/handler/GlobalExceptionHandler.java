@@ -4,6 +4,7 @@ import com.campus.bike.common.R;
 import com.campus.bike.common.ResultCode;
 import com.campus.bike.common.exception.BizException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
@@ -27,6 +28,16 @@ public class GlobalExceptionHandler {
     public R<Void> handleBizException(BizException e) {
         log.warn("业务异常：{}", e.getMessage());
         return R.fail(e.getCode(), e.getMessage());
+    }
+
+    /**
+     * 唯一约束冲突：同一用户并发发起多笔骑行时，数据库唯一索引兜底拦截，
+     * 返回友好提示而非 500，避免并发窗口内第二笔订单静默失败。
+     */
+    @ExceptionHandler(DuplicateKeyException.class)
+    public R<Void> handleDuplicateKey(DuplicateKeyException e) {
+        log.warn("唯一约束冲突：{}", e.getMessage());
+        return R.fail("您有未结束的骑行订单，请先还车");
     }
 
     /**

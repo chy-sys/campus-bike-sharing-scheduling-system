@@ -3,6 +3,7 @@ package com.campus.bike.modules.order.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.campus.bike.common.R;
 import com.campus.bike.common.constant.Constants;
+import com.campus.bike.modules.order.dto.CancelRideRequest;
 import com.campus.bike.modules.order.dto.EndRideRequest;
 import com.campus.bike.modules.order.dto.StartRideRequest;
 import com.campus.bike.modules.order.entity.RideOrder;
@@ -76,8 +77,12 @@ public class RideOrderController {
     }
 
     @PutMapping("/{id}/cancel")
-    public R<Void> cancel(@PathVariable Long id, HttpServletRequest httpRequest) {
-        rideOrderService.cancel(id, currentUserId(httpRequest));
+    public R<Void> cancel(@PathVariable Long id,
+                          @RequestBody(required = false) CancelRideRequest request,
+                          HttpServletRequest httpRequest) {
+        java.math.BigDecimal longitude = request == null ? null : request.getLongitude();
+        java.math.BigDecimal latitude = request == null ? null : request.getLatitude();
+        rideOrderService.cancel(id, currentUserId(httpRequest), longitude, latitude);
         return R.ok("订单已取消", null);
     }
 

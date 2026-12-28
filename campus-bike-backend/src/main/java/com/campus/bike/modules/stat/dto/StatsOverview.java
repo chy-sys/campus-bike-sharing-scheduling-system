@@ -21,6 +21,8 @@ public class StatsOverview {
     private Long bikeAvailable;
     /** 故障车辆 */
     private Long bikeFault;
+    /** 维修中车辆 */
+    private Long bikeRepairing;
 
     /** 订单总数 */
     private Long orderTotal;

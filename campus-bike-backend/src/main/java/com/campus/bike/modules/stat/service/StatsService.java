@@ -34,9 +34,11 @@ public interface StatsService {
     MineStats mine(Long userId);
 
     /**
-     * 运维在线心跳：记录并累计当前用户在线时长
+     * 运维在线心跳：记录并累计当前用户在线时长；可选上报当前定位，供就近派单
      *
-     * @param userId 当前登录用户ID
+     * @param userId    当前登录用户ID
+     * @param longitude 运维当前经度（可为空）
+     * @param latitude  运维当前纬度（可为空）
      */
-    void heartbeat(Long userId);
+    void heartbeat(Long userId, java.math.BigDecimal longitude, java.math.BigDecimal latitude);
 }

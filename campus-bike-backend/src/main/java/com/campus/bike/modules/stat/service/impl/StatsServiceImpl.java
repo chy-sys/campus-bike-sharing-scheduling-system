@@ -64,6 +64,7 @@ public class StatsServiceImpl implements StatsService {
         stats.setBikeTotal(bikeMapper.selectCount(null));
         stats.setBikeAvailable(countBike(Constants.BIKE_STATUS_AVAILABLE));
         stats.setBikeFault(countBike(Constants.BIKE_STATUS_FAULT));
+        stats.setBikeRepairing(countBike(Constants.BIKE_STATUS_REPAIRING));
 
         stats.setOrderTotal(rideOrderMapper.selectCount(null));
         stats.setOrderToday(countOrderToday(todayStart));
@@ -163,13 +164,17 @@ public class StatsServiceImpl implements StatsService {
     }
 
     @Override
-    public void heartbeat(Long userId) {
+    public void heartbeat(Long userId, BigDecimal longitude, BigDecimal latitude) {
         if (userId == null) {
             return;
         }
         // 确保今日已有埋点记录，再把距上次活跃的时间累加到在线秒数
         staffOnlineLogMapper.ensureToday(userId);
         staffOnlineLogMapper.touch(userId);
+        // 可选：更新运维当前定位，供就近派单
+        if (longitude != null && latitude != null) {
+            userMapper.updateLocation(userId, longitude, latitude);
+        }
     }
 
     private long countBike(int status) {

@@ -6,6 +6,7 @@ import com.campus.bike.common.utils.JwtUtil;
 import com.campus.bike.modules.user.dto.CodeLoginRequest;
 import com.campus.bike.modules.user.dto.LoginRequest;
 import com.campus.bike.modules.user.dto.LoginResponse;
+import com.campus.bike.modules.user.dto.RefreshRequest;
 import com.campus.bike.modules.user.dto.RegisterRequest;
 import com.campus.bike.modules.user.dto.WeChatBindRequest;
 import com.campus.bike.modules.user.dto.WeChatLoginRequest;
@@ -153,9 +154,38 @@ public class AuthController {
         return R.ok("绑定成功", buildLoginResponse(token, user));
     }
 
+    /**
+     * 刷新令牌：用登录时下发的 refresh token 换取新的访问令牌（滚动刷新，旧 refresh token 立即作废）
+     */
+    @PostMapping("/refresh")
+    public R<LoginResponse> refresh(@Valid @RequestBody RefreshRequest request) {
+        String refreshToken = request.getRefreshToken();
+        if (!StringUtils.hasText(refreshToken) || !jwtUtil.validateToken(refreshToken)) {
+            return R.fail(401, "刷新令牌无效或已过期");
+        }
+        if (!"refresh".equals(jwtUtil.getTypeFromToken(refreshToken))) {
+            return R.fail(401, "非法的刷新令牌");
+        }
+        if (tokenBlacklist.contains(jwtUtil.getJtiFromToken(refreshToken))) {
+            return R.fail(401, "刷新令牌已失效，请重新登录");
+        }
+        Long userId = jwtUtil.getUserIdFromToken(refreshToken);
+        User user = userService.getUserById(userId);
+        if (user == null || user.getStatus() == null || Integer.valueOf(Constants.NO).equals(user.getStatus())) {
+            return R.fail(401, "账号已停用，请重新登录");
+        }
+
+        // 滚动刷新：旧 refresh token 拉黑，避免重放；同时按数据库当前角色签发，角色变更即时生效
+        tokenBlacklist.add(jwtUtil.getJtiFromToken(refreshToken), jwtUtil.getExpirationFromToken(refreshToken));
+        Integer role = user.getRole() == null ? Constants.ROLE_USER : user.getRole();
+        String accessToken = jwtUtil.generateToken(user.getId(), user.getPhone(), role);
+        return R.ok("刷新成功", buildLoginResponse(accessToken, user));
+    }
+
     private LoginResponse buildLoginResponse(String token, User user) {
         Integer role = user.getRole() == null ? Constants.ROLE_USER : user.getRole();
         LoginResponse data = new LoginResponse(token, user.getId(), user.getUsername(), user.getPhone(), role);
+        data.setRefreshToken(jwtUtil.generateRefreshToken(user.getId(), user.getPhone(), role));
         data.setCampusAuthStatus(user.getCampusAuthStatus());
         data.setCampusType(user.getCampusType());
         data.setCampusNoMasked(user.getCampusNoMasked());

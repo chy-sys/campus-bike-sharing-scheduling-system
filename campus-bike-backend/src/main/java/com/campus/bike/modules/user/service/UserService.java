@@ -39,6 +39,11 @@ public interface UserService {
     User getUserByPhone(String phone);
 
     /**
+     * 根据用户ID查询用户（刷新令牌校验用）
+     */
+    User getUserById(Long id);
+
+    /**
      * 根据微信 openid 查询用户（运维小程序免密登录）
      */
     User getUserByOpenid(String openid);

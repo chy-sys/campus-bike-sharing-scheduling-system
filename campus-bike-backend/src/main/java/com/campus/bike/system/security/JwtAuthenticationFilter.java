@@ -46,6 +46,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith(BEARER_PREFIX)) {
             String token = header.substring(BEARER_PREFIX.length());
             if (jwtUtil.validateToken(token)) {
+                // 刷新令牌只能用于 /auth/refresh，不能当作访问令牌访问业务接口
+                if ("refresh".equals(jwtUtil.getTypeFromToken(token))) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
                 // 注销黑名单：退出登录后的 token 在有效期内也不再认可
                 if (tokenBlacklist.contains(jwtUtil.getJtiFromToken(token))) {
                     filterChain.doFilter(request, response);

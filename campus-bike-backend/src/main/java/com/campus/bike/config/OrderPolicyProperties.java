@@ -14,4 +14,7 @@ public class OrderPolicyProperties {
 
     /** 刚开锁允许免费取消的时长（秒），默认 60 秒 */
     private long cancelWindowSeconds = 60;
+
+    /** 允许免费取消的最大位移（米），默认 50 米；超出视为已骑走，需走还车结算 */
+    private double cancelDistanceLimitMeter = 50;
 }

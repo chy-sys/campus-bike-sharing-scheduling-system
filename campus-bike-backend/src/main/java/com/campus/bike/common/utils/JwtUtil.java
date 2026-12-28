@@ -20,6 +20,9 @@ public class JwtUtil {
     @Value("${jwt.expiration:86400000}")  // 默认 24 小时
     private Long expiration;
 
+    @Value("${jwt.refresh-expiration:604800000}")  // 刷新令牌默认 7 天
+    private Long refreshExpiration;
+
     /**
      * 生成 JWT Token
      */
@@ -31,18 +34,41 @@ public class JwtUtil {
      * 生成 JWT Token（携带角色，供运维小程序与 Web 后台鉴权）
      */
     public String generateToken(Long userId, String phone, Integer role) {
+        return generate(userId, phone, role, expiration, TYPE_ACCESS);
+    }
+
+    /**
+     * 生成刷新令牌：有效期更长，仅用于 /auth/refresh 换取新的访问令牌，不能访问业务接口
+     */
+    public String generateRefreshToken(Long userId, String phone, Integer role) {
+        return generate(userId, phone, role, refreshExpiration, TYPE_REFRESH);
+    }
+
+    private static final String TYPE_ACCESS = "access";
+    private static final String TYPE_REFRESH = "refresh";
+
+    private String generate(Long userId, String phone, Integer role, Long ttl, String type) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userId);
         claims.put("phone", phone);
         claims.put("role", role == null ? 0 : role);
+        claims.put("type", type);
         claims.put("jti", UUID.randomUUID().toString());
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(phone)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + expiration))
+                .setExpiration(new Date(System.currentTimeMillis() + ttl))
                 .signWith(SignatureAlgorithm.HS256, secret)
                 .compact();
+    }
+
+    /**
+     * 获取令牌类型：access / refresh。旧令牌无该 claim 时按 access 处理，保证兼容。
+     */
+    public String getTypeFromToken(String token) {
+        Object type = getClaimsFromToken(token).get("type");
+        return type == null ? TYPE_ACCESS : String.valueOf(type);
     }
 
     /**

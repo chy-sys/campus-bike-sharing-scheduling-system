@@ -40,9 +40,13 @@ public interface RideOrderService {
     RideOrder pay(Long orderId, Long userId);
 
     /**
-     * 取消订单：仅刚开锁（默认 60 秒内）且属于本人的骑行订单可免费取消，车辆归还起始站点
+     * 取消订单：仅刚开锁（默认 60 秒内）、未发生明显位移且属于本人的骑行订单可免费取消，
+     * 车辆归还起始站点。客户端未上报定位时退化为仅校验时间窗口，兼容老客户端。
+     *
+     * @param longitude 用户取消时上报的经度（可为空）
+     * @param latitude  用户取消时上报的纬度（可为空）
      */
-    void cancel(Long orderId, Long userId);
+    void cancel(Long orderId, Long userId, BigDecimal longitude, BigDecimal latitude);
 
     /**
      * 计算骑行费用（分钟 → 金额）

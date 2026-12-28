@@ -98,6 +98,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public User getUserById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return userMapper.selectById(id);
+    }
+
+    @Override
     public User getUserByOpenid(String openid) {
         if (openid == null || openid.isEmpty()) {
             return null;

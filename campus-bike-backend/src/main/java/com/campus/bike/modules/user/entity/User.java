@@ -41,6 +41,13 @@ public class User {
     /** 校园身份认证通过时间 */
     private Date campusVerifiedAt;
 
+    /** 运维当前定位经度（心跳上报，供就近派单） */
+    private BigDecimal longitude;
+    /** 运维当前定位纬度（心跳上报，供就近派单） */
+    private BigDecimal latitude;
+    /** 运维技能标签：逗号分隔的故障类型（1刹车 2轮胎 3链条 4电量 5其他），空表示全能 */
+    private String skillTags;
+
     /** 返回脱敏后的学号/工号，供列表与个人资料展示 */
     public String getCampusNoMasked() {
         if (campusNo == null || campusNo.isEmpty()) {

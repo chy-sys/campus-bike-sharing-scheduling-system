@@ -6,6 +6,7 @@ import com.campus.bike.config.MockLocationProperties;
 import com.campus.bike.config.OrderPolicyProperties;
 import com.campus.bike.modules.order.entity.RideOrder;
 import com.campus.bike.modules.order.mapper.RideOrderMapper;
+import com.campus.bike.modules.order.mapper.UnlockRateLimitMapper;
 import com.campus.bike.modules.parking.service.ParkingService;
 import com.campus.bike.modules.pricing.service.PricingRuleService;
 import com.campus.bike.modules.station.entity.Station;
@@ -43,6 +44,8 @@ class RideOrderServiceImplTest {
 
     @Mock
     private RideOrderMapper rideOrderMapper;
+    @Mock
+    private UnlockRateLimitMapper unlockRateLimitMapper;
     @Mock
     private UserMapper userMapper;
     @Mock
@@ -91,7 +94,7 @@ class RideOrderServiceImplTest {
         when(rideOrderMapper.selectById(1L)).thenReturn(order);
         when(stationMapper.selectById(1L)).thenReturn(startStation());
 
-        service.cancel(1L, 100L);
+        service.cancel(1L, 100L, null, null);
 
         verify(bikeMapper).updateById(any(Bike.class));
         verify(stationMapper).updateById(any(Station.class));
@@ -104,7 +107,7 @@ class RideOrderServiceImplTest {
         when(rideOrderMapper.selectById(1L)).thenReturn(order);
         when(stationMapper.selectById(1L)).thenReturn(startStation());
 
-        service.cancel(1L, 100L);
+        service.cancel(1L, 100L, null, null);
 
         verify(rideOrderMapper).updateById(any(RideOrder.class));
     }
@@ -114,7 +117,7 @@ class RideOrderServiceImplTest {
         RideOrder order = ridingOrder(61_000L);
         when(rideOrderMapper.selectById(1L)).thenReturn(order);
 
-        assertThatThrownBy(() -> service.cancel(1L, 100L))
+        assertThatThrownBy(() -> service.cancel(1L, 100L, null, null))
                 .isInstanceOf(BizException.class)
                 .hasMessageContaining("无法取消");
 
@@ -129,7 +132,7 @@ class RideOrderServiceImplTest {
         order.setStatus(RideOrder.STATUS_FINISHED);
         when(rideOrderMapper.selectById(1L)).thenReturn(order);
 
-        assertThatThrownBy(() -> service.cancel(1L, 100L))
+        assertThatThrownBy(() -> service.cancel(1L, 100L, null, null))
                 .isInstanceOf(BizException.class)
                 .hasMessageContaining("订单已结束");
     }
@@ -139,7 +142,7 @@ class RideOrderServiceImplTest {
         RideOrder order = ridingOrder(1_000L);
         when(rideOrderMapper.selectById(1L)).thenReturn(order);
 
-        assertThatThrownBy(() -> service.cancel(1L, 999L))
+        assertThatThrownBy(() -> service.cancel(1L, 999L, null, null))
                 .isInstanceOf(BizException.class)
                 .hasMessageContaining("只能取消本人的订单");
     }
@@ -150,7 +153,7 @@ class RideOrderServiceImplTest {
         order.setStartTime(null);
         when(rideOrderMapper.selectById(1L)).thenReturn(order);
 
-        assertThatThrownBy(() -> service.cancel(1L, 100L))
+        assertThatThrownBy(() -> service.cancel(1L, 100L, null, null))
                 .isInstanceOf(BizException.class)
                 .hasMessageContaining("开始时间缺失");
     }
@@ -159,7 +162,7 @@ class RideOrderServiceImplTest {
     void cancelMissingOrderIsRejected() {
         when(rideOrderMapper.selectById(1L)).thenReturn(null);
 
-        assertThatThrownBy(() -> service.cancel(1L, 100L))
+        assertThatThrownBy(() -> service.cancel(1L, 100L, null, null))
                 .isInstanceOf(BizException.class)
                 .hasMessageContaining("订单不存在");
     }
@@ -202,6 +205,7 @@ class RideOrderServiceImplTest {
         User user = activeUser(Constants.CAMPUS_AUTH_VERIFIED);
         user.setRole(Constants.ROLE_STAFF);
         when(userMapper.selectById(100L)).thenReturn(user);
+        when(unlockRateLimitMapper.tryUpdate(100L)).thenReturn(1);
         when(bikeMapper.selectById(7L)).thenReturn(null);
 
         assertThatThrownBy(() -> service.startRide(100L, 7L, 1L, RideOrder.UNLOCK_SCAN, null, null))

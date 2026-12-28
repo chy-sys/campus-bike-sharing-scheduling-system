@@ -38,6 +38,8 @@ mybatis-plus:
 jwt:
   secret: campus_bike_secret_key_2026
   expiration: 86400000
+  # 刷新令牌有效期（毫秒），默认 7 天，可被环境变量 JWT_REFRESH_EXPIRATION 覆盖
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
 
 # 骑行计费规则统一存放在数据库 bike_pricing_rule 表（唯一生效版本），
 # 小程序通过 GET /api/pricing/rules 渲染，后端结算读取同一行，改价只需改数据库。

@@ -3,6 +3,7 @@ package com.campus.bike.modules.stat.controller;
 import com.campus.bike.common.R;
 import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.exception.BizException;
+import com.campus.bike.modules.stat.dto.HeartbeatRequest;
 import com.campus.bike.modules.stat.dto.MineStats;
 import com.campus.bike.modules.stat.dto.StatsOverview;
 import com.campus.bike.modules.stat.dto.TrendItem;
@@ -10,6 +11,7 @@ import com.campus.bike.modules.stat.service.StatsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -45,11 +47,14 @@ public class StatsController {
         return R.ok(statsService.mine(userId));
     }
 
-    /** 运维在线心跳：客户端定时上报，后端累计在线时长 */
+    /** 运维在线心跳：客户端定时上报，后端累计在线时长并可选更新定位（就近派单） */
     @PostMapping("/heartbeat")
-    public R<Void> heartbeat(HttpServletRequest request) {
+    public R<Void> heartbeat(@RequestBody(required = false) HeartbeatRequest body,
+                             HttpServletRequest request) {
         requireStaffOrAdmin(request);
-        statsService.heartbeat(currentUserId(request));
+        java.math.BigDecimal longitude = body == null ? null : body.getLongitude();
+        java.math.BigDecimal latitude = body == null ? null : body.getLatitude();
+        statsService.heartbeat(currentUserId(request), longitude, latitude);
         return R.ok("心跳成功", null);
     }
 

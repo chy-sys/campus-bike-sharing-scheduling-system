@@ -365,7 +365,7 @@ public class RideOrderServiceImpl implements RideOrderService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void cancel(Long orderId, Long userId) {
+    public void cancel(Long orderId, Long userId, BigDecimal longitude, BigDecimal latitude) {
         RideOrder order = getById(orderId);
         if (!Integer.valueOf(RideOrder.STATUS_RIDING).equals(order.getStatus())) {
             throw new BizException("订单已结束，无法取消");
@@ -374,8 +374,7 @@ public class RideOrderServiceImpl implements RideOrderService {
             throw new BizException("只能取消本人的订单");
         }
 
-        // 仅允许刚开锁的订单免费取消：当前没有可靠的实时位移数据，
-        // 以服务端记录的 startTime 作为时间窗口依据，避免骑走后免费取消并把车辆虚归原站。
+        // 仅允许刚开锁的订单免费取消：以服务端记录的 startTime 作为时间窗口依据
         if (order.getStartTime() == null) {
             throw new BizException("订单开始时间缺失，无法取消，请通过还车完成结算");
         }
@@ -384,6 +383,18 @@ public class RideOrderServiceImpl implements RideOrderService {
         if (elapsedSeconds > windowSeconds) {
             throw new BizException("已开锁超过 " + windowSeconds + " 秒，无法取消；请通过「还车」完成结算，"
                     + "车辆故障请提交报修或联系运维处理");
+        }
+
+        // 位移校验：客户端上报取消时的定位，与起点距离超过阈值则拒绝，
+        // 防止骑走后免费取消并把车辆虚归原站（客户端未上报定位时退化为仅校验时间窗口）。
+        if (longitude != null && latitude != null
+                && order.getStartLongitude() != null && order.getStartLatitude() != null) {
+            double cancelDistance = orderPolicy == null ? 50D : Math.max(1D, orderPolicy.getCancelDistanceLimitMeter());
+            double moved = GeoUtils.distanceMeter(longitude.doubleValue(), latitude.doubleValue(),
+                    order.getStartLongitude().doubleValue(), order.getStartLatitude().doubleValue());
+            if (moved > cancelDistance) {
+                throw new BizException("车辆已离开起点约 " + Math.round(moved) + " 米，无法取消；请通过「还车」完成结算");
+            }
         }
 
         // 车辆归还起始站点

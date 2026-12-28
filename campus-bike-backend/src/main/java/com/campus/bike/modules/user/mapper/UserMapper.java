@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -35,4 +36,13 @@ public interface UserMapper extends BaseMapper<User> {
             + "campus_no = NULL, campus_name = NULL, campus_verified_at = NULL, update_time = NOW() "
             + "WHERE id = #{id}")
     int clearCampusIdentity(@Param("id") Long id);
+
+    /**
+     * 更新运维当前定位（心跳上报），供就近派单与运维分布展示。
+     */
+    @Update("UPDATE sys_user SET longitude = #{longitude}, latitude = #{latitude}, update_time = NOW() "
+            + "WHERE id = #{id}")
+    int updateLocation(@Param("id") Long id,
+                       @Param("longitude") BigDecimal longitude,
+                       @Param("latitude") BigDecimal latitude);
 }

@@ -7,6 +7,8 @@ import java.util.Date;
 @Data
 public class LoginResponse {
     private String token;
+    /** 刷新令牌：access token 过期后用 /auth/refresh 换取新令牌 */
+    private String refreshToken;
     private Long userId;
     private String userName;
     private String phone;
