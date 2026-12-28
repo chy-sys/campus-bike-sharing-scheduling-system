@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.campus.bike.common.R;
 import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.exception.BizException;
+import com.campus.bike.modules.user.dto.AssignCampusRequest;
 import com.campus.bike.modules.user.dto.CampusAuthRequest;
 import com.campus.bike.modules.user.dto.UpdatePasswordRequest;
 import com.campus.bike.modules.user.dto.UpdateProfileRequest;
@@ -76,6 +77,18 @@ public class UserController {
                               HttpServletRequest request) {
         User user = userService.campusAuthenticate(currentUserId(request), body);
         return R.ok("校园身份认证成功", sanitize(user));
+    }
+
+    /**
+     * 管理员直接设置账号的校园身份（发账号时一并绑定身份），三项为空则清除认证。
+     */
+    @PutMapping("/{id}/campus")
+    public R<Void> assignCampus(@PathVariable Long id,
+                                @RequestBody AssignCampusRequest body,
+                                HttpServletRequest request) {
+        requireAdmin(request);
+        userService.assignCampusIdentity(id, body);
+        return R.ok("校园身份设置成功", null);
     }
 
     /**

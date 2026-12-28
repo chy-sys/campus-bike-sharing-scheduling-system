@@ -11,9 +11,11 @@ window.views.users = function () {
                     : '<span class="tag gray">普通用户</span>';
 
             var campusVerified = u.campusAuthStatus === 'VERIFIED';
-            var campusTag = campusVerified
+            var campusTag = (campusVerified
                 ? '<span class="tag ok">已认证</span>'
-                : '<span class="tag gray">未认证</span>';
+                : '<span class="tag gray">未认证</span>')
+                + ' <button class="small" onclick="assignCampus(' + u.id + ')">设置</button>'
+                + (campusVerified ? ' <button class="small danger" onclick="clearCampus(' + u.id + ')">清除</button>' : '');
             var typeText = u.campusType === 'STUDENT' ? '学生'
                 : u.campusType === 'TEACHER' ? '教职工' : '-';
             var noText = u.campusNoMasked ? esc(u.campusNoMasked) : '-';
@@ -52,6 +54,36 @@ function updateRole(id) {
 function toggleUserStatus(id, status) {
     api('/api/users/' + id + '/status?status=' + status, 'PUT').then(function () {
         alert(status === 1 ? '账号已启用' : '账号已停用');
+        render();
+    }).catch(function () { });
+}
+
+function assignCampus(id) {
+    var name = prompt('校园身份 - 姓名：');
+    if (name === null) return;
+    var campusNo = prompt('校园身份 - 学号/工号：');
+    if (campusNo === null) return;
+    var campusType = prompt('校园身份 - 类型：输入 STUDENT（学生）或 TEACHER（教职工）');
+    if (campusType === null) return;
+    campusType = (campusType || '').trim().toUpperCase();
+    if (campusType !== 'STUDENT' && campusType !== 'TEACHER') {
+        alert('类型只能填写 STUDENT 或 TEACHER');
+        return;
+    }
+    api('/api/users/' + id + '/campus', 'PUT', {
+        name: (name || '').trim(),
+        campusNo: (campusNo || '').trim(),
+        campusType: campusType
+    }).then(function () {
+        alert('校园身份已设置，该账号可直接用车');
+        render();
+    }).catch(function () { });
+}
+
+function clearCampus(id) {
+    if (!confirm('确定清除该账号的校园身份认证吗？清除后该账号无法骑车。')) return;
+    api('/api/users/' + id + '/campus', 'PUT', { name: '', campusNo: '', campusType: '' }).then(function () {
+        alert('已清除校园身份认证');
         render();
     }).catch(function () { });
 }

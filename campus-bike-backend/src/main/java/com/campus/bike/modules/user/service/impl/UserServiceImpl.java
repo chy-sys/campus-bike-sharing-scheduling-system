@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.exception.BizException;
+import com.campus.bike.modules.user.dto.AssignCampusRequest;
 import com.campus.bike.modules.user.dto.CampusAuthRequest;
 import com.campus.bike.modules.user.entity.CampusPerson;
 import com.campus.bike.modules.user.entity.User;
@@ -255,6 +256,73 @@ public class UserServiceImpl implements UserService {
         update.setId(id);
         update.setStatus(status);
         update.setUpdateTime(new Date());
+        userMapper.updateById(update);
+    }
+
+    @Override
+    public void assignCampusIdentity(Long id, AssignCampusRequest request) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BizException("用户不存在");
+        }
+
+        String name = request.getName() == null ? "" : request.getName().trim();
+        String campusNo = request.getCampusNo() == null ? "" : request.getCampusNo().trim();
+        String campusType = request.getCampusType() == null ? "" : request.getCampusType().trim();
+
+        // 三项同时为空：清除校园身份认证
+        if (name.isEmpty() && campusNo.isEmpty() && campusType.isEmpty()) {
+            userMapper.clearCampusIdentity(id);
+            return;
+        }
+
+        if (name.isEmpty() || campusNo.isEmpty() || campusType.isEmpty()) {
+            throw new BizException("姓名、学号/工号、身份类型需同时填写");
+        }
+        if (!Constants.CAMPUS_TYPE_STUDENT.equals(campusType)
+                && !Constants.CAMPUS_TYPE_TEACHER.equals(campusType)) {
+            throw new BizException("身份类型仅支持 STUDENT 或 TEACHER");
+        }
+
+        Long used = userMapper.selectCount(new LambdaQueryWrapper<User>()
+                .eq(User::getCampusNo, campusNo)
+                .ne(User::getId, id));
+        if (used != null && used > 0) {
+            throw new BizException("该学号/工号已被其他账号占用");
+        }
+
+        // 同步校园人员库，保持自助认证与管理员分配的数据一致
+        LambdaQueryWrapper<CampusPerson> personWrapper = new LambdaQueryWrapper<>();
+        personWrapper.eq(CampusPerson::getCampusNo, campusNo);
+        CampusPerson person = campusPersonMapper.selectOne(personWrapper);
+        Date now = new Date();
+        if (person == null) {
+            CampusPerson np = new CampusPerson();
+            np.setName(name);
+            np.setCampusNo(campusNo);
+            np.setCampusType(campusType);
+            np.setEnabled(1);
+            np.setCreateTime(now);
+            np.setUpdateTime(now);
+            campusPersonMapper.insert(np);
+        } else {
+            CampusPerson up = new CampusPerson();
+            up.setId(person.getId());
+            up.setName(name);
+            up.setCampusType(campusType);
+            up.setEnabled(1);
+            up.setUpdateTime(now);
+            campusPersonMapper.updateById(up);
+        }
+
+        User update = new User();
+        update.setId(id);
+        update.setCampusAuthStatus(Constants.CAMPUS_AUTH_VERIFIED);
+        update.setCampusType(campusType);
+        update.setCampusNo(campusNo);
+        update.setCampusName(name);
+        update.setCampusVerifiedAt(now);
+        update.setUpdateTime(now);
         userMapper.updateById(update);
     }
 }

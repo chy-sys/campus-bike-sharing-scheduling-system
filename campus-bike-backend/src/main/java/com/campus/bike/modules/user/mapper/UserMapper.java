@@ -27,4 +27,12 @@ public interface UserMapper extends BaseMapper<User> {
                            @Param("campusNo") String campusNo,
                            @Param("campusName") String campusName,
                            @Param("verifiedAt") Date verifiedAt);
+
+    /**
+     * 清除校园身份认证（管理员操作）。
+     */
+    @Update("UPDATE sys_user SET campus_auth_status = 'UNVERIFIED', campus_type = NULL, "
+            + "campus_no = NULL, campus_name = NULL, campus_verified_at = NULL, update_time = NOW() "
+            + "WHERE id = #{id}")
+    int clearCampusIdentity(@Param("id") Long id);
 }

@@ -2,6 +2,7 @@ package com.campus.bike.modules.user.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.campus.bike.modules.user.entity.User;
+import com.campus.bike.modules.user.dto.AssignCampusRequest;
 import com.campus.bike.modules.user.dto.CampusAuthRequest;
 
 public interface UserService {
@@ -83,4 +84,10 @@ public interface UserService {
      * 启用/停用账号（管理员）。status：1启用 0停用；不能停用自己。
      */
     void updateStatus(Long id, Integer status, Long operatorId);
+
+    /**
+     * 管理员直接设置账号的校园身份（发账号时一并绑定身份）。
+     * 三项同时为空时清除校园身份认证。
+     */
+    void assignCampusIdentity(Long id, AssignCampusRequest request);
 }
