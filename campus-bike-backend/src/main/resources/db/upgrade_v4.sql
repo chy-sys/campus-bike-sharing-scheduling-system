@@ -22,19 +22,19 @@ CREATE TABLE IF NOT EXISTS campus_person (
 
 -- 3. 演示人员数据（按需替换为自己的测试信息）
 INSERT INTO campus_person (name, campus_no, campus_type, enabled)
-SELECT '陈华原', '202309512120', 'STUDENT', 1 FROM DUAL
+SELECT '演示学生一', '202309512120', 'STUDENT', 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM campus_person WHERE campus_no = '202309512120');
 INSERT INTO campus_person (name, campus_no, campus_type, enabled)
-SELECT '测试学生一', '20230001', 'STUDENT', 1 FROM DUAL
+SELECT '演示学生二', '20230001', 'STUDENT', 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM campus_person WHERE campus_no = '20230001');
 INSERT INTO campus_person (name, campus_no, campus_type, enabled)
-SELECT '测试学生二', '20230002', 'STUDENT', 1 FROM DUAL
+SELECT '演示学生三', '20230002', 'STUDENT', 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM campus_person WHERE campus_no = '20230002');
 INSERT INTO campus_person (name, campus_no, campus_type, enabled)
-SELECT '测试教师一', 'T20230001', 'TEACHER', 1 FROM DUAL
+SELECT '演示教师一', 'T20230001', 'TEACHER', 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM campus_person WHERE campus_no = 'T20230001');
 INSERT INTO campus_person (name, campus_no, campus_type, enabled)
-SELECT '测试教师二', 'T20230002', 'TEACHER', 1 FROM DUAL
+SELECT '演示教师二', 'T20230002', 'TEACHER', 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM campus_person WHERE campus_no = 'T20230002');
 
 -- 4. 历史用户统一为未认证（新注册默认即 UNVERIFIED）

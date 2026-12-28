@@ -44,7 +44,7 @@ class UserServiceImplTest {
 
     private CampusAuthRequest request() {
         CampusAuthRequest request = new CampusAuthRequest();
-        request.setName("陈华原");
+        request.setName("演示学生一");
         request.setCampusNo("202309512120");
         request.setCampusType(Constants.CAMPUS_TYPE_STUDENT);
         return request;
@@ -61,7 +61,7 @@ class UserServiceImplTest {
     @Test
     void campusAuthenticateMatchingPersonSucceeds() {
         CampusPerson person = new CampusPerson();
-        person.setName("陈华原");
+        person.setName("演示学生一");
         person.setCampusNo("202309512120");
         person.setCampusType(Constants.CAMPUS_TYPE_STUDENT);
         person.setEnabled(1);
@@ -94,7 +94,7 @@ class UserServiceImplTest {
     @Test
     void campusAuthenticateDuplicateCampusNoIsRejected() {
         CampusPerson person = new CampusPerson();
-        person.setName("陈华原");
+        person.setName("演示学生一");
         person.setCampusNo("202309512120");
         person.setCampusType(Constants.CAMPUS_TYPE_STUDENT);
         person.setEnabled(1);

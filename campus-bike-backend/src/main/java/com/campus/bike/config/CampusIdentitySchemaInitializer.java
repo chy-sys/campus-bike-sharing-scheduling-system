@@ -77,11 +77,11 @@ public class CampusIdentitySchemaInitializer implements ApplicationRunner {
     }
 
     private void seedCampusPersons() {
-        insertPersonIfMissing("陈华原", "202309512120", "STUDENT");
-        insertPersonIfMissing("测试学生一", "20230001", "STUDENT");
-        insertPersonIfMissing("测试学生二", "20230002", "STUDENT");
-        insertPersonIfMissing("测试教师一", "T20230001", "TEACHER");
-        insertPersonIfMissing("测试教师二", "T20230002", "TEACHER");
+        insertPersonIfMissing("演示学生一", "202309512120", "STUDENT");
+        insertPersonIfMissing("演示学生二", "20230001", "STUDENT");
+        insertPersonIfMissing("演示学生三", "20230002", "STUDENT");
+        insertPersonIfMissing("演示教师一", "T20230001", "TEACHER");
+        insertPersonIfMissing("演示教师二", "T20230002", "TEACHER");
     }
 
     private void insertPersonIfMissing(String name, String campusNo, String campusType) {

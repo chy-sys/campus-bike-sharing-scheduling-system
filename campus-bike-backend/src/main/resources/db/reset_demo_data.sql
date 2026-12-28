@@ -31,27 +31,27 @@ INSERT INTO sys_user
 (id, username, phone, password, role, status, balance,
  campus_auth_status, campus_type, campus_no, campus_name, campus_verified_at, create_time, update_time)
 VALUES
-(1, '张明',   '13800000001', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 2, 1, 100.00, 'VERIFIED', 'TEACHER', 'T00001',        '张明',   NOW(), NOW(), NOW()),
-(2, '李强',   '13800000002', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 1, 1,  50.00, 'VERIFIED', 'TEACHER', 'T00002',        '李强',   NOW(), NOW(), NOW()),
-(3, '王芳',   '13800000003', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 1, 1,  50.00, 'VERIFIED', 'TEACHER', 'T00003',        '王芳',   NOW(), NOW(), NOW()),
-(4, '陈华原', '13800000011', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,  45.00, 'VERIFIED', 'STUDENT', '202309512120',  '陈华原', NOW(), NOW(), NOW()),
-(5, '张三',   '13800000012', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,  26.00, 'VERIFIED', 'STUDENT', '20230001',      '张三',   NOW(), NOW(), NOW()),
-(6, '李四',   '13800000013', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,  18.50, 'VERIFIED', 'STUDENT', '20230002',      '李四',   NOW(), NOW(), NOW()),
-(7, '刘老师', '13800000014', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,  68.00, 'VERIFIED', 'TEACHER', 'T20230001',     '刘老师', NOW(), NOW(), NOW()),
-(8, '王五',   '13800000015', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,   0.00, 'UNVERIFIED', NULL,    NULL,           NULL,     NULL, NOW(), NOW());
+(1, '演示管理员', '13800000001', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 2, 1, 100.00, 'VERIFIED', 'TEACHER', 'T00001',        '演示管理员', NOW(), NOW(), NOW()),
+(2, '演示运维一', '13800000002', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 1, 1,  50.00, 'VERIFIED', 'TEACHER', 'T00002',        '演示运维一', NOW(), NOW(), NOW()),
+(3, '演示运维二', '13800000003', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 1, 1,  50.00, 'VERIFIED', 'TEACHER', 'T00003',        '演示运维二', NOW(), NOW(), NOW()),
+(4, '演示学生一', '13800000011', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,  45.00, 'VERIFIED', 'STUDENT', '202309512120',  '演示学生一', NOW(), NOW(), NOW()),
+(5, '演示学生二', '13800000012', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,  26.00, 'VERIFIED', 'STUDENT', '20230001',      '演示学生二', NOW(), NOW(), NOW()),
+(6, '演示学生三', '13800000013', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,  18.50, 'VERIFIED', 'STUDENT', '20230002',      '演示学生三', NOW(), NOW(), NOW()),
+(7, '演示教师一', '13800000014', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,  68.00, 'VERIFIED', 'TEACHER', 'T20230001',     '演示教师一', NOW(), NOW(), NOW()),
+(8, '演示学生四', '13800000015', '$2a$10$PYzrG21lGEht9nfK.StjZ.nKB05mKShjMZsowJbFWJMkg8XI.aKEC', 0, 1,   0.00, 'UNVERIFIED', NULL,    NULL,           NULL,     NULL, NOW(), NOW());
 
 -- ------------------------------------------------------------
 -- 校园人员信息表
 -- ------------------------------------------------------------
 INSERT INTO campus_person (name, campus_no, campus_type, enabled, create_time, update_time) VALUES
-('张明',   'T00001',       'TEACHER', 1, NOW(), NOW()),
-('李强',   'T00002',       'TEACHER', 1, NOW(), NOW()),
-('王芳',   'T00003',       'TEACHER', 1, NOW(), NOW()),
-('陈华原', '202309512120', 'STUDENT', 1, NOW(), NOW()),
-('张三',   '20230001',     'STUDENT', 1, NOW(), NOW()),
-('李四',   '20230002',     'STUDENT', 1, NOW(), NOW()),
-('刘老师', 'T20230001',    'TEACHER', 1, NOW(), NOW()),
-('王五',   '20230003',     'STUDENT', 1, NOW(), NOW());
+('演示管理员', 'T00001',       'TEACHER', 1, NOW(), NOW()),
+('演示运维一', 'T00002',       'TEACHER', 1, NOW(), NOW()),
+('演示运维二', 'T00003',       'TEACHER', 1, NOW(), NOW()),
+('演示学生一', '202309512120', 'STUDENT', 1, NOW(), NOW()),
+('演示学生二', '20230001',     'STUDENT', 1, NOW(), NOW()),
+('演示学生三', '20230002',     'STUDENT', 1, NOW(), NOW()),
+('演示教师一', 'T20230001',    'TEACHER', 1, NOW(), NOW()),
+('演示学生四', '20230003',     'STUDENT', 1, NOW(), NOW());
 
 -- ------------------------------------------------------------
 -- 站点（16 个，current_count 稍后按可用车辆回填）
