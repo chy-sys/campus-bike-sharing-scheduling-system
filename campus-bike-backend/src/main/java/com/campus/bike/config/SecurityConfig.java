@@ -3,6 +3,7 @@ package com.campus.bike.config;
 import com.campus.bike.system.security.SecurityHandler;
 import com.campus.bike.system.security.JwtAuthenticationFilter;
 import com.campus.bike.common.utils.JwtUtil;
+import com.campus.bike.modules.user.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,6 +29,9 @@ public class SecurityConfig {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private UserMapper userMapper;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -49,7 +53,7 @@ public class SecurityConfig {
                 // 前后端分离项目建议关闭CSRF防护
                 .csrf(csrf -> csrf.disable())
                 // 在用户名密码认证之前解析 JWT
-                .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new JwtAuthenticationFilter(jwtUtil, userMapper), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

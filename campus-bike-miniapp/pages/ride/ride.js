@@ -119,13 +119,32 @@ Page({
   timer: null,
   location: null,
   mockPromise: null,
+  profileChecking: false,
 
   onShow() {
     if (!app.isLogin()) {
       wx.redirectTo({ url: '/pages/login/login' });
       return;
     }
-    this.init();
+    if (this.profileChecking) return;
+    this.profileChecking = true;
+    // 每次进入都先向服务端确认校园状态，本地缓存不能直接放行
+    app.syncUserProfile()
+      .then((userInfo) => {
+        if (!userInfo || !app.isCampusVerified(userInfo)) {
+          wx.redirectTo({ url: '/pages/campus-auth/campus-auth' });
+          return;
+        }
+        return this.init(userInfo);
+      })
+      .catch(() => {
+        if (app.isLogin()) {
+          wx.showToast({ title: '校园状态同步失败，请稍后重试', icon: 'none' });
+        }
+      })
+      .finally(() => {
+        this.profileChecking = false;
+      });
   },
 
   onHide() {
@@ -136,14 +155,14 @@ Page({
     this.stopTimer();
   },
 
-  init() {
+  init(profile) {
     wx.showLoading({ title: '加载中' });
-    Promise.all([
+    return Promise.all([
       app.request('/api/stations/all'),
       app.request('/api/bikes', 'GET', { pageNum: 1, pageSize: 100, status: 1 }),
       app.request('/api/orders', 'GET', { pageNum: 1, pageSize: 1, status: 0 }, true).catch(() => null),
       app.getPricingRules(),
-      app.request('/api/users/profile', 'GET', {}, true).catch(() => null)
+      profile ? Promise.resolve(profile) : app.syncUserProfile().catch(() => null)
     ])
       .then(([stations, bikePage, ridePage, rules, profile]) => {
         const stationList = stations || [];

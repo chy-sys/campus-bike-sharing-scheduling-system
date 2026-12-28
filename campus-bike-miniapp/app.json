@@ -5,6 +5,7 @@
     "pages/repair/repair",
     "pages/mine/mine",
     "pages/login/login",
+    "pages/campus-auth/campus-auth",
     "pages/task-detail/task-detail",
     "pages/station/station",
     "pages/station-detail/station-detail",

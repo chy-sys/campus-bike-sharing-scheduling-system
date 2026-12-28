@@ -19,6 +19,8 @@ import com.campus.bike.modules.pricing.entity.PricingRule;
 import com.campus.bike.modules.pricing.service.PricingRuleService;
 import com.campus.bike.modules.station.entity.Station;
 import com.campus.bike.modules.station.mapper.StationMapper;
+import com.campus.bike.modules.user.entity.User;
+import com.campus.bike.modules.user.mapper.UserMapper;
 import com.campus.bike.modules.vehicle.entity.Bike;
 import com.campus.bike.modules.vehicle.mapper.BikeMapper;
 import com.campus.bike.modules.wallet.service.WalletService;
@@ -60,6 +62,8 @@ public class RideOrderServiceImpl implements RideOrderService {
     @Autowired
     private RideOrderMapper rideOrderMapper;
     @Autowired
+    private UserMapper userMapper;
+    @Autowired
     private BikeMapper bikeMapper;
     @Autowired
     private StationMapper stationMapper;
@@ -75,6 +79,18 @@ public class RideOrderServiceImpl implements RideOrderService {
     public Long startRide(Long userId, Long bikeId, Long startStationId,
                           Integer unlockType, BigDecimal longitude, BigDecimal latitude) {
         int type = unlockType == null ? RideOrder.UNLOCK_SCAN : unlockType;
+
+        // 校园身份校验：普通用户、运维人员、管理员骑行前都必须完成一次校园身份认证
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException("用户不存在");
+        }
+        if (user.getStatus() == null || Integer.valueOf(Constants.NO).equals(user.getStatus())) {
+            throw new BizException("账号已停用，请联系管理员");
+        }
+        if (!Constants.CAMPUS_AUTH_VERIFIED.equals(user.getCampusAuthStatus())) {
+            throw new BizException("请先完成校园身份认证后再开锁");
+        }
 
         // 频控：同一用户 60 秒内最多发起 1 次开锁，防止连点刷接口
         if (userId != null) {

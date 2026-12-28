@@ -29,6 +29,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.example.bikeuserapp.ui.BottomNav;
+import com.example.bikeuserapp.ui.CampusAuthActivity;
 import com.example.bikeuserapp.ui.LoginActivity;
 import com.example.bikeuserapp.ui.RideActivity;
 import com.example.bikeuserapp.ui.ScanActivity;
@@ -114,6 +115,10 @@ public class MainActivity extends AppCompatActivity {
         if (!Session.isLoggedIn()) {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
+            return;
+        }
+        if (!Session.isCampusVerified()) {
+            routeToCampusAuth();
             return;
         }
         setContentView(R.layout.activity_main);
@@ -251,6 +256,11 @@ public class MainActivity extends AppCompatActivity {
             finish();
             return;
         }
+        if (!Session.isCampusVerified()) {
+            routeToCampusAuth();
+            return;
+        }
+        loadProfile();
         loadStations();
         loadBikes();
         locate();
@@ -271,6 +281,35 @@ public class MainActivity extends AppCompatActivity {
             webMap.destroy();
         }
         super.onDestroy();
+    }
+
+    /** 所有角色都按服务端校园身份状态守卫个人用车 */
+    private void loadProfile() {
+        Api.get("/api/users/profile", new Api.Resp() {
+            @Override
+            public void onOk(JSONObject res, String msg) {
+                JSONObject data = res.optJSONObject("data");
+                if (data == null) {
+                    return;
+                }
+                Session.applyProfile(data);
+                if (!Session.isCampusVerified()) {
+                    routeToCampusAuth();
+                }
+            }
+
+            @Override
+            public void onFail(String message, int code) {
+                if (code == 401) {
+                    Session.logout(MainActivity.this);
+                }
+            }
+        });
+    }
+
+    private void routeToCampusAuth() {
+        startActivity(new Intent(this, CampusAuthActivity.class));
+        finish();
     }
 
     private void loadStations() {
@@ -572,6 +611,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openUnlock(String bikeNumber, long bikeId, long stationId, int unlockType) {
+        if (!Session.isCampusVerified()) {
+            routeToCampusAuth();
+            return;
+        }
         // 开锁前确认：展示车辆编号、计费规则与当前余额，用户确认后才真正开锁
         Api.get("/api/pricing/rules", new Api.Resp() {
             @Override
@@ -585,12 +628,25 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onOk(JSONObject res2, String msg2) {
                         JSONObject profile = res2.optJSONObject("data");
-                        double balance = profile == null ? 0 : profile.optDouble("balance", 0);
+                        if (profile == null) {
+                            showUnlockConfirm(bikeNumber, bikeId, stationId, unlockType, rule, 0);
+                            return;
+                        }
+                        Session.applyProfile(profile);
+                        if (!Session.isCampusVerified()) {
+                            routeToCampusAuth();
+                            return;
+                        }
+                        double balance = profile.optDouble("balance", 0);
                         showUnlockConfirm(bikeNumber, bikeId, stationId, unlockType, rule, balance);
                     }
 
                     @Override
                     public void onFail(String msg2, int code) {
+                        if (code == 401) {
+                            Session.logout(MainActivity.this);
+                            return;
+                        }
                         showUnlockConfirm(bikeNumber, bikeId, stationId, unlockType, rule, 0);
                     }
                 });

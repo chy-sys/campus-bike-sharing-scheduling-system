@@ -100,17 +100,8 @@ public class ProfileActivity extends AppCompatActivity {
                 if (data == null) {
                     return;
                 }
-                String name = data.optString("username", "");
-                String phone = data.optString("phone", "");
-                if (!name.isEmpty()) {
-                    SpUtil.putString(SpUtil.KEY_USER_NAME, name);
-                }
-                if (!phone.isEmpty()) {
-                    SpUtil.putString(SpUtil.KEY_PHONE, phone);
-                }
-                tvName.setText(name.isEmpty() ? "同学" : name);
-                tvAvatar.setText(name.isEmpty() ? "同" : name.substring(0, 1));
-                tvPhone.setText(Session.maskedPhone());
+                Session.applyProfile(data);
+                renderLocal();
                 tvBalance.setText("¥" + TimeUtil.money(data.optDouble("balance", 0)));
             }
 
@@ -128,7 +119,7 @@ public class ProfileActivity extends AppCompatActivity {
     private void showAgreement() {
         new AlertDialog.Builder(this)
                 .setTitle("用户协议与隐私政策")
-                .setMessage("1. 仅限本校师生骑行，需完成学号认证后使用。\n"
+                .setMessage("1. 仅限本校师生骑行，所有用户均需完成校园身份认证后使用。\n"
                         + "2. 骑行结束后须将车辆停入校园电子围栏内的站点；在禁停区还车将另收调度费。\n"
                         + "3. 费用按起步价 + 超时计费，单次封顶，明细可在订单详情查看。\n"
                         + "4. 报修与申诉请通过「我的报修」提交，处理结果可在工单详情查看。")

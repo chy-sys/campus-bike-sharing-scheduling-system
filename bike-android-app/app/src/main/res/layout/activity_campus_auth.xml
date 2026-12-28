@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="4dp"
-            android:text="首次登录需绑定学号、姓名与学院，审核通过后即可扫码用车。演示环境由后台模拟审核，提交后立即通过。"
+            android:text="首次使用需完成校园身份认证。请填写真实姓名、学号/工号并选择身份类型，认证结果以服务端校验为准。"
             style="@style/Text.Sub" />
 
         <LinearLayout
@@ -47,33 +47,11 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="学号"
-                style="@style/Text.Sub" />
-
-            <EditText
-                android:id="@+id/et_student_no"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_input"
-                android:hint="请输入学号"
-                android:inputType="number"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:singleLine="true"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_hint"
-                android:textSize="15sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
                 android:text="姓名"
                 style="@style/Text.Sub" />
 
             <EditText
-                android:id="@+id/et_real_name"
+                android:id="@+id/et_name"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="6dp"
@@ -91,11 +69,33 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="学院"
+                android:text="学号/工号"
+                style="@style/Text.Sub" />
+
+            <EditText
+                android:id="@+id/et_campus_no"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:hint="请输入学号或工号"
+                android:inputType="text"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_hint"
+                android:textSize="15sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="身份类型"
                 style="@style/Text.Sub" />
 
             <Spinner
-                android:id="@+id/sp_college"
+                android:id="@+id/sp_campus_type"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="6dp"
@@ -116,7 +116,7 @@
                 android:id="@+id/btn_submit_auth"
                 style="@style/Widget.PrimaryButton"
                 android:layout_marginTop="20dp"
-                android:text="提交审核" />
+                android:text="提交认证" />
 
             <TextView
                 android:id="@+id/tv_auth_status"
@@ -134,7 +134,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:lineSpacingExtra="3dp"
-            android:text="说明：认证信息仅用于校内用车身份校验，不会用于其他用途。若信息有误，可退出登录后重新注册。"
+            android:text="说明：认证信息仅用于校内用车身份校验，不会用于其他用途。认证成功后再次登录无需重复认证。"
             style="@style/Text.Sub" />
     </LinearLayout>
 </ScrollView>

@@ -14,12 +14,12 @@ App({
 
   onLaunch() {
     const token = wx.getStorageSync('token');
-    if (token) {
-      this.globalData.token = token;
-    }
+    if (token) this.globalData.token = token;
     const userInfo = wx.getStorageSync('userInfo');
-    if (userInfo) {
-      this.globalData.userInfo = userInfo;
+    if (userInfo) this.globalData.userInfo = userInfo;
+    if (token) {
+      // 启动后以服务端资料为准，同账户在其他端完成的校园认证可直接同步
+      this.syncUserProfile().catch(() => {});
     }
   },
 
@@ -77,12 +77,56 @@ App({
     });
   },
 
+  /**
+   * 统一合并并持久化用户资料。
+   * 登录响应用 userId/userName，profile 响应用 id/username，校园字段均保存在同一 userInfo。
+   */
+  saveUserInfo(userInfo) {
+    const source = userInfo || {};
+    const merged = Object.assign({}, this.globalData.userInfo || {}, source);
+    if (source.userId == null && source.id != null) merged.userId = source.id;
+    if (source.userName == null && source.username != null) merged.userName = source.username;
+    this.globalData.userInfo = merged;
+    wx.setStorageSync('userInfo', merged);
+    return merged;
+  },
+
+  /** 从服务端同步最新资料；失败时 reject，调用方不得用本地校园状态代替 */
+  syncUserProfile() {
+    if (!this.isLogin()) return Promise.resolve(null);
+    const requestToken = this.globalData.token;
+    return this.request('/api/users/profile', 'GET', {}, true)
+      .then((profile) => {
+        if (!profile) return null;
+        // 避免旧账号的请求在新账号登录后覆盖当前资料
+        if (requestToken !== this.globalData.token) return this.globalData.userInfo;
+        return this.saveUserInfo(profile);
+      });
+  },
+
+  /** 校园认证只认服务端返回并同步到 userInfo 的状态 */
+  isCampusVerified(userInfo) {
+    const user = userInfo || this.globalData.userInfo || {};
+    return user.campusAuthStatus === 'VERIFIED';
+  },
+
+  /** 普通用户按校园认证状态分流；运维/管理员始终可进入工作台 */
+  goByRole(userInfo) {
+    const user = userInfo || this.globalData.userInfo || {};
+    if (Number(user.role) === 0 || user.role === 'USER') {
+      wx.redirectTo({
+        url: this.isCampusVerified(user) ? '/pages/ride/ride' : '/pages/campus-auth/campus-auth'
+      });
+      return;
+    }
+    wx.switchTab({ url: '/pages/index/index' });
+  },
+
   /** 保存登录态 */
   saveLogin(token, userInfo) {
     this.globalData.token = token;
-    this.globalData.userInfo = userInfo;
     wx.setStorageSync('token', token);
-    wx.setStorageSync('userInfo', userInfo);
+    this.saveUserInfo(userInfo);
   },
 
   /** 清除登录态 */

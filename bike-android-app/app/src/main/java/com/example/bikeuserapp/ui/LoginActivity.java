@@ -200,7 +200,7 @@ public class LoginActivity extends AppCompatActivity {
     private void showAgreement() {
         new AlertDialog.Builder(this)
                 .setTitle("用户协议与隐私政策")
-                .setMessage("本系统用于校园共享单车调度管理教学演示。登录即表示同意平台按最小必要原则收集手机号、学号、姓名与骑行定位，仅用于身份识别、扫码开锁与电子围栏还车校验。\n\n"
+                .setMessage("本系统用于校园共享单车调度管理教学演示。登录即表示同意平台按最小必要原则收集手机号、姓名、学号/工号、校园身份类型与骑行定位，仅用于校园身份认证、扫码开锁与电子围栏还车校验。\n\n"
                         + "骑行轨迹仅保存在本机，用于订单详情回放与骑行统计；虚拟账户为演示数据，不涉及真实支付。")
                 .setPositiveButton("我知道了", null)
                 .show();

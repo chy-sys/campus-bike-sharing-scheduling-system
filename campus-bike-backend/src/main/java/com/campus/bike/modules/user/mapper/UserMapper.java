@@ -3,10 +3,28 @@ package com.campus.bike.modules.user.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.campus.bike.modules.user.entity.User;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
+
+import java.util.Date;
 
 /**
  * 合并原三个服务各自复制的 UserMapper，全局唯一
  */
 @Mapper
 public interface UserMapper extends BaseMapper<User> {
+
+    /**
+     * 绑定校园身份：仅当尚未认证时写入，防止同一账号被并发重复认证覆盖。
+     */
+    @Update("UPDATE sys_user SET campus_auth_status = #{authStatus}, campus_type = #{campusType}, "
+            + "campus_no = #{campusNo}, campus_name = #{campusName}, "
+            + "campus_verified_at = #{verifiedAt}, update_time = NOW() "
+            + "WHERE id = #{id} AND (campus_auth_status IS NULL OR campus_auth_status = 'UNVERIFIED')")
+    int bindCampusIdentity(@Param("id") Long id,
+                           @Param("authStatus") String authStatus,
+                           @Param("campusType") String campusType,
+                           @Param("campusNo") String campusNo,
+                           @Param("campusName") String campusName,
+                           @Param("verifiedAt") Date verifiedAt);
 }

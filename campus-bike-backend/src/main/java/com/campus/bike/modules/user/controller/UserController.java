@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.campus.bike.common.R;
 import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.exception.BizException;
+import com.campus.bike.modules.user.dto.CampusAuthRequest;
 import com.campus.bike.modules.user.dto.UpdatePasswordRequest;
 import com.campus.bike.modules.user.dto.UpdateProfileRequest;
 import com.campus.bike.modules.user.entity.User;
@@ -11,6 +12,7 @@ import com.campus.bike.modules.user.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -55,6 +57,28 @@ public class UserController {
     }
 
     /**
+     * 启用/停用账号，仅管理员。status：1启用 0停用。
+     */
+    @PutMapping("/{id}/status")
+    public R<Void> updateStatus(@PathVariable Long id,
+                                @RequestParam Integer status,
+                                HttpServletRequest request) {
+        requireAdmin(request);
+        userService.updateStatus(id, status, currentUserId(request));
+        return R.ok("账号状态更新成功", null);
+    }
+
+    /**
+     * 校园身份认证：填写姓名、学号/工号、身份类型，与校园人员库匹配后通过。
+     */
+    @PostMapping("/campus-auth")
+    public R<User> campusAuth(@Valid @RequestBody CampusAuthRequest body,
+                              HttpServletRequest request) {
+        User user = userService.campusAuthenticate(currentUserId(request), body);
+        return R.ok("校园身份认证成功", sanitize(user));
+    }
+
+    /**
      * 当前登录用户资料
      */
     @GetMapping("/profile")
@@ -64,8 +88,7 @@ public class UserController {
         if (detail == null) {
             throw new BizException("用户不存在");
         }
-        detail.setPassword(null);
-        return R.ok(detail);
+        return R.ok(sanitize(detail));
     }
 
     /**
@@ -106,5 +129,14 @@ public class UserController {
             throw new BizException("登录信息已失效，请重新登录");
         }
         return Long.valueOf(String.valueOf(userId));
+    }
+
+    private User sanitize(User user) {
+        if (user == null) {
+            return null;
+        }
+        user.setPassword(null);
+        user.setOpenid(null);
+        return user;
     }
 }

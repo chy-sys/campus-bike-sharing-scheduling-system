@@ -49,18 +49,9 @@ Page({
   },
 
   loadProfile() {
-    app.request('/api/users/profile', 'GET', {}, true)
-      .then((p) => {
-        if (!p) return;
-        const u = Object.assign({}, app.globalData.userInfo || {}, {
-          userId: p.id,
-          userName: p.username,
-          phone: p.phone,
-          role: p.role
-        });
-        app.globalData.userInfo = u;
-        wx.setStorageSync('userInfo', u);
-        this.applyUser(u);
+    app.syncUserProfile()
+      .then((u) => {
+        if (u) this.applyUser(u);
       })
       .catch(() => {});
   },
@@ -74,6 +65,24 @@ Page({
         });
       })
       .catch(() => {});
+  },
+
+  /** 运维/管理员个人用车与骑行页共用服务端校园认证校验 */
+  goPersonalRide() {
+    wx.showLoading({ title: '校验中' });
+    app.syncUserProfile()
+      .then((userInfo) => {
+        const verified = !!userInfo && app.isCampusVerified(userInfo);
+        wx.navigateTo({
+          url: verified ? '/pages/ride/ride' : '/pages/campus-auth/campus-auth'
+        });
+      })
+      .catch(() => {
+        if (app.isLogin()) {
+          wx.showToast({ title: '校园状态同步失败，请稍后重试', icon: 'none' });
+        }
+      })
+      .finally(() => wx.hideLoading());
   },
 
   goTaskRecords() {

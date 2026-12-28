@@ -5,7 +5,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.exception.BizException;
+import com.campus.bike.modules.user.dto.CampusAuthRequest;
+import com.campus.bike.modules.user.entity.CampusPerson;
 import com.campus.bike.modules.user.entity.User;
+import com.campus.bike.modules.user.mapper.CampusPersonMapper;
 import com.campus.bike.modules.user.mapper.UserMapper;
 import com.campus.bike.modules.user.service.UserService;
 import com.campus.bike.common.utils.JwtUtil;
@@ -27,6 +30,9 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private CampusPersonMapper campusPersonMapper;
+
     @Override
     public boolean register(String phone, String password, String username) {
         // 检查手机号是否已存在
@@ -43,6 +49,8 @@ public class UserServiceImpl implements UserService {
         user.setStatus(1);
         // 注册默认是普通用户，运维/管理员由后台审核提升
         user.setRole(Constants.ROLE_USER);
+        // 新注册账号默认未认证校园身份，需完成一次校园身份认证后方可骑行
+        user.setCampusAuthStatus(Constants.CAMPUS_AUTH_UNVERIFIED);
         user.setCreateTime(new Date());
         user.setUpdateTime(new Date());
         return userMapper.insert(user) > 0;
@@ -176,6 +184,76 @@ public class UserServiceImpl implements UserService {
         User update = new User();
         update.setId(userId);
         update.setPassword(passwordEncoder.encode(newPassword));
+        update.setUpdateTime(new Date());
+        userMapper.updateById(update);
+    }
+
+    @Override
+    public User campusAuthenticate(Long userId, CampusAuthRequest request) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException("用户不存在");
+        }
+
+        String name = request.getName().trim();
+        String campusNo = request.getCampusNo().trim();
+        String campusType = request.getCampusType();
+
+        // 已认证账号：同一学号/工号幂等放行，其余情况不允许重复修改
+        if (Constants.CAMPUS_AUTH_VERIFIED.equals(user.getCampusAuthStatus())) {
+            if (campusNo.equals(user.getCampusNo())) {
+                return user;
+            }
+            throw new BizException("已完成校园身份认证，不能重复修改");
+        }
+
+        // 与校园人员库匹配：姓名 + 学号/工号 + 身份类型 + 人员有效
+        LambdaQueryWrapper<CampusPerson> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CampusPerson::getCampusNo, campusNo)
+                .eq(CampusPerson::getName, name)
+                .eq(CampusPerson::getCampusType, campusType)
+                .eq(CampusPerson::getEnabled, 1);
+        CampusPerson person = campusPersonMapper.selectOne(wrapper);
+        if (person == null) {
+            throw new BizException("校园人员信息不匹配，请核对姓名、编号和身份类型");
+        }
+
+        // 一个学号/工号只能绑定一个账号
+        Long used = userMapper.selectCount(new LambdaQueryWrapper<User>()
+                .eq(User::getCampusNo, campusNo)
+                .ne(User::getId, userId));
+        if (used != null && used > 0) {
+            throw new BizException("该学号/工号已被其他账号认证");
+        }
+
+        Date now = new Date();
+        int updated = userMapper.bindCampusIdentity(userId, Constants.CAMPUS_AUTH_VERIFIED,
+                campusType, campusNo, name, now);
+        if (updated != 1) {
+            User fresh = userMapper.selectById(userId);
+            if (fresh != null && Constants.CAMPUS_AUTH_VERIFIED.equals(fresh.getCampusAuthStatus())) {
+                return fresh;
+            }
+            throw new BizException("校园身份认证失败，请稍后重试");
+        }
+        return userMapper.selectById(userId);
+    }
+
+    @Override
+    public void updateStatus(Long id, Integer status, Long operatorId) {
+        if (operatorId != null && operatorId.equals(id)) {
+            throw new BizException("不能停用自己的账号");
+        }
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BizException("用户不存在");
+        }
+        if (status == null || (status != Constants.YES && status != Constants.NO)) {
+            throw new BizException("账号状态取值非法");
+        }
+        User update = new User();
+        update.setId(id);
+        update.setStatus(status);
         update.setUpdateTime(new Date());
         userMapper.updateById(update);
     }

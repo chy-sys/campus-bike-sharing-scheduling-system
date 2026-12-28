@@ -1,0 +1,46 @@
+<view class="campus-auth-page">
+  <view class="brand">
+    <view class="brand-logo">校</view>
+    <view class="brand-name">校园身份认证</view>
+    <view class="brand-desc">认证通过后即可扫码骑车，个人信息仅用于校园身份核验</view>
+  </view>
+
+  <view class="container">
+    <view class="card form-card">
+      <view class="field">
+        <view class="field-label">姓名</view>
+        <input class="input" placeholder="请输入真实姓名" value="{{name}}" maxlength="30" bindinput="onNameInput" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">学号/工号</view>
+        <input class="input" placeholder="{{campusType === 'STUDENT' ? '请输入学号' : '请输入工号'}}" value="{{campusNo}}" maxlength="32" bindinput="onCampusNoInput" />
+      </view>
+
+      <view class="field type-field">
+        <view class="field-label">身份类型</view>
+        <view class="type-options">
+          <view class="type-option {{campusType === 'STUDENT' ? 'active' : ''}}" data-type="STUDENT" bindtap="chooseCampusType">
+            <view class="radio-dot"></view>
+            <text>学生</text>
+          </view>
+          <view class="type-option {{campusType === 'TEACHER' ? 'active' : ''}}" data-type="TEACHER" bindtap="chooseCampusType">
+            <view class="radio-dot"></view>
+            <text>教职工</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{errMsg}}" class="err-tip">{{errMsg}}</view>
+      <button class="btn submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitAuth">提交认证</button>
+      <view class="form-tip">认证结果以学校服务端核验为准，失败时不会开通骑行权限</view>
+    </view>
+
+    <view class="card notice-card">
+      <view class="notice-title">认证说明</view>
+      <view class="notice-item">· 学生请填写学号，教职工请填写工号</view>
+      <view class="notice-item">· 已在 Android 端完成认证的同账户无需重复认证</view>
+      <view class="notice-item">· 请确认信息真实准确，核验失败可修改后重新提交</view>
+    </view>
+  </view>
+</view>

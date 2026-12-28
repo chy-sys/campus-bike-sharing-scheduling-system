@@ -13,22 +13,22 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.bikeuserapp.MainActivity;
 import com.example.bikeuserapp.R;
+import com.example.bikeuserapp.util.Api;
 import com.example.bikeuserapp.util.Session;
 import com.example.bikeuserapp.util.SpUtil;
 
+import org.json.JSONObject;
+
 /**
- * 校园认证页：学号、姓名、学院；演示环境由后台模拟审核，提交后立即通过。
+ * 校园身份认证页：姓名、学号/工号与身份类型，认证结果完全由服务端返回。
  */
 public class CampusAuthActivity extends AppCompatActivity {
 
-    private static final String[] COLLEGES = {
-            "软件与信息安全学院", "计算机与电子信息学院", "机械工程学院", "土木建筑工程学院",
-            "商学院", "外国语学院", "数学与统计学院", "其他学院"
-    };
+    private static final String[] CAMPUS_TYPES = {"学生", "教职工"};
 
-    private EditText etStudentNo;
-    private EditText etRealName;
-    private Spinner spCollege;
+    private EditText etCampusNo;
+    private EditText etName;
+    private Spinner spCampusType;
     private TextView tvError;
     private TextView tvStatus;
     private androidx.appcompat.widget.AppCompatButton btnSubmit;
@@ -44,57 +44,89 @@ public class CampusAuthActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_campus_auth);
 
-        etStudentNo = findViewById(R.id.et_student_no);
-        etRealName = findViewById(R.id.et_real_name);
-        spCollege = findViewById(R.id.sp_college);
+        etName = findViewById(R.id.et_name);
+        etCampusNo = findViewById(R.id.et_campus_no);
+        spCampusType = findViewById(R.id.sp_campus_type);
         tvError = findViewById(R.id.tv_auth_error);
         tvStatus = findViewById(R.id.tv_auth_status);
         btnSubmit = findViewById(R.id.btn_submit_auth);
 
-        ArrayAdapter<String> collegeAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, COLLEGES);
-        collegeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spCollege.setAdapter(collegeAdapter);
+        ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, CAMPUS_TYPES);
+        typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spCampusType.setAdapter(typeAdapter);
 
         findViewById(R.id.tv_back).setOnClickListener(v -> Session.logout(this));
         btnSubmit.setOnClickListener(v -> submit());
     }
 
     private void submit() {
-        String studentNo = etStudentNo.getText().toString().trim();
-        String realName = etRealName.getText().toString().trim();
-        String college = (String) spCollege.getSelectedItem();
+        String name = etName.getText().toString().trim();
+        String campusNo = etCampusNo.getText().toString().trim();
+        String campusType = spCampusType.getSelectedItemPosition() == 1 ? "TEACHER" : "STUDENT";
 
-        if (studentNo.length() < 6) {
-            error("请输入正确的学号");
-            return;
-        }
-        if (realName.length() < 2) {
+        if (name.length() < 2) {
             error("请输入真实姓名");
             return;
         }
-        if (college == null) {
-            error("请选择所在学院");
+        if (campusNo.isEmpty()) {
+            error("请输入学号/工号");
+            return;
+        }
+
+        JSONObject body = new JSONObject();
+        try {
+            body.put("name", name);
+            body.put("campusNo", campusNo);
+            body.put("campusType", campusType);
+        } catch (Exception e) {
+            error("参数无效");
             return;
         }
 
         tvError.setVisibility(View.GONE);
+        tvStatus.setVisibility(View.GONE);
         btnSubmit.setEnabled(false);
-        btnSubmit.setText("提交审核中…");
+        btnSubmit.setText("认证中…");
 
-        // 演示环境：后台模拟审核，0.8 秒后返回通过
-        tvStatus.setText("审核状态：待审核");
-        tvStatus.setVisibility(View.VISIBLE);
-        tvStatus.postDelayed(() -> {
-            Session.saveCampus(studentNo, realName, college);
-            tvStatus.setText("审核状态：审核通过（模拟）\n学号 " + studentNo + " · " + college
-                    + "\n即将进入首页…");
-            btnSubmit.setText("审核通过");
-            tvStatus.postDelayed(() -> {
-                startActivity(new Intent(CampusAuthActivity.this, MainActivity.class));
-                finish();
-            }, 700);
-        }, 800);
+        Api.post("/api/users/campus-auth", body, new Api.Resp() {
+            @Override
+            public void onOk(JSONObject res, String msg) {
+                JSONObject data = res.optJSONObject("data");
+                if (data == null) {
+                    resetSubmit();
+                    error("认证响应缺少用户信息");
+                    return;
+                }
+                Session.applyProfile(data);
+                if (!Session.isCampusVerified()) {
+                    resetSubmit();
+                    error("服务端尚未确认校园身份，请稍后重试");
+                    return;
+                }
+                tvStatus.setText("校园身份认证成功\n" + Session.campusSummary());
+                tvStatus.setVisibility(View.VISIBLE);
+                Toast.makeText(CampusAuthActivity.this, "校园身份认证成功", Toast.LENGTH_SHORT).show();
+                Session.routeAfterLogin(CampusAuthActivity.this, MainActivity.class,
+                        CampusAuthActivity.class);
+            }
+
+            @Override
+            public void onFail(String message, int code) {
+                resetSubmit();
+                if (code == 401) {
+                    Session.logout(CampusAuthActivity.this);
+                    return;
+                }
+                error(message);
+            }
+        });
+    }
+
+    private void resetSubmit() {
+        btnSubmit.setEnabled(true);
+        btnSubmit.setText("提交认证");
+        tvStatus.setVisibility(View.GONE);
     }
 
     private void error(String message) {

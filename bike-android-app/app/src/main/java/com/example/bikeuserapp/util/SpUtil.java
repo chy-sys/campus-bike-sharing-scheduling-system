@@ -89,10 +89,11 @@ public class SpUtil {
     public static final String KEY_PHONE = "phone";
     public static final String KEY_ROLE = "role";
 
-    // 校园身份认证（学号、姓名、学院）
-    public static final String KEY_STUDENT_NO = "studentNo";
-    public static final String KEY_REAL_NAME = "realName";
-    public static final String KEY_COLLEGE = "college";
-    public static final String KEY_CAMPUS_VERIFIED = "campusVerified";
+    // 校园身份认证（状态与资料均来自服务端）
+    public static final String KEY_CAMPUS_AUTH_STATUS = "campusAuthStatus";
+    public static final String KEY_CAMPUS_TYPE = "campusType";
+    public static final String KEY_CAMPUS_NO_MASKED = "campusNoMasked";
+    public static final String KEY_CAMPUS_NAME = "campusName";
+    public static final String KEY_CAMPUS_VERIFIED_AT = "campusVerifiedAt";
 
 }

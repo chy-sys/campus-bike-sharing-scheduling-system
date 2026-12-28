@@ -77,9 +77,7 @@ public class SplashActivity extends AppCompatActivity {
             public void onOk(JSONObject res, String msg) {
                 JSONObject data = res.optJSONObject("data");
                 if (data != null) {
-                    SpUtil.putString(SpUtil.KEY_USER_NAME, data.optString("username", Session.userName()));
-                    SpUtil.putString(SpUtil.KEY_PHONE, data.optString("phone", Session.phone()));
-                    SpUtil.putInt(SpUtil.KEY_ROLE, data.optInt("role", 0));
+                    Session.applyProfile(data);
                 }
                 profileDone = true;
                 tryRoute();

@@ -2,6 +2,8 @@ package com.campus.bike.system.security;
 
 import com.campus.bike.common.constant.Constants;
 import com.campus.bike.common.utils.JwtUtil;
+import com.campus.bike.modules.user.entity.User;
+import com.campus.bike.modules.user.mapper.UserMapper;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -25,9 +27,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtUtil jwtUtil;
+    private final UserMapper userMapper;
 
-    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
+    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserMapper userMapper) {
         this.jwtUtil = jwtUtil;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -41,6 +45,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String phone = jwtUtil.getPhoneFromToken(token);
                 Long userId = jwtUtil.getUserIdFromToken(token);
                 Integer role = jwtUtil.getRoleFromToken(token);
+
+                // 账号被停用后，即使 token 尚未过期也立即失效
+                if (userId != null) {
+                    User user = userMapper.selectById(userId);
+                    if (user == null || user.getStatus() == null
+                            || Integer.valueOf(Constants.NO).equals(user.getStatus())) {
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
+                }
 
                 // 按角色授予权限：普通用户 / 运维人员 / 管理员
                 String authority;

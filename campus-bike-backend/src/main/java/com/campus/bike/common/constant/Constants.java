@@ -31,6 +31,14 @@ public final class Constants {
     public static final int ROLE_STAFF = 1;
     public static final int ROLE_ADMIN = 2;
 
+    /** 校园身份认证状态 */
+    public static final String CAMPUS_AUTH_UNVERIFIED = "UNVERIFIED";
+    public static final String CAMPUS_AUTH_VERIFIED = "VERIFIED";
+
+    /** 校园身份类型：学生 / 教职工 */
+    public static final String CAMPUS_TYPE_STUDENT = "STUDENT";
+    public static final String CAMPUS_TYPE_TEACHER = "TEACHER";
+
     /** 请求头 */
     public static final String AUTHORIZATION_HEADER = "Authorization";
     public static final String BEARER_PREFIX = "Bearer ";

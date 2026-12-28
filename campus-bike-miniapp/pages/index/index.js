@@ -58,16 +58,9 @@ Page({
   },
 
   loadProfile() {
-    app.request('/api/users/profile', 'GET', {}, true)
-      .then((p) => {
-        if (!p) return;
-        const u = Object.assign({}, app.globalData.userInfo || {}, {
-          userName: p.username,
-          phone: p.phone,
-          role: p.role
-        });
-        app.globalData.userInfo = u;
-        wx.setStorageSync('userInfo', u);
+    app.syncUserProfile()
+      .then((u) => {
+        if (!u) return;
         this.setData({
           userInfo: u,
           roleName: app.roleName(u.role),

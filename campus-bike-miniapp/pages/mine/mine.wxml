@@ -39,6 +39,14 @@
 
   <!-- 功能列表 -->
   <view class="card">
+    <view class="cell" bindtap="goPersonalRide">
+      <view class="cell-icon icon-bike">骑</view>
+      <view class="cell-title">个人用车</view>
+      <text class="campus-status {{userInfo.campusAuthStatus === 'VERIFIED' ? 'verified' : ''}}">
+        {{userInfo.campusAuthStatus === 'VERIFIED' ? '校园已认证' : '需校园认证'}}
+      </text>
+      <text class="row-arrow">›</text>
+    </view>
     <view class="cell" bindtap="goTaskRecords">
       <view class="cell-icon icon-t">调</view>
       <view class="cell-title">我的任务记录</view>

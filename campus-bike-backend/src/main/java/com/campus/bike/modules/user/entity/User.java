@@ -3,6 +3,7 @@ package com.campus.bike.modules.user.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -27,4 +28,27 @@ public class User {
     private BigDecimal balance;
     /** 微信 openid：运维小程序授权登录后绑定，用于免密登录 */
     private String openid;
+
+    /** 校园身份认证状态：UNVERIFIED / VERIFIED */
+    private String campusAuthStatus;
+    /** 校园身份类型：STUDENT 学生 / TEACHER 教职工 */
+    private String campusType;
+    /** 学号或工号，仅在服务端保存，接口不返回明文 */
+    @JsonIgnore
+    private String campusNo;
+    /** 认证时匹配到的真实姓名 */
+    private String campusName;
+    /** 校园身份认证通过时间 */
+    private Date campusVerifiedAt;
+
+    /** 返回脱敏后的学号/工号，供列表与个人资料展示 */
+    public String getCampusNoMasked() {
+        if (campusNo == null || campusNo.isEmpty()) {
+            return null;
+        }
+        if (campusNo.length() <= 4) {
+            return campusNo.charAt(0) + "****";
+        }
+        return campusNo.charAt(0) + "****" + campusNo.charAt(campusNo.length() - 1);
+    }
 }

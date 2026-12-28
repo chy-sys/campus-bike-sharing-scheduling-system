@@ -2,6 +2,7 @@ package com.campus.bike.modules.user.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.campus.bike.modules.user.entity.User;
+import com.campus.bike.modules.user.dto.CampusAuthRequest;
 
 public interface UserService {
     /**
@@ -71,4 +72,15 @@ public interface UserService {
      * 修改密码
      */
     void updatePassword(Long userId, String oldPassword, String newPassword);
+
+    /**
+     * 校园身份认证：按姓名 + 学号/工号 + 身份类型匹配校园人员库，
+     * 成功后写入当前用户并返回最新用户信息。认证一次，不能重复修改。
+     */
+    User campusAuthenticate(Long userId, CampusAuthRequest request);
+
+    /**
+     * 启用/停用账号（管理员）。status：1启用 0停用；不能停用自己。
+     */
+    void updateStatus(Long id, Integer status, Long operatorId);
 }

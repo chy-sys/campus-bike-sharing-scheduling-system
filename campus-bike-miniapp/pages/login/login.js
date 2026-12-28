@@ -15,17 +15,15 @@ Page({
   },
 
   onLoad() {
-    if (app.isLogin()) {
-      this.goByRole((app.globalData.userInfo || {}).role);
-    }
-  },
-
-  goByRole(role) {
-    if (Number(role) === 0) {
-      wx.redirectTo({ url: '/pages/ride/ride' });
-    } else {
-      wx.switchTab({ url: '/pages/index/index' });
-    }
+    if (!app.isLogin()) return;
+    // 已有 token 时也先同步服务端资料，避免其他端已认证却被本地旧状态拦截
+    app.syncUserProfile()
+      .then((userInfo) => {
+        if (userInfo) app.goByRole(userInfo);
+      })
+      .catch(() => {
+        if (app.isLogin()) this.setData({ errMsg: '资料同步失败，请稍后重试' });
+      });
   },
 
   onPhone(e) { this.setData({ phone: e.detail.value, errMsg: '' }); },
@@ -100,16 +98,15 @@ Page({
       userId: data.userId,
       userName: data.userName,
       phone: data.phone,
-      role: data.role
+      role: data.role,
+      campusAuthStatus: data.campusAuthStatus,
+      campusType: data.campusType,
+      campusNoMasked: data.campusNoMasked,
+      campusName: data.campusName,
+      campusVerifiedAt: data.campusVerifiedAt
     });
-    if (Number(data.role) === 0) {
-      // 学生账号：直接进入用户端，不做额外提示
-      wx.showToast({ title: '登录成功' });
-      setTimeout(() => wx.redirectTo({ url: '/pages/ride/ride' }), 500);
-      return;
-    }
     wx.showToast({ title: '登录成功' });
-    setTimeout(() => wx.switchTab({ url: '/pages/index/index' }), 500);
+    setTimeout(() => app.goByRole(), 500);
   },
 
   /** 用户协议 / 隐私政策：演示占位 */

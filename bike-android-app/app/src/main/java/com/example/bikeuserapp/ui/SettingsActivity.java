@@ -40,7 +40,7 @@ public class SettingsActivity extends AppCompatActivity {
         TextView tvVersion = findViewById(R.id.tv_version);
         tvVersion.setText("v" + versionName(this));
         TextView tvAbout = findViewById(R.id.tv_about);
-        tvAbout.setText("校园共享单车调度管理系统 · 学生端\nv" + versionName(this));
+        tvAbout.setText("校园共享单车调度管理系统 · 用户端\nv" + versionName(this));
     }
 
     static String versionName(android.content.Context context) {
@@ -55,7 +55,7 @@ public class SettingsActivity extends AppCompatActivity {
     private void showAgreement() {
         new AlertDialog.Builder(this)
                 .setTitle("用户协议与隐私政策")
-                .setMessage("1. 仅限本校师生骑行，需完成学号认证后使用。\n"
+                .setMessage("1. 仅限本校师生骑行，所有用户均需完成校园身份认证后使用。\n"
                         + "2. 骑行结束后须将车辆停入校园电子围栏内的站点；在禁停区还车将另收调度费。\n"
                         + "3. 费用按起步价 + 超时计费，单次封顶，明细可在订单详情查看。\n"
                         + "4. 报修与申诉请通过「我的报修」提交，处理结果可在工单详情查看。")
@@ -66,7 +66,7 @@ public class SettingsActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("关于系统")
-                .setMessage("校园共享单车调度管理系统 · 学生端\n版本 v" + versionName(this)
+                .setMessage("校园共享单车调度管理系统 · 用户端\n版本 v" + versionName(this)
                         + "\n\n提供扫码开锁、骑行计费、站点还车、订单查询与报修申诉等能力。")
                 .setPositiveButton("关闭", null)
                 .show();

@@ -116,6 +116,7 @@
   flex-shrink: 0;
 }
 
+.icon-bike { background: linear-gradient(135deg, #36CFC9, #10C9AE); }
 .icon-t { background: linear-gradient(135deg, #10C9AE, #0BAD97); }
 .icon-r { background: linear-gradient(135deg, #4C9AFF, #2563EB); }
 .icon-n { background: linear-gradient(135deg, #FF9A3D, #FF7D00); }
@@ -126,6 +127,16 @@
   flex: 1;
   font-size: 28rpx;
   color: #1F2329;
+}
+
+.campus-status {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: #FF7D00;
+}
+
+.campus-status.verified {
+  color: var(--primary);
 }
 
 /* 消息开关 */

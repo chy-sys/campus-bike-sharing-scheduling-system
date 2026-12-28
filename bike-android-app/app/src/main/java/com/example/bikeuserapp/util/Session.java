@@ -9,7 +9,7 @@ import com.example.bikeuserapp.ui.LoginActivity;
 import org.json.JSONObject;
 
 /**
- * 登录态与校园认证信息：JWT、用户资料、学号姓名学院统一从本地读取
+ * 登录态与校园身份认证信息：JWT、用户资料与校园字段统一从本地读取
  */
 public final class Session {
 
@@ -34,46 +34,92 @@ public final class Session {
 
     public static void saveLogin(JSONObject data) {
         SpUtil.putString(SpUtil.KEY_TOKEN, data.optString("token", ""));
-        SpUtil.putString(SpUtil.KEY_USER_ID, String.valueOf(data.optLong("userId", 0)));
-        SpUtil.putString(SpUtil.KEY_USER_NAME, data.optString("userName", ""));
-        SpUtil.putString(SpUtil.KEY_PHONE, data.optString("phone", ""));
-        SpUtil.putInt(SpUtil.KEY_ROLE, data.optInt("role", 0));
+        applyProfile(data);
+    }
+
+    /** 登录与 profile 共用：校园状态以服务端 User JSON 为唯一依据 */
+    public static void applyProfile(JSONObject data) {
+        if (data == null) {
+            return;
+        }
+        long userId = data.optLong("userId", data.optLong("id", 0));
+        if (userId > 0) {
+            SpUtil.putString(SpUtil.KEY_USER_ID, String.valueOf(userId));
+        }
+        String username = data.optString("username", "");
+        if (username.isEmpty()) {
+            username = data.optString("userName", "");
+        }
+        if (!username.isEmpty()) {
+            SpUtil.putString(SpUtil.KEY_USER_NAME, username);
+        }
+        if (data.has("phone")) {
+            SpUtil.putString(SpUtil.KEY_PHONE, data.optString("phone", ""));
+        }
+        if (data.has("role")) {
+            SpUtil.putInt(SpUtil.KEY_ROLE, data.optInt("role", 0));
+        }
+
+        String status = data.optString("campusAuthStatus", "UNVERIFIED");
+        SpUtil.putString(SpUtil.KEY_CAMPUS_AUTH_STATUS,
+                "VERIFIED".equals(status) ? "VERIFIED" : "UNVERIFIED");
+        SpUtil.putString(SpUtil.KEY_CAMPUS_TYPE, data.optString("campusType", ""));
+        SpUtil.putString(SpUtil.KEY_CAMPUS_NO_MASKED, data.optString("campusNoMasked", ""));
+        SpUtil.putString(SpUtil.KEY_CAMPUS_NAME, data.optString("campusName", ""));
+        SpUtil.putString(SpUtil.KEY_CAMPUS_VERIFIED_AT, data.optString("campusVerifiedAt", ""));
     }
 
     public static boolean isCampusVerified() {
-        return SpUtil.getBoolean(SpUtil.KEY_CAMPUS_VERIFIED, false);
+        return "VERIFIED".equals(SpUtil.getString(SpUtil.KEY_CAMPUS_AUTH_STATUS, "UNVERIFIED"));
     }
 
-    public static void saveCampus(String studentNo, String realName, String college) {
-        SpUtil.putString(SpUtil.KEY_STUDENT_NO, studentNo);
-        SpUtil.putString(SpUtil.KEY_REAL_NAME, realName);
-        SpUtil.putString(SpUtil.KEY_COLLEGE, college);
-        SpUtil.putBoolean(SpUtil.KEY_CAMPUS_VERIFIED, true);
+    public static String campusType() {
+        return SpUtil.getString(SpUtil.KEY_CAMPUS_TYPE, "");
     }
 
-    public static String studentNo() {
-        return SpUtil.getString(SpUtil.KEY_STUDENT_NO, "");
+    public static String campusNoMasked() {
+        return SpUtil.getString(SpUtil.KEY_CAMPUS_NO_MASKED, "");
     }
 
-    public static String realName() {
-        return SpUtil.getString(SpUtil.KEY_REAL_NAME, "");
+    public static String campusName() {
+        return SpUtil.getString(SpUtil.KEY_CAMPUS_NAME, "");
     }
 
-    public static String college() {
-        return SpUtil.getString(SpUtil.KEY_COLLEGE, "");
+    public static String campusVerifiedAt() {
+        return SpUtil.getString(SpUtil.KEY_CAMPUS_VERIFIED_AT, "");
     }
 
-    /** 认证摘要：学号 · 学院；未认证时返回提示文案 */
+    /** 认证摘要：仅展示服务端返回的掩码编号与认证资料 */
     public static String campusSummary() {
         if (!isCampusVerified()) {
-            return "未完成校园认证";
+            return "未完成校园身份认证";
         }
-        String no = studentNo();
-        String college = college();
-        if (no.isEmpty()) {
-            return college;
+        StringBuilder summary = new StringBuilder();
+        if (!campusName().isEmpty()) {
+            summary.append(campusName());
         }
-        return "学号 " + no + (college.isEmpty() ? "" : " · " + college);
+        String type = "STUDENT".equals(campusType()) ? "学生"
+                : "TEACHER".equals(campusType()) ? "教职工" : "";
+        if (!type.isEmpty()) {
+            if (summary.length() > 0) {
+                summary.append(" · ");
+            }
+            summary.append(type);
+        }
+        if (!campusNoMasked().isEmpty()) {
+            if (summary.length() > 0) {
+                summary.append("\n");
+            }
+            summary.append("TEACHER".equals(campusType()) ? "工号 " : "学号 ")
+                    .append(campusNoMasked());
+        }
+        if (!campusVerifiedAt().isEmpty()) {
+            if (summary.length() > 0) {
+                summary.append("\n");
+            }
+            summary.append("认证时间 ").append(campusVerifiedAt());
+        }
+        return summary.length() == 0 ? "校园身份已认证" : summary.toString();
     }
 
     public static String maskedPhone() {
