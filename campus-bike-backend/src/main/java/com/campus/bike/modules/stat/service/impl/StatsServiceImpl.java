@@ -12,6 +12,7 @@ import com.campus.bike.modules.station.mapper.StationMapper;
 import com.campus.bike.modules.stat.dto.MineStats;
 import com.campus.bike.modules.stat.dto.StatsOverview;
 import com.campus.bike.modules.stat.dto.TrendItem;
+import com.campus.bike.modules.stat.mapper.StaffOnlineLogMapper;
 import com.campus.bike.modules.stat.service.StatsService;
 import com.campus.bike.modules.user.mapper.UserMapper;
 import com.campus.bike.modules.vehicle.entity.Bike;
@@ -49,6 +50,8 @@ public class StatsServiceImpl implements StatsService {
     private DispatchTaskMapper dispatchTaskMapper;
     @Autowired
     private RepairOrderMapper repairOrderMapper;
+    @Autowired
+    private StaffOnlineLogMapper staffOnlineLogMapper;
 
     @Override
     public StatsOverview overview() {
@@ -153,9 +156,20 @@ public class StatsServiceImpl implements StatsService {
                 .eq(userId != null, DispatchTask::getOperatorId, userId));
         stats.setTodayDispatch(todayDispatch == null ? 0 : todayDispatch);
 
-        // 在线时长暂无埋点，返回 0，前端展示为“—”或 0
-        stats.setOnlineMinutes(0);
+        // 在线时长：当日累计在线秒数转分钟
+        long onlineSeconds = staffOnlineLogMapper.todaySeconds(userId);
+        stats.setOnlineMinutes(onlineSeconds / 60);
         return stats;
+    }
+
+    @Override
+    public void heartbeat(Long userId) {
+        if (userId == null) {
+            return;
+        }
+        // 确保今日已有埋点记录，再把距上次活跃的时间累加到在线秒数
+        staffOnlineLogMapper.ensureToday(userId);
+        staffOnlineLogMapper.touch(userId);
     }
 
     private long countBike(int status) {

@@ -32,4 +32,11 @@ public interface StatsService {
      * @return 完成调度、办结工单、今日调度等指标
      */
     MineStats mine(Long userId);
+
+    /**
+     * 运维在线心跳：记录并累计当前用户在线时长
+     *
+     * @param userId 当前登录用户ID
+     */
+    void heartbeat(Long userId);
 }

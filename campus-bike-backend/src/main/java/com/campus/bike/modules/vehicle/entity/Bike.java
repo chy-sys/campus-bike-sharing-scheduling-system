@@ -21,4 +21,6 @@ public class Bike {
     private Date createTime;
     private Date updateTime;
     private Long stationId;
+    /** 预占的调度任务ID，空表示未被预占 */
+    private Long reservedTaskId;
 }

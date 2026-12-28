@@ -3,7 +3,6 @@ package com.campus.bike.modules.dispatch.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.campus.bike.common.constant.Constants;
 import com.campus.bike.modules.dispatch.dto.DispatchSuggestion;
 import com.campus.bike.modules.dispatch.entity.DispatchTask;
 import com.campus.bike.modules.station.entity.Station;
@@ -117,6 +116,7 @@ public class DispatchServiceImpl implements DispatchService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Long createTask(DispatchTask task) {
         if (task.getFromStationId() == null || task.getToStationId() == null) {
             throw new BizException("调出站点与调入站点不能为空");
@@ -154,6 +154,12 @@ public class DispatchServiceImpl implements DispatchService {
         task.setCreateTime(new Date());
         task.setUpdateTime(new Date());
         dispatchTaskMapper.insert(task);
+
+        // 预占车辆：原子地把调出站点可用且未预占的车辆标记为属于本任务
+        int reserved = bikeMapper.reserveForDispatch(task.getId(), task.getFromStationId(), task.getBikeCount());
+        if (reserved < task.getBikeCount()) {
+            throw new BizException("调出站点可用车辆不足，无法预占，请减少调度数量或稍后再试");
+        }
         return task.getId();
     }
 
@@ -217,8 +223,8 @@ public class DispatchServiceImpl implements DispatchService {
         to.setUpdateTime(new Date());
         stationMapper.updateById(to);
 
-        // 转移车辆归属：把调出站点的车辆划入调入站点，并同步经纬度为调入站点坐标
-        transferBikes(task.getFromStationId(), task.getBikeCount(), to);
+        // 转移车辆归属：把本任务预占的车辆划入调入站点，并同步经纬度为调入站点坐标
+        transferBikes(task.getId(), to);
         // 调度后立即按车辆实际归属对账，避免冗余站点数字漂移
         stationService.reconcileCounts();
 
@@ -232,11 +238,14 @@ public class DispatchServiceImpl implements DispatchService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void cancel(Long id) {
         DispatchTask task = getById(id);
         if (isStatus(task, DispatchTask.STATUS_FINISHED)) {
             throw new BizException("任务已完成，无法取消");
         }
+        // 释放预占车辆
+        bikeMapper.releaseReservation(id);
         DispatchTask update = new DispatchTask();
         update.setId(id);
         update.setStatus(DispatchTask.STATUS_CANCELLED);
@@ -249,16 +258,13 @@ public class DispatchServiceImpl implements DispatchService {
     }
 
     /**
-     * 车辆转移：将调出站点的车辆划入调入站点，并同步经纬度为调入站点坐标
-     * 调出站点车辆不足时按实际数量转移（车辆数已与站点统计同步，正常场景不会触发）
+     * 车辆转移：将本任务预占的车辆划入调入站点，同步经纬度并解除预占
      */
-    private void transferBikes(Long fromStationId, Integer bikeCount, Station to) {
+    private void transferBikes(Long taskId, Station to) {
         List<Bike> bikes = bikeMapper.selectList(new LambdaQueryWrapper<Bike>()
-                .eq(Bike::getStationId, fromStationId)
-                .eq(Bike::getStatus, Constants.BIKE_STATUS_AVAILABLE)
-                .last("LIMIT " + bikeCount));
-        if (bikes.size() < bikeCount) {
-            throw new BizException("调出站点可用车辆不足，无法完成调度");
+                .eq(Bike::getReservedTaskId, taskId));
+        if (bikes.isEmpty()) {
+            throw new BizException("该任务未预占任何车辆，无法完成调度");
         }
         for (Bike bike : bikes) {
             Bike update = new Bike();
@@ -266,6 +272,7 @@ public class DispatchServiceImpl implements DispatchService {
             update.setStationId(to.getId());
             update.setLongitude(to.getLongitude());
             update.setLatitude(to.getLatitude());
+            update.setReservedTaskId(null);
             update.setUpdateTime(new Date());
             bikeMapper.updateById(update);
         }

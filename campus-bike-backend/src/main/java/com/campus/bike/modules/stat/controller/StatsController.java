@@ -9,6 +9,7 @@ import com.campus.bike.modules.stat.dto.TrendItem;
 import com.campus.bike.modules.stat.service.StatsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,6 +43,14 @@ public class StatsController {
         requireStaffOrAdmin(request);
         Long userId = currentUserId(request);
         return R.ok(statsService.mine(userId));
+    }
+
+    /** 运维在线心跳：客户端定时上报，后端累计在线时长 */
+    @PostMapping("/heartbeat")
+    public R<Void> heartbeat(HttpServletRequest request) {
+        requireStaffOrAdmin(request);
+        statsService.heartbeat(currentUserId(request));
+        return R.ok("心跳成功", null);
     }
 
     private Long currentUserId(HttpServletRequest request) {

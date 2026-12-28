@@ -12,6 +12,7 @@ import com.campus.bike.config.OrderPolicyProperties;
 import com.campus.bike.modules.order.dto.FeeDetail;
 import com.campus.bike.modules.order.entity.RideOrder;
 import com.campus.bike.modules.order.mapper.RideOrderMapper;
+import com.campus.bike.modules.order.mapper.UnlockRateLimitMapper;
 import com.campus.bike.modules.order.service.RideOrderService;
 import com.campus.bike.modules.parking.dto.ParkingCheckResult;
 import com.campus.bike.modules.parking.service.ParkingService;
@@ -32,9 +33,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 骑行订单业务：开锁 → 骑行中 → 还车计费结算
@@ -49,11 +48,6 @@ public class RideOrderServiceImpl implements RideOrderService {
 
     /** 手选开锁的距离校验阈值（米）：超过即拒绝，防止从宿舍远程占车 */
     private static final double UNLOCK_DISTANCE_LIMIT_METER = 100;
-    /** 频控窗口（毫秒）：同一用户 60 秒内最多发起 1 次开锁 */
-    private static final long UNLOCK_RATE_LIMIT_MS = 60_000L;
-
-    /** 单实例内存频控：用户ID → 最近一次开锁时间戳 */
-    private final Map<Long, Long> lastUnlockAttempt = new ConcurrentHashMap<>();
 
     @Autowired
     private MockLocationProperties mockLocation;
@@ -74,6 +68,9 @@ public class RideOrderServiceImpl implements RideOrderService {
     @Autowired
     private PricingRuleService pricingRuleService;
 
+    @Autowired
+    private UnlockRateLimitMapper unlockRateLimitMapper;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long startRide(Long userId, Long bikeId, Long startStationId,
@@ -92,14 +89,9 @@ public class RideOrderServiceImpl implements RideOrderService {
             throw new BizException("请先完成校园身份认证后再开锁");
         }
 
-        // 频控：同一用户 60 秒内最多发起 1 次开锁，防止连点刷接口
-        if (userId != null) {
-            long nowMs = System.currentTimeMillis();
-            Long last = lastUnlockAttempt.get(userId);
-            if (last != null && nowMs - last < UNLOCK_RATE_LIMIT_MS) {
-                throw new BizException("操作过于频繁，请稍后再试");
-            }
-            lastUnlockAttempt.put(userId, nowMs);
+        // 频控：同一用户 60 秒内最多发起 1 次开锁（数据库持久化，重启后仍有效）
+        if (userId != null && !tryAcquireUnlockRate(userId)) {
+            throw new BizException("操作过于频繁，请稍后再试");
         }
 
         Bike bike = bikeMapper.selectById(bikeId);
@@ -110,6 +102,11 @@ public class RideOrderServiceImpl implements RideOrderService {
         // 状态校验：车辆必须为可用状态；并发抢占由下方 tryLock 兜底
         if (!Integer.valueOf(Constants.BIKE_STATUS_AVAILABLE).equals(bike.getStatus())) {
             throw new BizException("该车辆当前不可用，请换一辆");
+        }
+
+        // 预占校验：已被调度任务预占的车辆不可开锁
+        if (bike.getReservedTaskId() != null) {
+            throw new BizException("该车辆已被调度任务预占，暂不可用");
         }
 
         // 手选开锁：距离校验，用户定位与车辆坐标超过阈值直接拒绝，防止远程占车
@@ -494,5 +491,16 @@ public class RideOrderServiceImpl implements RideOrderService {
 
     private String money(BigDecimal value) {
         return nz(value).stripTrailingZeros().toPlainString();
+    }
+
+    /**
+     * 开锁频控：先尝试更新（距上次已超 60 秒才成功），失败则尝试插入（首次开锁）。
+     * 更新或插入成功即放行，否则说明 60 秒内已开过锁。
+     */
+    private boolean tryAcquireUnlockRate(Long userId) {
+        if (unlockRateLimitMapper.tryUpdate(userId) == 1) {
+            return true;
+        }
+        return unlockRateLimitMapper.tryInsert(userId) == 1;
     }
 }
