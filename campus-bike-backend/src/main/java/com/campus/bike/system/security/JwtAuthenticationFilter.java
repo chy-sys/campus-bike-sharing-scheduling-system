@@ -20,6 +20,8 @@ import java.util.Collections;
 /**
  * JWT 认证过滤器：解析请求头中的 Bearer Token，校验通过后写入 SecurityContext。
  * 不标注 @Component，由 SecurityConfig 手动创建，避免被 Servlet 容器重复注册。
+ * <p>
+ * 每次请求均回查数据库用户状态与角色：账号停用、角色变更、注销拉黑后旧 token 立即失效。
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -28,10 +30,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
     private final UserMapper userMapper;
+    private final TokenBlacklist tokenBlacklist;
 
-    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserMapper userMapper) {
+    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserMapper userMapper, TokenBlacklist tokenBlacklist) {
         this.jwtUtil = jwtUtil;
         this.userMapper = userMapper;
+        this.tokenBlacklist = tokenBlacklist;
     }
 
     @Override
@@ -42,11 +46,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith(BEARER_PREFIX)) {
             String token = header.substring(BEARER_PREFIX.length());
             if (jwtUtil.validateToken(token)) {
+                // 注销黑名单：退出登录后的 token 在有效期内也不再认可
+                if (tokenBlacklist.contains(jwtUtil.getJtiFromToken(token))) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+
                 String phone = jwtUtil.getPhoneFromToken(token);
                 Long userId = jwtUtil.getUserIdFromToken(token);
                 Integer role = jwtUtil.getRoleFromToken(token);
 
-                // 账号被停用后，即使 token 尚未过期也立即失效
+                // 账号被停用后，即使 token 尚未过期也立即失效；
+                // 同时以数据库当前角色为准，管理员修改角色后旧 token 立即按新角色鉴权。
                 if (userId != null) {
                     User user = userMapper.selectById(userId);
                     if (user == null || user.getStatus() == null
@@ -54,6 +65,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         filterChain.doFilter(request, response);
                         return;
                     }
+                    role = user.getRole() == null ? Constants.ROLE_USER : user.getRole();
                 }
 
                 // 按角色授予权限：普通用户 / 运维人员 / 管理员

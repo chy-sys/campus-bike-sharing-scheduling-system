@@ -137,6 +137,15 @@ public class DispatchServiceImpl implements DispatchService {
             throw new BizException("调出站点车辆不足，当前仅 " + available + " 辆");
         }
 
+        // 去重：同一调出→调入站点对已存在待调度/进行中任务时，不允许重复创建
+        Long duplicate = dispatchTaskMapper.selectCount(new LambdaQueryWrapper<DispatchTask>()
+                .eq(DispatchTask::getFromStationId, task.getFromStationId())
+                .eq(DispatchTask::getToStationId, task.getToStationId())
+                .in(DispatchTask::getStatus, DispatchTask.STATUS_PENDING, DispatchTask.STATUS_RUNNING));
+        if (duplicate != null && duplicate > 0) {
+            throw new BizException("该站点间已存在未完成的调度任务，请勿重复创建");
+        }
+
         task.setId(null);
         task.setStatus(DispatchTask.STATUS_PENDING);
         if (task.getSource() == null || task.getSource().isEmpty()) {
@@ -187,6 +196,10 @@ public class DispatchServiceImpl implements DispatchService {
         }
         if (isStatus(task, DispatchTask.STATUS_CANCELLED)) {
             throw new BizException("任务已取消，无法完成");
+        }
+        // 只有进行中的任务才能完成，防止待调度任务跳过开始步骤直接办结
+        if (!isStatus(task, DispatchTask.STATUS_RUNNING)) {
+            throw new BizException("只有进行中的任务可以完成，请先开始任务");
         }
 
         // 调出站点减车

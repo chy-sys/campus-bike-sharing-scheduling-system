@@ -169,6 +169,11 @@ public class RideOrderServiceImpl implements RideOrderService {
             throw new BizException("起始站点不存在");
         }
 
+        // 归属校验：车辆必须属于所选起始站点，防止站点车辆数与车辆实际归属不一致
+        if (bike.getStationId() != null && !bike.getStationId().equals(startStationId)) {
+            throw new BizException("该车辆不属于所选站点，请重新选择");
+        }
+
         // 并发控制：条件更新只有一台设备能抢占成功，防止两个人同时扫同一辆车双开
         int locked = bikeMapper.tryLock(bikeId);
         if (locked != 1) {

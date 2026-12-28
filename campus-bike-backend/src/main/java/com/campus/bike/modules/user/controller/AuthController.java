@@ -2,6 +2,7 @@ package com.campus.bike.modules.user.controller;
 
 import com.campus.bike.common.R;
 import com.campus.bike.common.constant.Constants;
+import com.campus.bike.common.utils.JwtUtil;
 import com.campus.bike.modules.user.dto.CodeLoginRequest;
 import com.campus.bike.modules.user.dto.LoginRequest;
 import com.campus.bike.modules.user.dto.LoginResponse;
@@ -10,6 +11,7 @@ import com.campus.bike.modules.user.dto.WeChatBindRequest;
 import com.campus.bike.modules.user.dto.WeChatLoginRequest;
 import com.campus.bike.modules.user.entity.User;
 import com.campus.bike.modules.user.service.UserService;
+import com.campus.bike.system.security.TokenBlacklist;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.Map;
@@ -31,6 +34,12 @@ public class AuthController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private TokenBlacklist tokenBlacklist;
 
     /** 微信小程序凭证，未配置时微信登录不可用 */
     @Value("${wx.appid:}")
@@ -70,6 +79,25 @@ public class AuthController {
         }
         User user = userService.getUserByPhone(request.getPhone());
         return R.ok("登录成功", buildLoginResponse(token, user));
+    }
+
+    /**
+     * 注销登录：将当前请求携带的 token 拉入黑名单，使其立即失效
+     */
+    @PostMapping("/logout")
+    public R<Void> logout(HttpServletRequest request) {
+        String header = request.getHeader(Constants.AUTHORIZATION_HEADER);
+        if (header != null && header.startsWith(Constants.BEARER_PREFIX)) {
+            String token = header.substring(Constants.BEARER_PREFIX.length());
+            try {
+                if (jwtUtil.validateToken(token)) {
+                    tokenBlacklist.add(jwtUtil.getJtiFromToken(token), jwtUtil.getExpirationFromToken(token));
+                }
+            } catch (Exception ignored) {
+                // token 非法或已过期，无需拉黑
+            }
+        }
+        return R.ok("已退出登录", null);
     }
 
     /**

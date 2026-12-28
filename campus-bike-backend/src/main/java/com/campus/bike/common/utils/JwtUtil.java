@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Component
 public class JwtUtil {
@@ -34,6 +35,7 @@ public class JwtUtil {
         claims.put("userId", userId);
         claims.put("phone", phone);
         claims.put("role", role == null ? 0 : role);
+        claims.put("jti", UUID.randomUUID().toString());
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(phone)
@@ -79,6 +81,20 @@ public class JwtUtil {
             return 0;
         }
         return Integer.parseInt(String.valueOf(role));
+    }
+
+    /**
+     * 获取令牌唯一标识（jti），用于注销黑名单
+     */
+    public String getJtiFromToken(String token) {
+        return getClaimsFromToken(token).get("jti", String.class);
+    }
+
+    /**
+     * 获取令牌过期时间戳（毫秒），用于注销黑名单记录剩余有效期
+     */
+    public Long getExpirationFromToken(String token) {
+        return getClaimsFromToken(token).getExpiration().getTime();
     }
 
     /**

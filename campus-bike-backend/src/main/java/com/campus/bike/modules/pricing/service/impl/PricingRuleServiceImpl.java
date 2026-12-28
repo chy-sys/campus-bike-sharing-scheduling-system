@@ -1,7 +1,9 @@
 package com.campus.bike.modules.pricing.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.campus.bike.common.exception.BizException;
 import com.campus.bike.modules.pricing.dto.PricingRuleView;
+import com.campus.bike.modules.pricing.dto.PricingUpdateRequest;
 import com.campus.bike.modules.pricing.entity.PricingRule;
 import com.campus.bike.modules.pricing.mapper.PricingRuleMapper;
 import com.campus.bike.modules.pricing.service.PricingRuleService;
@@ -9,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -47,6 +50,56 @@ public class PricingRuleServiceImpl implements PricingRuleService {
         view.setRuleText(ruleText(rule));
         view.setDetailText(detailText(rule));
         return view;
+    }
+
+    @Override
+    public PricingRuleView update(PricingUpdateRequest request) {
+        PricingRule rule = current();
+        if (request.getBasePrice() != null) {
+            if (request.getBasePrice().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new BizException("起步价必须大于 0");
+            }
+            rule.setBasePrice(request.getBasePrice());
+        }
+        if (request.getBaseMinutes() != null) {
+            if (request.getBaseMinutes() <= 0) {
+                throw new BizException("起步包含分钟数必须大于 0");
+            }
+            rule.setBaseMinutes(request.getBaseMinutes());
+        }
+        if (request.getUnitPrice() != null) {
+            if (request.getUnitPrice().compareTo(BigDecimal.ZERO) < 0) {
+                throw new BizException("超时加价不能为负");
+            }
+            rule.setUnitPrice(request.getUnitPrice());
+        }
+        if (request.getUnitMinutes() != null) {
+            if (request.getUnitMinutes() <= 0) {
+                throw new BizException("计费单元分钟数必须大于 0");
+            }
+            rule.setUnitMinutes(request.getUnitMinutes());
+        }
+        if (request.getDispatchFee() != null) {
+            if (request.getDispatchFee().compareTo(BigDecimal.ZERO) < 0) {
+                throw new BizException("调度费不能为负");
+            }
+            rule.setDispatchFee(request.getDispatchFee());
+        }
+        if (request.getCapPrice() != null && request.getCapPrice().compareTo(BigDecimal.ZERO) < 0) {
+            throw new BizException("封顶价不能为负");
+        }
+        if (request.getCapPrice() != null) {
+            rule.setCapPrice(request.getCapPrice());
+        }
+        if (request.getRuleName() != null && !request.getRuleName().isEmpty()) {
+            rule.setRuleName(request.getRuleName());
+        }
+        if (request.getRemark() != null) {
+            rule.setRemark(request.getRemark());
+        }
+        rule.setUpdateTime(new Date());
+        pricingRuleMapper.updateById(rule);
+        return view();
     }
 
     /** 一句话规则：1.5 元 / 30 分钟，超出每 15 分钟加 1 元 */

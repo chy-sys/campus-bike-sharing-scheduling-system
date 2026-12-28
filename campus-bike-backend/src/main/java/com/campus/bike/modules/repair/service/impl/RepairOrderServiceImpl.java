@@ -42,6 +42,11 @@ public class RepairOrderServiceImpl implements RepairOrderService {
             throw new BizException("车辆不存在");
         }
 
+        // 使用中的车辆不允许报修，避免骑行途中被误判故障
+        if (Integer.valueOf(Constants.BIKE_STATUS_IN_USE).equals(bike.getStatus())) {
+            throw new BizException("该车辆正在骑行中，暂不能报修");
+        }
+
         Bike bikeUpdate = new Bike();
         bikeUpdate.setId(bikeId);
         bikeUpdate.setStatus(Constants.BIKE_STATUS_FAULT);
@@ -117,6 +122,10 @@ public class RepairOrderServiceImpl implements RepairOrderService {
         if (Integer.valueOf(RepairOrder.STATUS_FIXED).equals(order.getStatus())
                 || Integer.valueOf(RepairOrder.STATUS_UNFIXABLE).equals(order.getStatus())) {
             throw new BizException("工单已处理完成");
+        }
+        // 办结前必须先受理，防止待处理工单跳过受理环节直接办结
+        if (!Integer.valueOf(RepairOrder.STATUS_HANDLING).equals(order.getStatus())) {
+            throw new BizException("请先受理工单，再执行办结");
         }
 
         Date now = new Date();
