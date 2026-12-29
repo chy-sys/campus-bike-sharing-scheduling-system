@@ -24,7 +24,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "com.campus.bike.modules.wallet.mapper",
         "com.campus.bike.modules.appeal.mapper",
         "com.campus.bike.modules.parking.mapper",
-        "com.campus.bike.modules.pricing.mapper"
+        "com.campus.bike.modules.pricing.mapper",
+        "com.campus.bike.modules.stat.mapper"
 })
 public class CampusBikeApplication {
 
